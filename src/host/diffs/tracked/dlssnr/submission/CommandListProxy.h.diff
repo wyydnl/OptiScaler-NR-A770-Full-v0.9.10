@@ -1,0 +1,13 @@
+diff --git a/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/dlssnr/submission/CommandListProxy.h b/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/dlssnr/submission/CommandListProxy.h
+index 76f7b10..d4e5bd0 100644
+--- a/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/dlssnr/submission/CommandListProxy.h
++++ b/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/dlssnr/submission/CommandListProxy.h
+@@ -1115,7 +1115,7 @@ public:
+     void STDMETHODCALLTYPE SetPredication(ID3D12Resource *b, UINT64 o, D3D12_PREDICATION_OP op) override
+     {
+         predicationActive = b != nullptr;
+-        if (!inlineStateActive) MarkSplitIneligible("predication");
++        if (b != nullptr && !inlineStateActive) MarkSplitIneligible("predication");
+         if (auto *c = Cur())
+             c->SetPredication(b, o, op);
+     }

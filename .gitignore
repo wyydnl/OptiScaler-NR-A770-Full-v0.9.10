@@ -1,0 +1,27 @@
+# 构建与运行期临时产物（不入库）
+build/
+logs/
+dist/
+offline_test_out/
+preflight_run_*/
+__pycache__/
+*.py[cod]
+*.obj
+*.res
+*.pdb
+*.ilk
+*.exp
+*.log
+*.tmp
+*.tmp.spv
+
+# 系统/编辑器文件
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+
+# 注意：payload/、preflight/ 下已编译二进制、模型权重 (.bin)、
+# SPIR-V (.spv) 与清单为项目必要资源，全部随仓库提交，不在此排除。

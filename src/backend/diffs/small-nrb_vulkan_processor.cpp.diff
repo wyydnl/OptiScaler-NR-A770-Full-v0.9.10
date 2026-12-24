@@ -1,0 +1,12 @@
+--- a/SOURCE/FP16-Next/Small/source/source/vulkan/nrb_vulkan_processor.cpp
++++ b/a770-work/small-a770/src/source/source/vulkan/nrb_vulkan_processor.cpp
+@@ -729,7 +729,8 @@
+     const bool mask = n.auto_mask != 0;
+     const float structure = n.local_structure;         // AMD --local-structure-strength（默认 1）
+     const float skin = n.skin_structure;               // AMD --skin-structure-strength（默认 -1）
+-    const float mask_skin  = mask ? (skin < 0 ? structure : skin) : -1.0f;
++    const float skin_clamped = (skin == skin && skin >= -100.0f && skin <= 100.0f) ? (std::max)(-2.0f, (std::min)(2.0f, skin)) : structure;
++    const float mask_skin  = mask ? (n.skin_structure_enabled ? skin_clamped : (skin < 0 ? structure : skin_clamped)) : -1.0f;
+     const float mask_other = mask ? structure : -1.0f;
+     const int style = n.style <= 2 ? (int)n.style : 0; // standard/natural/film → 0/1/2
+     c20[0]  = float(style) / 128.0f;                   // nr_graph.cpp:2002 s434

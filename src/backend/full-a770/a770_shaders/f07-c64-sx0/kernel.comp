@@ -1,0 +1,187 @@
+#version 450
+#extension GL_GOOGLE_include_directive : require
+#extension GL_KHR_shader_subgroup_basic : require
+#extension GL_KHR_cooperative_matrix : require
+#extension GL_KHR_memory_scope_semantics : require
+#extension GL_EXT_shader_explicit_arithmetic_types_float16 : require
+
+layout(local_size_x = 256) in;
+#include "c64_ffn_opt_common.glsl"
+
+layout(set = 0, binding = 6) buffer YBuf { float16_t gY[]; };
+layout(set = 0, binding = 7) buffer TBuf { float16_t gT[]; };
+layout(set = 0, binding = 8) buffer DsWeightBuf { float16_t nrf_w[]; };
+layout(set = 0, binding = 9) buffer DsOutBuf { float16_t nrf_o[]; };
+
+#define A770_A coopmat<float16_t, gl_ScopeSubgroup, 8, 16, gl_MatrixUseA>
+#define A770_B coopmat<float16_t, gl_ScopeSubgroup, 16, 8, gl_MatrixUseB>
+#define A770_C coopmat<float, gl_ScopeSubgroup, 8, 8, gl_MatrixUseAccumulator>
+
+shared float16_t nrf_mean[1024u]; // 2048 B
+shared float shF[8][128];         // 4096 B -> total 6144 B
+
+uint c12_slot(uint row, uint col, uint columns) {
+    return ((row / 8u) * (columns / 16u) + col / 16u) * 128u + (row % 8u) * 16u + col % 16u;
+}
+
+uint nrf_ds_at(uint px, uint py, uint c, uint W, uint H, uint C, uint layout_id) {
+    if (layout_id == 2u) return (py * W + px) * C + c;
+    if (layout_id == 3u) {
+        uint sub = (c & 1u) | ((c >> 3u & 1u) << 1u) | ((c >> 1u & 1u) << 2u) | ((c >> 2u & 1u) << 3u);
+        return (c / 16u) * (W * H * 16u) + (py * W + px) * 16u + sub;
+    }
+    uint t = layout_id == 1u ? py * W + px : ((py / 4u) * (W / 4u) + px / 4u) * 16u + 4u * (py % 4u) + px % 4u;
+    return ((t / 16u) * (C / 16u) + c / 16u) * 256u + (t % 16u) * 16u + c % 16u;
+}
+
+void seed_y_c64(uint w, uint m, uint col, uint ars, uint lane, uint sg,
+                out A770_C c0, out A770_C c1) {
+    for (uint e = lane; e < 128u; e += 32u) {
+        uint r = e / 16u, c = e % 16u;
+        shF[sg][e] = float(float16_t(gY[(w * 64u + m + r) * 64u + col + c] * pack[ars + col + c]));
+    }
+    subgroupMemoryBarrierShared(); subgroupBarrier();
+    coopMatLoad(c0, shF[sg], 0u, 16u, LROW);
+    coopMatLoad(c1, shF[sg], 8u, 16u, LROW);
+    subgroupMemoryBarrierShared(); subgroupBarrier();
+}
+
+void store_and_pool_c64(uint m, uint n0, uint side, uint ty_off, uint wx, uint wy,
+                        uint img_addr, bool oob, bool debug, uint lane, uint sg,
+                        A770_C c0, A770_C c1) {
+    coopMatStore(c0, shF[sg], 0u, 16u, LROW);
+    coopMatStore(c1, shF[sg], 8u, 16u, LROW);
+    subgroupMemoryBarrierShared(); subgroupBarrier();
+    for (uint e = lane; e < 128u; e += 32u) {
+        uint r = e / 16u, c = e % 16u;
+        float16_t v = float16_t(shF[sg][e]);
+        if (debug) dbg[110592u + (m + r) * 64u + n0 + side * 16u + c] = v;
+        if (!oob) imgout[img_addr + side * 256u + r * 16u + c] = v;
+    }
+    // Pool 2x2 directly from shF[sg] (all 32 lanes cover dx in {0,1} x ch in 0..15)
+    {
+        const uint dx = lane >> 4u;
+        const uint ch = lane & 15u;
+        const uint r0 = 2u * dx;
+        const uint kk = (sg & 1u) * 32u + side * 16u + ch;
+        const uint ly = 2u * ty_off + ((sg >> 1u) & 1u);
+        const uint lx0 = 2u * (sg >> 2u);
+        const int tx = 2 * int(wx) + pc.p0.z + int(sg >> 2u);
+        const int ty = 2 * int(wy) + pc.p0.w + int(ty_off);
+        const bool tile_ok = (tx >= 0) && (ty >= 0) && (tx < pc.p0.x) && (ty < pc.p0.y);
+        const int px = 4 * int(wx) + 2 * int(sg >> 2u) + int(dx);
+        const int py = 4 * int(wy) - 2 + 2 * int(ty_off) + int((sg >> 1u) & 1u);
+        precise float16_t v = float16_t(0.0);
+        if (tile_ok && px >= 0 && uint(px) < uint(pc.p7.x) && py >= 0 &&
+            uint(py) < uint(pc.p7.y) && uint(py) < uint(pc.p5.z)) {
+            precise float16_t a  = float16_t(shF[sg][(r0 + 0u) * 16u + ch]);
+            precise float16_t b  = float16_t(shF[sg][(r0 + 1u) * 16u + ch]);
+            precise float16_t cc = float16_t(shF[sg][(r0 + 4u) * 16u + ch]);
+            precise float16_t dd = float16_t(shF[sg][(r0 + 5u) * 16u + ch]);
+            precise float16_t top = a + b;
+            precise float16_t bottom = cc + dd;
+            precise float16_t sum = top + bottom;
+            v = sum * float16_t(0.25);
+        }
+        nrf_mean[c12_slot(4u * ly + lx0 + dx, kk, uint(pc.p6.x))] = v;
+    }
+    subgroupMemoryBarrierShared(); subgroupBarrier();
+}
+
+void main() {
+    const uint t_local = gl_LocalInvocationID.x;
+    const uint sg = gl_SubgroupID;
+    const uint lane = gl_SubgroupInvocationID;
+    const uint wx = (pc.p1.z != 0) ? uint(pc.p2.x) : gl_WorkGroupID.x;
+    const uint wy = (pc.p1.z != 0) ? uint(pc.p2.y) : gl_WorkGroupID.y;
+    const uint w = wy * uint(pc.p1.x) + wx;
+    const bool debug = pc.p1.w != 0;
+    const uint wo = uint(pc.p4.x);
+    const uint ars = uint(pc.p4.z);
+
+    if (debug) {
+        for (uint e = t_local; e < 4096u; e += 256u) {
+            dbg[106496u + e] = gT[w * 4096u + e];
+            dbg[40960u + e]  = gY[w * 4096u + e];
+        }
+        barrier();
+    }
+
+    const uint mA = (sg / 2u) * 8u, mB = mA + 32u, n0 = (sg % 2u) * 32u;
+    A770_C accA0_0, accA0_1, accA1_0, accA1_1;
+    A770_C accB0_0, accB0_1, accB1_0, accB1_1;
+    seed_y_c64(w, mA, n0,       ars, lane, sg, accA0_0, accA0_1);
+    seed_y_c64(w, mA, n0 + 16u, ars, lane, sg, accA1_0, accA1_1);
+    seed_y_c64(w, mB, n0,       ars, lane, sg, accB0_0, accB0_1);
+    seed_y_c64(w, mB, n0 + 16u, ars, lane, sg, accB1_0, accB1_1);
+
+    for (uint ki = 0u; ki < 4u; ++ki) {
+        const uint k0 = ki * 16u;
+        uint wb0 = wo + (n0 / 16u) * 1024u + ki * 256u;
+        uint wb1 = wo + ((n0 + 16u) / 16u) * 1024u + ki * 256u;
+        A770_B b00, b01, b10, b11;
+        coopMatLoad(b00, pack, wb0 + 0u,   16u, LCOL);
+        coopMatLoad(b01, pack, wb0 + 128u, 16u, LCOL);
+        coopMatLoad(b10, pack, wb1 + 0u,   16u, LCOL);
+        coopMatLoad(b11, pack, wb1 + 128u, 16u, LCOL);
+
+        A770_A a;
+        coopMatLoad(a, gT, (w * 64u + mA) * 64u + k0, 64u, LROW);
+        accA0_0 = coopMatMulAdd(a, b00, accA0_0); accA0_1 = coopMatMulAdd(a, b01, accA0_1);
+        accA1_0 = coopMatMulAdd(a, b10, accA1_0); accA1_1 = coopMatMulAdd(a, b11, accA1_1);
+
+        coopMatLoad(a, gT, (w * 64u + mB) * 64u + k0, 64u, LROW);
+        accB0_0 = coopMatMulAdd(a, b00, accB0_0); accB0_1 = coopMatMulAdd(a, b01, accB0_1);
+        accB1_0 = coopMatMulAdd(a, b10, accB1_0); accB1_1 = coopMatMulAdd(a, b11, accB1_1);
+    }
+
+    bool oobA, oobB;
+    const uint xA = c64_img_half_index(mA, n0, wx, wy, oobA);
+    const uint xB = c64_img_half_index(mB, n0, wx, wy, oobB);
+    store_and_pool_c64(mA, n0, 0u, 0u, wx, wy, xA, oobA, debug, lane, sg, accA0_0, accA0_1);
+    store_and_pool_c64(mA, n0, 1u, 0u, wx, wy, xA, oobA, debug, lane, sg, accA1_0, accA1_1);
+    store_and_pool_c64(mB, n0, 0u, 1u, wx, wy, xB, oobB, debug, lane, sg, accB0_0, accB0_1);
+    store_and_pool_c64(mB, n0, 1u, 1u, wx, wy, xB, oobB, debug, lane, sg, accB1_0, accB1_1);
+
+    barrier();
+
+    // Downsample projection (K -> N) from nrf_mean -> nrf_o
+    const uint OW = uint(pc.p5.y), OH = uint(pc.p5.z), N = uint(pc.p5.w), K = uint(pc.p6.x);
+    const uint whalf = uint(pc.p6.y), obase = uint(pc.p6.z);
+    const uint sy = sg & 1u;
+    const uint cb = sg >> 1u;
+    const uint rowbase = 8u * sy;
+    const int px0 = 4 * int(wx);
+    const int py0 = 4 * int(wy) - 2 + 2 * int(sy);
+    const uint nb0 = cb * 2u;
+
+    A770_C d0_0 = A770_C(0.0), d0_1 = A770_C(0.0);
+    A770_C d1_0 = A770_C(0.0), d1_1 = A770_C(0.0);
+    for (uint k = 0u; k < K; k += 16u) {
+        A770_A aa;
+        coopMatLoad(aa, nrf_mean, c12_slot(rowbase, k, K), 16u, LROW);
+        uint wb0 = whalf + ((nb0 + 0u) * (K / 16u) + k / 16u) * 256u;
+        uint wb1 = whalf + ((nb0 + 1u) * (K / 16u) + k / 16u) * 256u;
+        A770_B b00, b01, b10, b11;
+        coopMatLoad(b00, nrf_w, wb0 + 0u,   16u, LCOL);
+        coopMatLoad(b01, nrf_w, wb0 + 128u, 16u, LCOL);
+        coopMatLoad(b10, nrf_w, wb1 + 0u,   16u, LCOL);
+        coopMatLoad(b11, nrf_w, wb1 + 128u, 16u, LCOL);
+        d0_0 = coopMatMulAdd(aa, b00, d0_0); d0_1 = coopMatMulAdd(aa, b01, d0_1);
+        d1_0 = coopMatMulAdd(aa, b10, d1_0); d1_1 = coopMatMulAdd(aa, b11, d1_1);
+    }
+
+    for (uint side = 0u; side < 2u; ++side) {
+        if (side == 0u) { coopMatStore(d0_0, shF[sg], 0u, 16u, LROW); coopMatStore(d0_1, shF[sg], 8u, 16u, LROW); }
+        else            { coopMatStore(d1_0, shF[sg], 0u, 16u, LROW); coopMatStore(d1_1, shF[sg], 8u, 16u, LROW); }
+        subgroupMemoryBarrierShared(); subgroupBarrier();
+        for (uint e = lane; e < 128u; e += 32u) {
+            uint row = e >> 4u, ch = e & 15u;
+            int px = px0 + int(row & 3u), py = py0 + int(row >> 2u);
+            if (px >= 0 && py >= 0 && uint(px) < OW && uint(py) < OH) {
+                nrf_o[obase + nrf_ds_at(uint(px), uint(py), (nb0 + side) * 16u + ch, OW, OH, N, 0u)] = float16_t(shF[sg][e]);
+            }
+        }
+        subgroupMemoryBarrierShared(); subgroupBarrier();
+    }
+}

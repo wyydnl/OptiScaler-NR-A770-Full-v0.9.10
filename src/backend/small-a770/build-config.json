@@ -1,0 +1,9 @@
+{
+  "schema": 2,
+  "vulkan_sdk": "${A770_SDK_ROOT:-<auto>}",
+  "vcvars": "${A770_VCVARS:-<auto>}",
+  "content_root": "${A770_CONTENT_ROOT:-<repo>/content}",
+  "preflight_dir": "${A770_PREFLIGHT_DIR:-<root>/preflight}",
+  "runtime_dir": "${A770_RUNTIME_DIR:-<root>/payload/nr-intel/small}",
+  "temp_dir": "${A770_TEMP:-<root>/build/tmp}"
+}

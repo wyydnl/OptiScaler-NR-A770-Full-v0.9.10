@@ -1,0 +1,814 @@
+[
+  {
+    "name": "p2_320_switch",
+    "w": 320,
+    "h": 320,
+    "elapsed_s": 6.0343195000023115,
+    "caps_line": "[nrvk] coopmat caps: dev=0x56a0 8x8x16=1 8x16x16=0 slm=49152",
+    "receipt": {
+      "status": "MULTIRES_COMPONENT_SEVEN_FRAME_PASS",
+      "normal_close": true,
+      "frames_rendered": 7,
+      "frames_retired": 7,
+      "render": [
+        320,
+        320
+      ],
+      "output": [
+        640,
+        640
+      ],
+      "nr_height": 0,
+      "reset_history_mode_return_bit_exact": true,
+      "zero_residual_original_detail_bit_exact": true,
+      "finite_all": true,
+      "alpha1": true,
+      "performance_test": false,
+      "game_or_stable_changed": false
+    },
+    "status": {
+      "init_state": 1,
+      "processed_count": 7,
+      "last_process_ms": 0.0,
+      "avg_process_ms": 0.0,
+      "last_status": 0,
+      "bypass": 0,
+      "ring_full": 0,
+      "converted_frames": 0,
+      "gpu_timeout": 0,
+      "slots_in_flight": 0,
+      "slots_total": 1,
+      "staging_groups": 0,
+      "staging_bytes": 0,
+      "profile": "adapter-not-low-latency",
+      "required_nrvk": 1,
+      "fallback": 0,
+      "build_id": "intel-dlss5nr-small-next-a770",
+      "manifest_sha256": "fd5a2baf345304b4a664b6343ff63b8d65b0a74ab9532e07593222b8f3f5a2c7",
+      "runtime_sha256": "80a540e9cad82ed1e89cf7de201b2ddc63c102b93bc009c764494104f99cc426",
+      "input_contract": {
+        "color_dxgi": 2,
+        "color_extent": [
+          320,
+          320
+        ],
+        "motion_dxgi": 16,
+        "motion_extent": [
+          320,
+          320
+        ],
+        "depth_dxgi": 41,
+        "depth_extent": [
+          320,
+          320
+        ]
+      },
+      "output_contract": {
+        "dxgi": 2,
+        "extent": [
+          320,
+          320
+        ]
+      },
+      "dispatch_contract": {
+        "gather": [
+          400,
+          1,
+          1
+        ],
+        "scatter": [
+          400,
+          1,
+          1
+        ]
+      },
+      "history": {
+        "committed_before": 1,
+        "used": 1,
+        "reset_requested": 0,
+        "frame_id": 1,
+        "control_epoch": 9
+      },
+      "first_wait_failure": {
+        "present": false,
+        "vk_result": 0,
+        "request_frame": 0,
+        "copy_done": 0,
+        "copy_target": 0,
+        "d3d_device_reason": 0
+      },
+      "first_wait_payloads": null,
+      "geometry": {
+        "render": [
+          320,
+          320
+        ],
+        "network": [
+          320,
+          320
+        ],
+        "padded": [
+          320,
+          320
+        ],
+        "output": [
+          640,
+          640
+        ]
+      },
+      "gpu_ms": null
+    },
+    "frames": {
+      "0": {
+        "rgb": {
+          "min": 0.12670429050922394,
+          "max": 0.6380855441093445,
+          "mean": 0.4027003347873688,
+          "std": 0.1268969178199768,
+          "htv": 0.02057804726064205,
+          "nan": 0,
+          "inf": 0,
+          "psnr": 26.40531234687807,
+          "corr": 0.9863707068360201
+        },
+        "stripe_full": {
+          "col_detrended_std": 0.0016673227119548696,
+          "row_detrended_std": 0.00885815431190255,
+          "v2h": 0.1882246180465062,
+          "dom_period_px": 320.0,
+          "dom_energy_ratio": 0.8202906590429665
+        },
+        "stripe_interior": {
+          "col_detrended_std": 0.0016345011063300635,
+          "row_detrended_std": 0.007585029064850258,
+          "v2h": 0.21549042097999282,
+          "dom_period_px": 288.0,
+          "dom_energy_ratio": 0.8342477398888579
+        }
+      },
+      "1": {
+        "rgb": {
+          "min": 0.1305418610572815,
+          "max": 0.642302930355072,
+          "mean": 0.402464359998703,
+          "std": 0.12865491211414337,
+          "htv": 0.02007105201482773,
+          "nan": 0,
+          "inf": 0,
+          "psnr": 26.73476837973679,
+          "corr": 0.9879031721444469
+        },
+        "stripe_full": {
+          "col_detrended_std": 0.001133082880491817,
+          "row_detrended_std": 0.0066815045871821185,
+          "v2h": 0.16958498878613917,
+          "dom_period_px": 320.0,
+          "dom_energy_ratio": 0.4415177898120755
+        },
+        "stripe_interior": {
+          "col_detrended_std": 0.0008831371011938821,
+          "row_detrended_std": 0.0058516004639746705,
+          "v2h": 0.1509223171730381,
+          "dom_period_px": 288.0,
+          "dom_energy_ratio": 0.3376860209131732
+        }
+      },
+      "3": {
+        "rgb": {
+          "min": 0.12722986936569214,
+          "max": 0.6384857892990112,
+          "mean": 0.4026801288127899,
+          "std": 0.12685610353946686,
+          "htv": 0.020578136667609215,
+          "nan": 0,
+          "inf": 0,
+          "psnr": 26.395568047527014,
+          "corr": 0.9863331148232319
+        },
+        "stripe_full": {
+          "col_detrended_std": 0.0016556953715536097,
+          "row_detrended_std": 0.008855604959811006,
+          "v2h": 0.18696581194255812,
+          "dom_period_px": 320.0,
+          "dom_energy_ratio": 0.81648638915781
+        },
+        "stripe_interior": {
+          "col_detrended_std": 0.0016257366795969876,
+          "row_detrended_std": 0.007581931762944014,
+          "v2h": 0.21442248894175286,
+          "dom_period_px": 288.0,
+          "dom_energy_ratio": 0.8300456147139922
+        }
+      }
+    }
+  },
+  {
+    "name": "p2_320_flat_gray",
+    "w": 320,
+    "h": 320,
+    "elapsed_s": 5.658980499996687,
+    "caps_line": "[nrvk] coopmat caps: dev=0x56a0 8x8x16=1 8x16x16=0 slm=49152",
+    "receipt": {
+      "status": "MULTIRES_COMPONENT_SEVEN_FRAME_PASS",
+      "normal_close": true,
+      "frames_rendered": 7,
+      "frames_retired": 7,
+      "render": [
+        320,
+        320
+      ],
+      "output": [
+        640,
+        640
+      ],
+      "nr_height": 0,
+      "reset_history_mode_return_bit_exact": true,
+      "zero_residual_original_detail_bit_exact": true,
+      "finite_all": true,
+      "alpha1": true,
+      "performance_test": false,
+      "game_or_stable_changed": false
+    },
+    "status": {
+      "init_state": 1,
+      "processed_count": 7,
+      "last_process_ms": 0.0,
+      "avg_process_ms": 0.0,
+      "last_status": 0,
+      "bypass": 0,
+      "ring_full": 0,
+      "converted_frames": 0,
+      "gpu_timeout": 0,
+      "slots_in_flight": 0,
+      "slots_total": 1,
+      "staging_groups": 0,
+      "staging_bytes": 0,
+      "profile": "adapter-not-low-latency",
+      "required_nrvk": 1,
+      "fallback": 0,
+      "build_id": "intel-dlss5nr-small-next-a770",
+      "manifest_sha256": "fd5a2baf345304b4a664b6343ff63b8d65b0a74ab9532e07593222b8f3f5a2c7",
+      "runtime_sha256": "80a540e9cad82ed1e89cf7de201b2ddc63c102b93bc009c764494104f99cc426",
+      "input_contract": {
+        "color_dxgi": 2,
+        "color_extent": [
+          320,
+          320
+        ],
+        "motion_dxgi": 16,
+        "motion_extent": [
+          320,
+          320
+        ],
+        "depth_dxgi": 41,
+        "depth_extent": [
+          320,
+          320
+        ]
+      },
+      "output_contract": {
+        "dxgi": 2,
+        "extent": [
+          320,
+          320
+        ]
+      },
+      "dispatch_contract": {
+        "gather": [
+          400,
+          1,
+          1
+        ],
+        "scatter": [
+          400,
+          1,
+          1
+        ]
+      },
+      "history": {
+        "committed_before": 1,
+        "used": 1,
+        "reset_requested": 0,
+        "frame_id": 1,
+        "control_epoch": 9
+      },
+      "first_wait_failure": {
+        "present": false,
+        "vk_result": 0,
+        "request_frame": 0,
+        "copy_done": 0,
+        "copy_target": 0,
+        "d3d_device_reason": 0
+      },
+      "first_wait_payloads": null,
+      "geometry": {
+        "render": [
+          320,
+          320
+        ],
+        "network": [
+          320,
+          320
+        ],
+        "padded": [
+          320,
+          320
+        ],
+        "output": [
+          640,
+          640
+        ]
+      },
+      "gpu_ms": null
+    },
+    "frames": {
+      "0": {
+        "rgb": {
+          "min": 0.2053997814655304,
+          "max": 0.23656466603279114,
+          "mean": 0.2228073626756668,
+          "std": 0.007686757016927004,
+          "htv": 0.00017270713578909636,
+          "nan": 0,
+          "inf": 0,
+          "psnr": 30.97711354668629,
+          "corr": 0.0
+        },
+        "stripe_full": {
+          "col_detrended_std": 0.0007277706609999304,
+          "row_detrended_std": 0.0006283953867967974,
+          "v2h": 1.1581413172201847,
+          "dom_period_px": 320.0,
+          "dom_energy_ratio": 0.690245705959484
+        },
+        "stripe_interior": {
+          "col_detrended_std": 0.000683586603555908,
+          "row_detrended_std": 0.00059152632261527,
+          "v2h": 1.155631757068086,
+          "dom_period_px": 288.0,
+          "dom_energy_ratio": 0.6779319843042537
+        }
+      },
+      "1": {
+        "rgb": {
+          "min": 0.20762385427951813,
+          "max": 0.23830029368400574,
+          "mean": 0.2251162976026535,
+          "std": 0.007583129685372114,
+          "htv": 0.00016709968622308224,
+          "nan": 0,
+          "inf": 0,
+          "psnr": 31.696023908138447,
+          "corr": 0.0
+        },
+        "stripe_full": {
+          "col_detrended_std": 0.0006034424271874227,
+          "row_detrended_std": 0.0006169609615075445,
+          "v2h": 0.978088509381389,
+          "dom_period_px": 320.0,
+          "dom_energy_ratio": 0.665483435910348
+        },
+        "stripe_interior": {
+          "col_detrended_std": 0.0005570000845081802,
+          "row_detrended_std": 0.0005765030242109218,
+          "v2h": 0.9661702733833254,
+          "dom_period_px": 288.0,
+          "dom_energy_ratio": 0.6623487790340284
+        }
+      },
+      "3": {
+        "rgb": {
+          "min": 0.20532940328121185,
+          "max": 0.23637071251869202,
+          "mean": 0.2227015197277069,
+          "std": 0.007670231629163027,
+          "htv": 0.00017238029977306724,
+          "nan": 0,
+          "inf": 0,
+          "psnr": 30.947227446433466,
+          "corr": 0.0
+        },
+        "stripe_full": {
+          "col_detrended_std": 0.0007309711759572973,
+          "row_detrended_std": 0.000627332895330585,
+          "v2h": 1.1652046009353585,
+          "dom_period_px": 320.0,
+          "dom_energy_ratio": 0.6895275994109453
+        },
+        "stripe_interior": {
+          "col_detrended_std": 0.0006865870821504274,
+          "row_detrended_std": 0.0005901940868277108,
+          "v2h": 1.1633242309166945,
+          "dom_period_px": 288.0,
+          "dom_energy_ratio": 0.6774138029239057
+        }
+      }
+    }
+  },
+  {
+    "name": "p2_720p_checker",
+    "w": 1280,
+    "h": 720,
+    "elapsed_s": 13.632843999992474,
+    "caps_line": "[nrvk] coopmat caps: dev=0x56a0 8x8x16=1 8x16x16=0 slm=49152",
+    "receipt": {
+      "status": "MULTIRES_COMPONENT_SEVEN_FRAME_PASS",
+      "normal_close": true,
+      "frames_rendered": 7,
+      "frames_retired": 7,
+      "render": [
+        1280,
+        720
+      ],
+      "output": [
+        1280,
+        720
+      ],
+      "nr_height": 0,
+      "reset_history_mode_return_bit_exact": true,
+      "zero_residual_original_detail_bit_exact": true,
+      "finite_all": true,
+      "alpha1": true,
+      "performance_test": false,
+      "game_or_stable_changed": false
+    },
+    "status": {
+      "init_state": 1,
+      "processed_count": 7,
+      "last_process_ms": 0.0,
+      "avg_process_ms": 0.0,
+      "last_status": 0,
+      "bypass": 0,
+      "ring_full": 0,
+      "converted_frames": 0,
+      "gpu_timeout": 0,
+      "slots_in_flight": 0,
+      "slots_total": 1,
+      "staging_groups": 0,
+      "staging_bytes": 0,
+      "profile": "adapter-not-low-latency",
+      "required_nrvk": 1,
+      "fallback": 0,
+      "build_id": "intel-dlss5nr-small-next-a770",
+      "manifest_sha256": "fd5a2baf345304b4a664b6343ff63b8d65b0a74ab9532e07593222b8f3f5a2c7",
+      "runtime_sha256": "80a540e9cad82ed1e89cf7de201b2ddc63c102b93bc009c764494104f99cc426",
+      "input_contract": {
+        "color_dxgi": 2,
+        "color_extent": [
+          1280,
+          720
+        ],
+        "motion_dxgi": 16,
+        "motion_extent": [
+          1280,
+          720
+        ],
+        "depth_dxgi": 41,
+        "depth_extent": [
+          1280,
+          720
+        ]
+      },
+      "output_contract": {
+        "dxgi": 2,
+        "extent": [
+          1280,
+          720
+        ]
+      },
+      "dispatch_contract": {
+        "gather": [
+          3600,
+          1,
+          1
+        ],
+        "scatter": [
+          3600,
+          1,
+          1
+        ]
+      },
+      "history": {
+        "committed_before": 1,
+        "used": 1,
+        "reset_requested": 0,
+        "frame_id": 1,
+        "control_epoch": 9
+      },
+      "first_wait_failure": {
+        "present": false,
+        "vk_result": 0,
+        "request_frame": 0,
+        "copy_done": 0,
+        "copy_target": 0,
+        "d3d_device_reason": 0
+      },
+      "first_wait_payloads": null,
+      "geometry": {
+        "render": [
+          1280,
+          720
+        ],
+        "network": [
+          1280,
+          720
+        ],
+        "padded": [
+          1344,
+          768
+        ],
+        "output": [
+          1280,
+          720
+        ]
+      },
+      "gpu_ms": null
+    },
+    "frames": {
+      "0": {
+        "rgb": {
+          "min": 0.08854003995656967,
+          "max": 0.6679012775421143,
+          "mean": 0.3439158797264099,
+          "std": 0.12447363138198853,
+          "htv": 0.009823803789913654,
+          "nan": 0,
+          "inf": 0,
+          "psnr": 26.923347286293705,
+          "corr": 0.9635823109704422
+        },
+        "stripe_full": {
+          "col_detrended_std": 0.0031466551592431945,
+          "row_detrended_std": 0.015250360595303061,
+          "v2h": 0.20633316435890237,
+          "dom_period_px": 1280.0,
+          "dom_energy_ratio": 0.6610061802173705
+        },
+        "stripe_interior": {
+          "col_detrended_std": 0.003260749640540412,
+          "row_detrended_std": 0.015046265956889094,
+          "v2h": 0.21671487463289474,
+          "dom_period_px": 1248.0,
+          "dom_energy_ratio": 0.6203877286656668
+        }
+      },
+      "1": {
+        "rgb": {
+          "min": 0.0965203121304512,
+          "max": 0.6725581884384155,
+          "mean": 0.34792476892471313,
+          "std": 0.12379962205886841,
+          "htv": 0.009889300912618637,
+          "nan": 0,
+          "inf": 0,
+          "psnr": 28.092472218271883,
+          "corr": 0.9716704894125773
+        },
+        "stripe_full": {
+          "col_detrended_std": 0.0035144458682593227,
+          "row_detrended_std": 0.012190524890399386,
+          "v2h": 0.2882932359235093,
+          "dom_period_px": 1280.0,
+          "dom_energy_ratio": 0.7233942516617321
+        },
+        "stripe_interior": {
+          "col_detrended_std": 0.0035920902320456475,
+          "row_detrended_std": 0.012016445527655427,
+          "v2h": 0.29893117925584384,
+          "dom_period_px": 1248.0,
+          "dom_energy_ratio": 0.6787557127276604
+        }
+      },
+      "3": {
+        "rgb": {
+          "min": 0.12302818894386292,
+          "max": 0.6314338445663452,
+          "mean": 0.35155919194221497,
+          "std": 0.10780629515647888,
+          "htv": 0.010276847518980503,
+          "nan": 0,
+          "inf": 0,
+          "psnr": 29.339176205001113,
+          "corr": 0.9864139222047401
+        },
+        "stripe_full": {
+          "col_detrended_std": 0.0016068388286071661,
+          "row_detrended_std": 0.003917114424063353,
+          "v2h": 0.41020982658462624,
+          "dom_period_px": 32.0,
+          "dom_energy_ratio": 0.6232549432121915
+        },
+        "stripe_interior": {
+          "col_detrended_std": 0.0016562754073117967,
+          "row_detrended_std": 0.0037002830849588546,
+          "v2h": 0.44760775575369627,
+          "dom_period_px": 32.0,
+          "dom_energy_ratio": 0.660181811260334
+        }
+      }
+    }
+  },
+  {
+    "name": "p2_720p_flat_gray",
+    "w": 1280,
+    "h": 720,
+    "elapsed_s": 12.023884700000053,
+    "caps_line": "[nrvk] coopmat caps: dev=0x56a0 8x8x16=1 8x16x16=0 slm=49152",
+    "receipt": {
+      "status": "MULTIRES_COMPONENT_SEVEN_FRAME_PASS",
+      "normal_close": true,
+      "frames_rendered": 7,
+      "frames_retired": 7,
+      "render": [
+        1280,
+        720
+      ],
+      "output": [
+        1280,
+        720
+      ],
+      "nr_height": 0,
+      "reset_history_mode_return_bit_exact": true,
+      "zero_residual_original_detail_bit_exact": true,
+      "finite_all": true,
+      "alpha1": true,
+      "performance_test": false,
+      "game_or_stable_changed": false
+    },
+    "status": {
+      "init_state": 1,
+      "processed_count": 7,
+      "last_process_ms": 0.0,
+      "avg_process_ms": 0.0,
+      "last_status": 0,
+      "bypass": 0,
+      "ring_full": 0,
+      "converted_frames": 0,
+      "gpu_timeout": 0,
+      "slots_in_flight": 0,
+      "slots_total": 1,
+      "staging_groups": 0,
+      "staging_bytes": 0,
+      "profile": "adapter-not-low-latency",
+      "required_nrvk": 1,
+      "fallback": 0,
+      "build_id": "intel-dlss5nr-small-next-a770",
+      "manifest_sha256": "fd5a2baf345304b4a664b6343ff63b8d65b0a74ab9532e07593222b8f3f5a2c7",
+      "runtime_sha256": "80a540e9cad82ed1e89cf7de201b2ddc63c102b93bc009c764494104f99cc426",
+      "input_contract": {
+        "color_dxgi": 2,
+        "color_extent": [
+          1280,
+          720
+        ],
+        "motion_dxgi": 16,
+        "motion_extent": [
+          1280,
+          720
+        ],
+        "depth_dxgi": 41,
+        "depth_extent": [
+          1280,
+          720
+        ]
+      },
+      "output_contract": {
+        "dxgi": 2,
+        "extent": [
+          1280,
+          720
+        ]
+      },
+      "dispatch_contract": {
+        "gather": [
+          3600,
+          1,
+          1
+        ],
+        "scatter": [
+          3600,
+          1,
+          1
+        ]
+      },
+      "history": {
+        "committed_before": 1,
+        "used": 1,
+        "reset_requested": 0,
+        "frame_id": 1,
+        "control_epoch": 9
+      },
+      "first_wait_failure": {
+        "present": false,
+        "vk_result": 0,
+        "request_frame": 0,
+        "copy_done": 0,
+        "copy_target": 0,
+        "d3d_device_reason": 0
+      },
+      "first_wait_payloads": null,
+      "geometry": {
+        "render": [
+          1280,
+          720
+        ],
+        "network": [
+          1280,
+          720
+        ],
+        "padded": [
+          1344,
+          768
+        ],
+        "output": [
+          1280,
+          720
+        ]
+      },
+      "gpu_ms": null
+    },
+    "frames": {
+      "0": {
+        "rgb": {
+          "min": 0.2059466540813446,
+          "max": 0.271720290184021,
+          "mean": 0.24266982078552246,
+          "std": 0.019849522039294243,
+          "htv": 0.0001554663758724928,
+          "nan": 0,
+          "inf": 0,
+          "psnr": 33.489788366144154,
+          "corr": 0.0
+        },
+        "stripe_full": {
+          "col_detrended_std": 0.0019463022942771923,
+          "row_detrended_std": 0.004668843001678572,
+          "v2h": 0.41687036672200056,
+          "dom_period_px": 1280.0,
+          "dom_energy_ratio": 0.7068389546083075
+        },
+        "stripe_interior": {
+          "col_detrended_std": 0.0018214779500442372,
+          "row_detrended_std": 0.004699853440583867,
+          "v2h": 0.38756058525475073,
+          "dom_period_px": 1248.0,
+          "dom_energy_ratio": 0.6958671473777661
+        }
+      },
+      "1": {
+        "rgb": {
+          "min": 0.20901158452033997,
+          "max": 0.27312546968460083,
+          "mean": 0.24399490654468536,
+          "std": 0.019601594656705856,
+          "htv": 0.00014854062465019524,
+          "nan": 0,
+          "inf": 0,
+          "psnr": 33.76457782945159,
+          "corr": 0.0
+        },
+        "stripe_full": {
+          "col_detrended_std": 0.0019301855126452236,
+          "row_detrended_std": 0.004951306840522287,
+          "v2h": 0.3898335479530933,
+          "dom_period_px": 1280.0,
+          "dom_energy_ratio": 0.6754041924743388
+        },
+        "stripe_interior": {
+          "col_detrended_std": 0.0017928386072398167,
+          "row_detrended_std": 0.004988479766510145,
+          "v2h": 0.359395786122243,
+          "dom_period_px": 1248.0,
+          "dom_energy_ratio": 0.6637461467827208
+        }
+      },
+      "3": {
+        "rgb": {
+          "min": 0.2055063247680664,
+          "max": 0.26053303480148315,
+          "mean": 0.22925429046154022,
+          "std": 0.013238416984677315,
+          "htv": 7.305199687834829e-05,
+          "nan": 0,
+          "inf": 0,
+          "psnr": 32.177847848172874,
+          "corr": 0.0
+        },
+        "stripe_full": {
+          "col_detrended_std": 0.002034624166961587,
+          "row_detrended_std": 0.0015539260833503249,
+          "v2h": 1.309344240219495,
+          "dom_period_px": 1280.0,
+          "dom_energy_ratio": 0.8360237029681794
+        },
+        "stripe_interior": {
+          "col_detrended_std": 0.0020034940381735617,
+          "row_detrended_std": 0.0014118104374250236,
+          "v2h": 1.4190956413579854,
+          "dom_period_px": 1248.0,
+          "dom_energy_ratio": 0.8448472272073594
+        }
+      }
+    }
+  }
+]

@@ -1,0 +1,76 @@
+diff --git a/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/dlssnr/backend/Selector.cpp b/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/dlssnr/backend/Selector.cpp
+index d223eaf..a872ba4 100644
+--- a/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/dlssnr/backend/Selector.cpp
++++ b/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/dlssnr/backend/Selector.cpp
+@@ -21,9 +21,9 @@ struct InstallProbe
+     bool hasMochizuki = false;
+     bool valid = false;
+     unsigned long long tick = 0;
+-    std::string issues[3];
+-    unsigned long long issueTick[3]{};
+-    bool issueValid[3]{};
++    std::string issues[4];
++    unsigned long long issueTick[4]{};
++    bool issueValid[4]{};
+ };
+ InstallProbe g_probe;
+ 
+@@ -93,34 +93,11 @@ bool HasMochizukiInstalled()
+     return g_probe.hasMochizuki;
+ }
+ 
+-Kind RequestedKind()
+-{
+-    const auto& cfg = *Config::Instance();
+-    std::lock_guard nrBackendLock(cfg.NrBackendMutex);
+-    if (!cfg.NrBackend.has_value())
+-        return Kind::Daniel;
+-    return ParseKind(cfg.NrBackend.value());
+-}
++Kind RequestedKind() { return Kind::Intel; }
+ 
+-Kind ActiveKindFromConfig()
+-{
+-    Request request;
+-    {
+-        const auto& cfg = *Config::Instance();
+-        std::lock_guard nrBackendLock(cfg.NrBackendMutex);
+-        const auto& raw = cfg.NrBackend;
+-        request = raw.has_value() ? ParseRequest(raw.value()) : Request::Auto;
+-    }
+-    bool hasDaniel = false, hasLmxxf = false, hasMochizuki = false;
+-    {
+-        std::lock_guard lock(g_probe.mu);
+-        EnsureProbe(g_probe);
+-        hasDaniel = g_probe.hasDaniel;
+-        hasLmxxf = g_probe.hasLmxxf;
+-        hasMochizuki = g_probe.hasMochizuki;
+-    }
+-    return ResolveInstalled(request, hasDaniel, hasLmxxf, LmxxfWired(), hasMochizuki);
+-}
++bool HasIntelInstalled() { return std::filesystem::exists(Util::DllPath().parent_path()/L"nrvk_bridge.dll"); }
++
++Kind ActiveKindFromConfig() { return Kind::Intel; }
+ 
+ bool SubmissionHooksWanted()
+ {
+@@ -132,10 +109,7 @@ bool SubmissionHooksWanted()
+ 
+ bool DanielGraphicsHooksWanted()
+ {
+-    static const bool wanted = PrepareDanielGraphicsAtStartup(ActiveKindFromConfig(),
+-        Config::Instance()->NrConvenience.value_or_default() != 0, HasDanielInstalled(),
+-        Config::Instance()->AmdGraphicsWait.value_or_default() != 0);
+-    return wanted;
++    return false; // Intel edition never arms Daniel-specific graphics hooks.
+ }
+ 
+ bool ProxyWrapWanted()
+@@ -153,6 +127,6 @@ bool ProxyWrapWanted()
+     if (!LmxxfWired())
+         return false;
+     return PrepareSubmissionAtStartup(ActiveKindFromConfig(),
+-        Config::Instance()->NrConvenience.value_or_default() != 0, HasLmxxfInstalled() || HasMochizukiInstalled());
++        Config::Instance()->NrConvenience.value_or_default() != 0, HasLmxxfInstalled() || HasMochizukiInstalled() || HasIntelInstalled());
+ }
+ } // namespace DlssNr::Backend

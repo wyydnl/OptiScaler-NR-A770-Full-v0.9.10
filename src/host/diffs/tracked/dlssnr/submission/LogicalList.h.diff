@@ -1,0 +1,128 @@
+diff --git a/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/dlssnr/submission/LogicalList.h b/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/dlssnr/submission/LogicalList.h
+index d372627..78817ad 100644
+--- a/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/dlssnr/submission/LogicalList.h
++++ b/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/dlssnr/submission/LogicalList.h
+@@ -5,6 +5,7 @@
+ #include <d3d12.h>
+ #include <cstdint>
+ #include <vector>
++#include <algorithm>
+ 
+ namespace DlssNr::Submission
+ {
+@@ -31,6 +32,54 @@ class LogicalList
+         UINT64 fenceValue = 0;
+     };
+ 
++    // Own every submitted object until its completion fence retires. Destruction
++    // must not wait on the game thread: later game submissions may be needed.
++    struct DeferredRelease
++    {
++        ID3D12Device* device;
++        ID3D12Fence* fence;
++        UINT64 value;
++        bool unconfirmed;
++        std::vector<IUnknown*> refs;
++    };
++    struct DeferredStore
++    {
++        std::mutex mutex;
++        std::vector<DeferredRelease> entries;
++    };
++    static DeferredStore& Deferred()
++    {
++        // Pending GPU references must not be released during DLL static teardown.
++        static auto* store = new DeferredStore;
++        return *store;
++    }
++    static void CollectDeferred()
++    {
++        auto& store = Deferred();
++        std::vector<DeferredRelease> complete;
++        {
++            std::lock_guard lock(store.mutex);
++            for (size_t i = 0; i < store.entries.size();)
++            {
++                auto& entry = store.entries[i];
++                const auto done = entry.fence->GetCompletedValue();
++                const bool lost = FAILED(entry.device->GetDeviceRemovedReason());
++                if (lost || (!entry.unconfirmed && done != UINT64_MAX && done >= entry.value))
++                {
++                    complete.push_back(std::move(entry));
++                    store.entries.erase(store.entries.begin() + i);
++                }
++                else ++i;
++            }
++        }
++        // Release outside the store lock: COM teardown may re-enter host code.
++        for (auto& entry : complete)
++        {
++            for (auto* ref : entry.refs) if (ref) ref->Release();
++            g_deferredReleaseCompleted.fetch_add(1, std::memory_order_relaxed);
++        }
++    }
++
+     ID3D12Device *device = nullptr;
+     ID3D12CommandAllocator *producerAlloc = nullptr;
+     ID3D12GraphicsCommandList *producer = nullptr;
+@@ -77,7 +126,17 @@ class LogicalList
+             if (ev)
+             {
+                 const HRESULT armed = retireFence->SetEventOnCompletion(retireFenceValue, ev);
+-                if (FAILED(armed) || WaitForSingleObject(ev, 30000) == WAIT_OBJECT_0)
++                DWORD waited = WAIT_FAILED;
++                if (SUCCEEDED(armed))
++                {
++                    const auto start = GetTickCount64();
++                    g_retireWaitCount.fetch_add(1, std::memory_order_relaxed);
++                    waited = WaitForSingleObject(ev, 30000);
++                    g_retireWaitLastMs.store(GetTickCount64() - start, std::memory_order_relaxed);
++                    g_retireWaitLastResult.store(waited, std::memory_order_relaxed);
++                    if (waited == WAIT_TIMEOUT) g_retireWaitTimeouts.fetch_add(1, std::memory_order_relaxed);
++                }
++                if (FAILED(armed) || waited == WAIT_OBJECT_0)
+                     CloseHandle(ev);
+                 // A timeout/failed wait does not cancel SetEventOnCompletion.
+                 // Retain an armed handle rather than letting a later GPU signal
+@@ -442,6 +501,7 @@ class LogicalList
+ 
+     void Release()
+     {
++        CollectDeferred();
+         const bool deviceLost = device && FAILED(device->GetDeviceRemovedReason());
+         if (deviceLost)
+         {
+@@ -449,15 +509,29 @@ class LogicalList
+             for (auto& r : retired) { if (r.list) r.list->Release(); if (r.alloc) r.alloc->Release(); }
+             retired.clear();
+         }
+-        else FlushRetired(true);
+-        // If wait failed or GPU still busy, park current continuation then abandon unfinished refs.
++        else FlushRetired(false);
++        // Park GPU-live objects without blocking; a later Release polls their fences.
+         if (!deviceLost && (continuation || contAlloc) && ContinuationStillInFlight())
+             RetireCurrentContinuation(retireFenceValue);
+         const bool abandon = !deviceLost && (!retired.empty() || ContinuationStillInFlight());
+         if (abandon)
+         {
+-            AbandonUnfinishedRetired();
+-            // Drop pointers without Release — fail-closed intentional COM leak.
++            DeferredRelease entry{device, retireFence, retireFenceValue, unconfirmedSubmission, {}};
++            for (auto& r : retired)
++            {
++                entry.refs.push_back(r.list); entry.refs.push_back(r.alloc);
++                entry.value = (std::max)(entry.value, r.fenceValue);
++            }
++            retired.clear();
++            entry.refs.insert(entry.refs.end(), {continuation, contAlloc, producer, producerAlloc,
++                                                retireFence, lastQueue, device});
++            {
++                auto& store = Deferred();
++                std::lock_guard lock(store.mutex);
++                store.entries.push_back(std::move(entry));
++                g_deferredReleaseQueued.fetch_add(1, std::memory_order_relaxed);
++            }
++            // Transfer existing references; do not Release or duplicate ownership.
+             continuation = nullptr;
+             contAlloc = nullptr;
+             producer = nullptr;

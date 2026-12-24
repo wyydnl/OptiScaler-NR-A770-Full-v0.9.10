@@ -1,0 +1,203 @@
+diff --git a/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/Config.cpp b/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/Config.cpp
+index 1cf551e..ee208b6 100644
+--- a/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/Config.cpp
++++ b/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/Config.cpp
+@@ -650,6 +650,84 @@ bool Config::Reload(std::filesystem::path iniPath)
+             MochizukiClassicScaler.set_from_config(readUInt(CfgKey::kSection, CfgKey::MochizukiClassicScaler));
+             MochizukiCompactTransfer.set_from_config(readBool(CfgKey::kSection, CfgKey::MochizukiCompactTransfer));
+             MochizukiAcoMode.set_from_config(readBool(CfgKey::kSection, CfgKey::MochizukiAcoMode));
++            IntelNetworkModel.set_from_config(readUInt(CfgKey::kSection, CfgKey::IntelNetworkModel));
++            IntelInputHeight.set_from_config(readUInt(CfgKey::kSection, CfgKey::IntelInputHeight));
++            IntelStyle.set_from_config(readUInt(CfgKey::kSection, CfgKey::IntelStyle));
++            IntelIntensity.set_from_config(readFloat(CfgKey::kSection, CfgKey::IntelIntensity));
++            IntelTone.set_from_config(readFloat(CfgKey::kSection, CfgKey::IntelTone));
++            IntelStructure.set_from_config(readFloat(CfgKey::kSection, CfgKey::IntelStructure));
++            IntelSkin.set_from_config(readFloat(CfgKey::kSection, CfgKey::IntelSkin));
++            IntelSkinEnabled.set_from_config(readBool(CfgKey::kSection, CfgKey::IntelSkinEnabled));
++            IntelAutoMask.set_from_config(readBool(CfgKey::kSection, CfgKey::IntelAutoMask));
++            IntelDisplayStrength.set_from_config(readFloat(CfgKey::kSection, CfgKey::IntelDisplayStrength));
++            IntelExtrapolationEnabled.set_from_config(readBool(CfgKey::kSection, CfgKey::IntelExtrapolationEnabled));
++            IntelExtrapolation.set_from_config(readFloat(CfgKey::kSection, CfgKey::IntelExtrapolation));
++            IntelSourceEncoding.set_from_config(readInt(CfgKey::kSection, CfgKey::IntelSourceEncoding));
++            IntelInputCodec.set_from_config(readInt(CfgKey::kSection, CfgKey::IntelInputCodec));
++            IntelLinearUnitNits.set_from_config(readFloat(CfgKey::kSection, CfgKey::IntelLinearUnitNits));
++            IntelCompositeKnee.set_from_config(readFloat(CfgKey::kSection, CfgKey::IntelCompositeKnee));
++            IntelShadowHold.set_from_config(readFloat(CfgKey::kSection, CfgKey::IntelShadowHold));
++            IntelGradingEnabled.set_from_config(readBool(CfgKey::kSection, CfgKey::IntelGradingEnabled));
++            IntelColorStrength.set_from_config(readFloat(CfgKey::kSection, CfgKey::IntelColorStrength));
++            IntelDetailStrength.set_from_config(readFloat(CfgKey::kSection, CfgKey::IntelDetailStrength));
++            IntelHighlightGuard.set_from_config(readFloat(CfgKey::kSection, CfgKey::IntelHighlightGuard));
++            IntelExposureEv.set_from_config(readFloat(CfgKey::kSection, CfgKey::IntelExposureEv));
++            IntelShadows.set_from_config(readFloat(CfgKey::kSection, CfgKey::IntelShadows));
++            IntelMidtones.set_from_config(readFloat(CfgKey::kSection, CfgKey::IntelMidtones));
++            IntelHighlights.set_from_config(readFloat(CfgKey::kSection, CfgKey::IntelHighlights));
++            IntelBlacks.set_from_config(readFloat(CfgKey::kSection, CfgKey::IntelBlacks));
++            IntelWhites.set_from_config(readFloat(CfgKey::kSection, CfgKey::IntelWhites));
++            IntelContrast.set_from_config(readFloat(CfgKey::kSection, CfgKey::IntelContrast));
++            IntelSaturation.set_from_config(readFloat(CfgKey::kSection, CfgKey::IntelSaturation));
++            IntelVibrance.set_from_config(readFloat(CfgKey::kSection, CfgKey::IntelVibrance));
++            IntelTemperature.set_from_config(readFloat(CfgKey::kSection, CfgKey::IntelTemperature));
++            IntelTint.set_from_config(readFloat(CfgKey::kSection, CfgKey::IntelTint));
++            IntelGradingStage.set_from_config(readInt(CfgKey::kSection, CfgKey::IntelGradingStage));
++            IntelLookBrighten.set_from_config(readFloat(CfgKey::kSection, CfgKey::IntelLookBrighten));
++            IntelLookDarken.set_from_config(readFloat(CfgKey::kSection, CfgKey::IntelLookDarken));
++            IntelLookMaxBrighten.set_from_config(readFloat(CfgKey::kSection, CfgKey::IntelLookMaxBrighten));
++            IntelLookMaxDarken.set_from_config(readFloat(CfgKey::kSection, CfgKey::IntelLookMaxDarken));
++            IntelSharpness.set_from_config(readFloat(CfgKey::kSection, CfgKey::IntelSharpness));
++            IntelPasses.set_from_config(readUInt(CfgKey::kSection, CfgKey::IntelPasses));
++            IntelInputGain.set_from_config(readFloat(CfgKey::kSection, CfgKey::IntelInputGain));
++            IntelPass2Override.set_from_config(readBool(CfgKey::kSection, CfgKey::IntelPass2Override));
++            IntelPass2Style.set_from_config(readUInt(CfgKey::kSection, CfgKey::IntelPass2Style));
++            IntelPass2Intensity.set_from_config(readFloat(CfgKey::kSection, CfgKey::IntelPass2Intensity));
++            IntelPass2Tone.set_from_config(readFloat(CfgKey::kSection, CfgKey::IntelPass2Tone));
++            IntelPass2Structure.set_from_config(readFloat(CfgKey::kSection, CfgKey::IntelPass2Structure));
++            IntelPass2AutoMask.set_from_config(readBool(CfgKey::kSection, CfgKey::IntelPass2AutoMask));
++            IntelPass2SkinEnabled.set_from_config(readBool(CfgKey::kSection, CfgKey::IntelPass2SkinEnabled));
++            IntelPass2Skin.set_from_config(readFloat(CfgKey::kSection, CfgKey::IntelPass2Skin));
++            IntelSameFrameNr.set_from_config(readBool(CfgKey::kSection, CfgKey::IntelSameFrameNr));
++            IntelFrameReuse.set_from_config(readBool(CfgKey::kSection, CfgKey::IntelFrameReuse));
++            IntelFastPasses.set_from_config(readFloat(CfgKey::kSection, CfgKey::IntelFastPasses));
++            IntelFastPassesFine.set_from_config(readFloat(CfgKey::kSection, CfgKey::IntelFastPassesFine));
++            IntelFastPassesHaloLimit.set_from_config(readFloat(CfgKey::kSection, CfgKey::IntelFastPassesHaloLimit));
++            IntelBilateralRecover.set_from_config(readBool(CfgKey::kSection, CfgKey::IntelBilateralRecover));
++            IntelColourLimit.set_from_config(readFloat(CfgKey::kSection, CfgKey::IntelColourLimit));
++            IntelHdrProtect.set_from_config(readFloat(CfgKey::kSection, CfgKey::IntelHdrProtect));
++            IntelHudFix.set_from_config(readBool(CfgKey::kSection, CfgKey::IntelHudFix));
++            IntelAutoExposure.set_from_config(readUInt(CfgKey::kSection, CfgKey::IntelAutoExposure));
++            IntelAntiDrift.set_from_config(readBool(CfgKey::kSection, CfgKey::IntelAntiDrift));
++            IntelSkinDetail.set_from_config(readFloat(CfgKey::kSection, CfgKey::IntelSkinDetail));
++            IntelSkinColour.set_from_config(readFloat(CfgKey::kSection, CfgKey::IntelSkinColour));
++            IntelEnvDetail.set_from_config(readFloat(CfgKey::kSection, CfgKey::IntelEnvDetail));
++            IntelEnvColour.set_from_config(readFloat(CfgKey::kSection, CfgKey::IntelEnvColour));
++            IntelShowSkinMask.set_from_config(readBool(CfgKey::kSection, CfgKey::IntelShowSkinMask));
++            IntelPreEnabled.set_from_config(readBool(CfgKey::kSection, CfgKey::IntelPreEnabled));
++            IntelPreExposureEv.set_from_config(readFloat(CfgKey::kSection, CfgKey::IntelPreExposureEv));
++            IntelPreContrast.set_from_config(readFloat(CfgKey::kSection, CfgKey::IntelPreContrast));
++            IntelPreSaturation.set_from_config(readFloat(CfgKey::kSection, CfgKey::IntelPreSaturation));
++            IntelPreBias.set_from_config(readFloat(CfgKey::kSection, CfgKey::IntelPreBias));
++            IntelDynamicRes.set_from_config(readBool(CfgKey::kSection, CfgKey::IntelDynamicRes));
++            IntelDynamicTargetFps.set_from_config(readUInt(CfgKey::kSection, CfgKey::IntelDynamicTargetFps));
++            IntelSkinLift.set_from_config(readFloat(CfgKey::kSection, CfgKey::IntelSkinLift));
++            IntelFigurineEnabled.set_from_config(readBool(CfgKey::kSection, CfgKey::IntelFigurineEnabled));
++            IntelFigurineAo.set_from_config(readFloat(CfgKey::kSection, CfgKey::IntelFigurineAo));
++            IntelFigurineClarity.set_from_config(readFloat(CfgKey::kSection, CfgKey::IntelFigurineClarity));
++            IntelFigurineBloom.set_from_config(readFloat(CfgKey::kSection, CfgKey::IntelFigurineBloom));
++            IntelFigurineToneCurve.set_from_config(readUInt(CfgKey::kSection, CfgKey::IntelFigurineToneCurve));
++            IntelFigurineCurveStrength.set_from_config(readFloat(CfgKey::kSection, CfgKey::IntelFigurineCurveStrength));
+             MochizukiNetworkModel.set_from_config(readUInt(CfgKey::kSection, CfgKey::MochizukiNetworkModel));
+             MochizukiInt4Mixed.set_from_config(readBool(CfgKey::kSection, CfgKey::MochizukiInt4Mixed));
+             MochizukiRenoDX.set_from_config(readBool(CfgKey::kSection, CfgKey::MochizukiRenoDX));
+@@ -823,16 +901,16 @@ bool Config::Reload(std::filesystem::path iniPath)
+             bool migratedLegacyNrOff = false;
+             {
+                 std::lock_guard nrBackendLock(NrBackendMutex);
+-                if (legacyNrOff && !NrBackend.has_value())
++                if (legacyNrOff)
+                 {
+                     // Earlier releases used NrBackend=off to bypass the NR pass
+                     // even when Enabled=true. Preserve the choice on first load.
+-                    NrBackend = std::string("daniel");
++                    NrBackend = std::string("intel");
+                     DlssNrEnabled = false;
+                     migratedLegacyNrOff = true;
+                 }
+                 else
+-                    NrBackend.set_from_config(nrBackendIni);
++                    NrBackend.set_from_config(std::optional<std::string>("intel"));
+             }
+             if (migratedLegacyNrOff)
+                 LOG_INFO("Migrated legacy [DlssNr] NrBackend=off/none to Enabled=false");
+@@ -2271,7 +2349,7 @@ bool Config::SaveIni()
+     std::string nrBackend;
+     {
+         std::lock_guard nrBackendLock(Instance()->NrBackendMutex);
+-        nrBackend = Instance()->NrBackend.value_for_config().value_or("daniel");
++        nrBackend = Instance()->NrBackend.value_for_config().value_or("intel");
+     }
+     ini.SetValue("DlssNr", "NrBackend", nrBackend.c_str());
+     ini.SetValue(CfgKey::kSection, CfgKey::MochizukiIntensity, GetFloatValue(Instance()->MochizukiIntensity.value_for_config()).c_str());
+@@ -2287,6 +2365,84 @@ bool Config::SaveIni()
+     ini.SetValue(CfgKey::kSection, CfgKey::MochizukiClassicScaler, GetIntValue(Instance()->MochizukiClassicScaler.value_for_config()).c_str());
+     ini.SetValue(CfgKey::kSection, CfgKey::MochizukiCompactTransfer, GetBoolValue(Instance()->MochizukiCompactTransfer.value_for_config()).c_str());
+     ini.SetValue(CfgKey::kSection, CfgKey::MochizukiAcoMode, GetBoolValue(Instance()->MochizukiAcoMode.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelNetworkModel, GetIntValue(Instance()->IntelNetworkModel.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelInputHeight, GetIntValue(Instance()->IntelInputHeight.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelStyle, GetIntValue(Instance()->IntelStyle.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelIntensity, GetFloatValue(Instance()->IntelIntensity.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelTone, GetFloatValue(Instance()->IntelTone.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelStructure, GetFloatValue(Instance()->IntelStructure.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelSkin, GetFloatValue(Instance()->IntelSkin.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelSkinEnabled, GetBoolValue(Instance()->IntelSkinEnabled.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelAutoMask, GetBoolValue(Instance()->IntelAutoMask.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelDisplayStrength, GetFloatValue(Instance()->IntelDisplayStrength.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelExtrapolationEnabled, GetBoolValue(Instance()->IntelExtrapolationEnabled.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelExtrapolation, GetFloatValue(Instance()->IntelExtrapolation.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelSourceEncoding, GetIntValue(Instance()->IntelSourceEncoding.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelInputCodec, GetIntValue(Instance()->IntelInputCodec.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelLinearUnitNits, GetFloatValue(Instance()->IntelLinearUnitNits.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelCompositeKnee, GetFloatValue(Instance()->IntelCompositeKnee.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelShadowHold, GetFloatValue(Instance()->IntelShadowHold.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelGradingEnabled, GetBoolValue(Instance()->IntelGradingEnabled.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelColorStrength, GetFloatValue(Instance()->IntelColorStrength.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelDetailStrength, GetFloatValue(Instance()->IntelDetailStrength.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelHighlightGuard, GetFloatValue(Instance()->IntelHighlightGuard.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelExposureEv, GetFloatValue(Instance()->IntelExposureEv.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelShadows, GetFloatValue(Instance()->IntelShadows.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelMidtones, GetFloatValue(Instance()->IntelMidtones.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelHighlights, GetFloatValue(Instance()->IntelHighlights.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelBlacks, GetFloatValue(Instance()->IntelBlacks.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelWhites, GetFloatValue(Instance()->IntelWhites.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelContrast, GetFloatValue(Instance()->IntelContrast.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelSaturation, GetFloatValue(Instance()->IntelSaturation.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelVibrance, GetFloatValue(Instance()->IntelVibrance.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelTemperature, GetFloatValue(Instance()->IntelTemperature.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelTint, GetFloatValue(Instance()->IntelTint.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelGradingStage, GetIntValue(Instance()->IntelGradingStage.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelLookBrighten, GetFloatValue(Instance()->IntelLookBrighten.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelLookDarken, GetFloatValue(Instance()->IntelLookDarken.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelLookMaxBrighten, GetFloatValue(Instance()->IntelLookMaxBrighten.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelLookMaxDarken, GetFloatValue(Instance()->IntelLookMaxDarken.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelSharpness, GetFloatValue(Instance()->IntelSharpness.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelPasses, GetIntValue(Instance()->IntelPasses.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelInputGain, GetFloatValue(Instance()->IntelInputGain.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelPass2Override, GetBoolValue(Instance()->IntelPass2Override.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelPass2Style, GetIntValue(Instance()->IntelPass2Style.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelPass2Intensity, GetFloatValue(Instance()->IntelPass2Intensity.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelPass2Tone, GetFloatValue(Instance()->IntelPass2Tone.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelPass2Structure, GetFloatValue(Instance()->IntelPass2Structure.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelPass2AutoMask, GetBoolValue(Instance()->IntelPass2AutoMask.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelPass2SkinEnabled, GetBoolValue(Instance()->IntelPass2SkinEnabled.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelPass2Skin, GetFloatValue(Instance()->IntelPass2Skin.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelSameFrameNr, GetBoolValue(Instance()->IntelSameFrameNr.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelFrameReuse, GetBoolValue(Instance()->IntelFrameReuse.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelFastPasses, GetFloatValue(Instance()->IntelFastPasses.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelFastPassesFine, GetFloatValue(Instance()->IntelFastPassesFine.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelFastPassesHaloLimit, GetFloatValue(Instance()->IntelFastPassesHaloLimit.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelBilateralRecover, GetBoolValue(Instance()->IntelBilateralRecover.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelColourLimit, GetFloatValue(Instance()->IntelColourLimit.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelHdrProtect, GetFloatValue(Instance()->IntelHdrProtect.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelHudFix, GetBoolValue(Instance()->IntelHudFix.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelAutoExposure, GetIntValue(Instance()->IntelAutoExposure.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelAntiDrift, GetBoolValue(Instance()->IntelAntiDrift.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelSkinDetail, GetFloatValue(Instance()->IntelSkinDetail.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelSkinColour, GetFloatValue(Instance()->IntelSkinColour.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelEnvDetail, GetFloatValue(Instance()->IntelEnvDetail.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelEnvColour, GetFloatValue(Instance()->IntelEnvColour.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelShowSkinMask, GetBoolValue(Instance()->IntelShowSkinMask.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelPreEnabled, GetBoolValue(Instance()->IntelPreEnabled.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelPreExposureEv, GetFloatValue(Instance()->IntelPreExposureEv.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelPreContrast, GetFloatValue(Instance()->IntelPreContrast.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelPreSaturation, GetFloatValue(Instance()->IntelPreSaturation.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelPreBias, GetFloatValue(Instance()->IntelPreBias.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelDynamicRes, GetBoolValue(Instance()->IntelDynamicRes.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelDynamicTargetFps, GetIntValue(Instance()->IntelDynamicTargetFps.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelSkinLift, GetFloatValue(Instance()->IntelSkinLift.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelFigurineEnabled, GetBoolValue(Instance()->IntelFigurineEnabled.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelFigurineAo, GetFloatValue(Instance()->IntelFigurineAo.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelFigurineClarity, GetFloatValue(Instance()->IntelFigurineClarity.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelFigurineBloom, GetFloatValue(Instance()->IntelFigurineBloom.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelFigurineToneCurve, GetIntValue(Instance()->IntelFigurineToneCurve.value_for_config()).c_str());
++    ini.SetValue(CfgKey::kSection, CfgKey::IntelFigurineCurveStrength, GetFloatValue(Instance()->IntelFigurineCurveStrength.value_for_config()).c_str());
+     ini.SetValue(CfgKey::kSection, CfgKey::MochizukiNetworkModel, GetIntValue(Instance()->MochizukiNetworkModel.value_for_config()).c_str());
+     ini.SetValue(CfgKey::kSection, CfgKey::MochizukiInt4Mixed, GetBoolValue(Instance()->MochizukiInt4Mixed.value_for_config()).c_str());
+     ini.SetValue(CfgKey::kSection, CfgKey::MochizukiRenoDX, GetBoolValue(Instance()->MochizukiRenoDX.value_for_config()).c_str());

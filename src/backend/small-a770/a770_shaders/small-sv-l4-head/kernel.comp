@@ -1,0 +1,65 @@
+#version 450
+#extension GL_GOOGLE_include_directive : require
+#extension GL_KHR_shader_subgroup_basic : require
+#extension GL_KHR_cooperative_matrix : require
+#extension GL_KHR_memory_scope_semantics : require
+#extension GL_EXT_shader_explicit_arithmetic_types_float16 : require
+
+layout(local_size_x = 256) in;
+#define KIND 3
+#include "split16_common.glsl"
+
+#define A770_A coopmat<float16_t, gl_ScopeSubgroup, 8, 16, gl_MatrixUseA>
+#define A770_B coopmat<float16_t, gl_ScopeSubgroup, 16, 8, gl_MatrixUseB>
+#define A770_C coopmat<float, gl_ScopeSubgroup, 8, 8, gl_MatrixUseAccumulator>
+
+shared float shF[8][128]; // 4096 B
+
+uint token_at(uint s) {
+    return gl_WorkGroupID.x * 16u + s;
+}
+
+void gh_store(uint t, uint c, float16_t v) {
+    uint tile = t / 16u, slot = t % 16u;
+    uint Px = (tile % uint(pc.p7.x / 4u)) * 4u + slot % 4u;
+    uint Py = (tile / uint(pc.p7.x / 4u)) * 4u + slot / 4u;
+    gh[(Py * pc.p7.x + Px) * 1024u + c] = v;
+}
+
+void main() {
+    uint lid = gl_LocalInvocationID.x, sg = lid / 32u, lane = lid % 32u, ng = gl_WorkGroupID.y;
+    uint m0 = sg / 4u * 8u, n0 = (sg % 4u) * 32u, base = ng * 128u + n0;
+    uint wb = uint(pc.p4.z);
+
+    A770_C acc0_0 = A770_C(0.0), acc0_1 = A770_C(0.0);
+    A770_C acc1_0 = A770_C(0.0), acc1_1 = A770_C(0.0);
+
+    for (uint k = 0u; k < 512u; k += 16u) {
+        A770_A a;
+        A770_B b0_0, b0_1, b1_0, b1_1;
+        coopMatLoad(a, gp, tiled(token_at(m0), k, 512u), 16u, ROW);
+        coopMatLoad(b0_0, weights, wb +  base        * 512u + k, 512u, COL);
+        coopMatLoad(b0_1, weights, wb + (base +  8u) * 512u + k, 512u, COL);
+        coopMatLoad(b1_0, weights, wb + (base + 16u) * 512u + k, 512u, COL);
+        coopMatLoad(b1_1, weights, wb + (base + 24u) * 512u + k, 512u, COL);
+        acc0_0 = coopMatMulAdd(a, b0_0, acc0_0); acc0_1 = coopMatMulAdd(a, b0_1, acc0_1);
+        acc1_0 = coopMatMulAdd(a, b1_0, acc1_0); acc1_1 = coopMatMulAdd(a, b1_1, acc1_1);
+    }
+
+    for (uint side = 0u; side < 2u; ++side) {
+        if (side == 0u) {
+            coopMatStore(acc0_0, shF[sg], 0u, 16u, ROW);
+            coopMatStore(acc0_1, shF[sg], 8u, 16u, ROW);
+        } else {
+            coopMatStore(acc1_0, shF[sg], 0u, 16u, ROW);
+            coopMatStore(acc1_1, shF[sg], 8u, 16u, ROW);
+        }
+        subgroupMemoryBarrierShared(); subgroupBarrier();
+        for (uint e = lane; e < 128u; e += 32u) {
+            uint t = token_at(m0 + e / 16u);
+            uint c = base + 16u * side + (e % 16u);
+            gh_store(t, c, float16_t(shF[sg][e]));
+        }
+        subgroupMemoryBarrierShared(); subgroupBarrier();
+    }
+}

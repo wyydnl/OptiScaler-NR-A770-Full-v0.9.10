@@ -1,0 +1,27 @@
+diff --git a/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/hooks/LibraryLoad_Hooks.cpp b/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/hooks/LibraryLoad_Hooks.cpp
+index 4d56e25..6070dc7 100644
+--- a/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/hooks/LibraryLoad_Hooks.cpp
++++ b/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/hooks/LibraryLoad_Hooks.cpp
+@@ -147,7 +147,11 @@ HMODULE LibraryLoadHooks::LoadLibraryCheckW(std::wstring libName, LPCWSTR lpLibF
+     }
+ 
+     // Hook SL from local path if using Nvngx FG (and probably upgrading SL for it)
+-    const bool shouldHookSl = !pathInsideLocalSlPath || State::Instance().activeFgInput == FGInput::NvngxFG;
++    // DLSS-G input also intercepts the game's Streamline when it lives in the
++    // same directory used for optional local plugins. The module handle check
++    // below still excludes the interposer initialized by OptiScaler itself.
++    const bool shouldHookSl = !pathInsideLocalSlPath || State::Instance().activeFgInput == FGInput::NvngxFG ||
++                              State::Instance().activeFgInput == FGInput::DLSSG;
+ 
+     // sl.interposer.dll
+     if (CheckDllNameW(&libName, &slInterposerNamesW) && shouldHookSl)
+@@ -989,7 +993,8 @@ void LibraryLoadHooks::CheckModulesInMemory()
+         HMODULE slModule = nullptr;
+         slModule = GetDllNameWModule(&slInterposerNamesW);
+         if (slModule != nullptr && slModule != State::Instance().optiSlInterposer &&
+-            (!isLocalStreamlineModule(slModule) || State::Instance().activeFgInput == FGInput::NvngxFG))
++            (!isLocalStreamlineModule(slModule) || State::Instance().activeFgInput == FGInput::NvngxFG ||
++             State::Instance().activeFgInput == FGInput::DLSSG))
+         {
+             LOG_DEBUG("sl.interposer.dll already in memory");
+             StreamlineHooks::hookInterposer(slModule);

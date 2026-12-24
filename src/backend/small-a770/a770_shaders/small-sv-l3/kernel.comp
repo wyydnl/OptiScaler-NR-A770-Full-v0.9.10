@@ -1,0 +1,75 @@
+#version 450
+#extension GL_GOOGLE_include_directive : require
+#extension GL_KHR_shader_subgroup_basic : require
+#extension GL_KHR_cooperative_matrix : require
+#extension GL_KHR_memory_scope_semantics : require
+#extension GL_EXT_shader_explicit_arithmetic_types_float16 : require
+
+layout(local_size_x = 128) in;
+#define KIND 1
+#include "split16_common.glsl"
+
+#define A770_A coopmat<float16_t, gl_ScopeSubgroup, 8, 16, gl_MatrixUseA>
+#define A770_B coopmat<float16_t, gl_ScopeSubgroup, 16, 8, gl_MatrixUseB>
+#define A770_C coopmat<float, gl_ScopeSubgroup, 8, 8, gl_MatrixUseAccumulator>
+
+shared float shF[4][128]; // 2048 B
+
+void seed_ct(uint sg, uint lane, uint t_base, uint c_base, uint rs, out A770_C c0, out A770_C c1) {
+    for (uint e = lane; e < 128u; e += 32u) {
+        uint ch = e / 16u, tok = e % 16u;
+        precise float16_t seed = gy[tiled(t_base + tok, c_base + ch, 512u)] * weights[rs + c_base + ch];
+        shF[sg][e] = float(seed);
+    }
+    subgroupMemoryBarrierShared(); subgroupBarrier();
+    coopMatLoad(c0, shF[sg], 0u, 16u, ROW);
+    coopMatLoad(c1, shF[sg], 8u, 16u, ROW);
+    subgroupMemoryBarrierShared(); subgroupBarrier();
+}
+
+void store_ct(uint sg, uint lane, A770_C c0, A770_C c1, uint t_base, uint c_base) {
+    coopMatStore(c0, shF[sg], 0u, 16u, ROW);
+    coopMatStore(c1, shF[sg], 8u, 16u, ROW);
+    subgroupMemoryBarrierShared(); subgroupBarrier();
+    for (uint e = lane; e < 128u; e += 32u) {
+        uint ch = e / 16u, tok = e % 16u;
+        go[tiled(t_base + tok, c_base + ch, 512u)] = float16_t(shF[sg][e]);
+    }
+    subgroupMemoryBarrierShared(); subgroupBarrier();
+}
+
+void main() {
+    uint sg = gl_LocalInvocationID.x / 32u, lane = gl_LocalInvocationID.x % 32u;
+    const uint t0 = gl_WorkGroupID.x * 32u, n0 = gl_WorkGroupID.y * 64u + sg * 16u;
+    const uint wb = uint(pc.p3.z), rs = uint(pc.p3.w);
+    const uint wbase = wb + (n0 / 16u) * 8192u;
+    const uint xbase0 = tiled(t0, 0u, 512u), xbase1 = tiled(t0 + 16u, 0u, 512u);
+
+    A770_C c00_0, c00_1, c01_0, c01_1, c10_0, c10_1, c11_0, c11_1;
+    seed_ct(sg, lane, t0,       n0,      rs, c00_0, c00_1);
+    seed_ct(sg, lane, t0 + 16u, n0,      rs, c01_0, c01_1);
+    seed_ct(sg, lane, t0,       n0 + 8u, rs, c10_0, c10_1);
+    seed_ct(sg, lane, t0 + 16u, n0 + 8u, rs, c11_0, c11_1);
+
+    for (uint k = 0u; k < 512u; k += 16u) {
+        A770_A a0, a1;
+        A770_B b0, b1;
+        coopMatLoad(a0, weights, wbase + (k / 16u) * 256u,        16u, ROW);
+        coopMatLoad(a1, weights, wbase + (k / 16u) * 256u + 128u, 16u, ROW);
+
+        coopMatLoad(b0, gt, xbase0 + (k / 16u) * 256u + 0u,   16u, COL);
+        coopMatLoad(b1, gt, xbase0 + (k / 16u) * 256u + 128u, 16u, COL);
+        c00_0 = coopMatMulAdd(a0, b0, c00_0); c00_1 = coopMatMulAdd(a0, b1, c00_1);
+        c10_0 = coopMatMulAdd(a1, b0, c10_0); c10_1 = coopMatMulAdd(a1, b1, c10_1);
+
+        coopMatLoad(b0, gt, xbase1 + (k / 16u) * 256u + 0u,   16u, COL);
+        coopMatLoad(b1, gt, xbase1 + (k / 16u) * 256u + 128u, 16u, COL);
+        c01_0 = coopMatMulAdd(a0, b0, c01_0); c01_1 = coopMatMulAdd(a0, b1, c01_1);
+        c11_0 = coopMatMulAdd(a1, b0, c11_0); c11_1 = coopMatMulAdd(a1, b1, c11_1);
+    }
+
+    store_ct(sg, lane, c00_0, c00_1, t0,       n0);
+    store_ct(sg, lane, c01_0, c01_1, t0 + 16u, n0);
+    store_ct(sg, lane, c10_0, c10_1, t0,       n0 + 8u);
+    store_ct(sg, lane, c11_0, c11_1, t0 + 16u, n0 + 8u);
+}

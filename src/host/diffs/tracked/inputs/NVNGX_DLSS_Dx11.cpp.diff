@@ -1,0 +1,13 @@
+diff --git a/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/inputs/NVNGX_DLSS_Dx11.cpp b/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/inputs/NVNGX_DLSS_Dx11.cpp
+index d75372d..050bb4f 100644
+--- a/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/inputs/NVNGX_DLSS_Dx11.cpp
++++ b/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/inputs/NVNGX_DLSS_Dx11.cpp
+@@ -590,6 +590,8 @@ NVSDK_NGX_API NVSDK_NGX_Result NVSDK_NGX_D3D11_CreateFeature(ID3D11DeviceContext
+         // If original NVNGX available use DLSS as base upscaler
+         if (IdentifyGpu::getPrimaryGpu().dlssCapable && NVNGXProxy::IsDx11Inited())
+             upscalerChoice = Upscaler::DLSS;
++        else if (Config::Instance()->DlssNrEnabled.value_or_default())
++            upscalerChoice = Upscaler::FFX_on12;
+ 
+         if (Config::Instance()->Dx11Upscaler.has_value())
+             upscalerChoice = Config::Instance()->Dx11Upscaler.value();

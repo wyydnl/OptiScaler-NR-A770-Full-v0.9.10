@@ -1,0 +1,15 @@
+diff --git a/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/dlssnr/DlssNr_PipelineUi.h b/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/dlssnr/DlssNr_PipelineUi.h
+index feccba0..1d2aa3d 100644
+--- a/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/dlssnr/DlssNr_PipelineUi.h
++++ b/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/dlssnr/DlssNr_PipelineUi.h
+@@ -91,8 +91,8 @@ inline void Draw(const View& view, Section& selected)
+     ImGui::SetCursorScreenPos(ImVec2(origin.x, origin.y + nodes.size() * step));
+     ImGui::Dummy(ImVec2(width, 0));
+     MenuUi::TextWrapped("%s", view.beforeSr ?
+-        "Then: Super Resolution -> game effects / HUD -> presentation" :
+-        "Then: game effects / HUD -> presentation (game-dependent)");
++        "之后：超分 -> 游戏后效 / HUD -> 呈现" :
++        "之后：游戏后效 / HUD -> 呈现（取决于游戏）");
+     ImGui::PopID();
+ }
+ // Short page buttons stay usable when the chart is collapsed and wrap in narrow columns.

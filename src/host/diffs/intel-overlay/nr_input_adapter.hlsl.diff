@@ -1,0 +1,818 @@
+--- a/SOURCE/optiscaler-overlay/dlssnr/backend/intel/nr_input_adapter.hlsl
++++ b/upstream/OptiScaler/dlssnr/backend/intel/nr_input_adapter.hlsl
+@@ -42,28 +42,39 @@
+     uint Token; uint UseMotion; float SlewStops; float ReleaseStops;
+     uint GovernorMode; float SnapNow; float StyleSat; uint StyleMode;
+     float GradeStrength; float StyleExposure; float StyleContrast; float Extrapolation;
+-    float4 Curve0; float4 Curve1; float4 Curve2; float4 Curve3;
++    float4 Grade0; // x=ColorStrength, y=DetailStrength, z=HighlightGuard, w=ExposureEv
++    float4 Grade1; // x=Shadows, y=Midtones, z=Highlights, w=Blacks
++    float4 Grade2; // x=Whites, y=Contrast, z=Saturation, w=Vibrance
++    float4 Grade3; // x=Temperature, y=Tint, z=GradingMode(0=off,1=post,2=pre), w=LookBrighten
+     uint2 DepthSize;uint2 DepthBase;
+-    uint UseDepth;uint3 Padding;
++    uint UseDepth; float LookDarken; float LookMaxBrighten; float LookMaxDarken;
++    float Sharpness; float InputGain;
++    float FastPasses; float FastPassesFine; float FastPassesHaloLimit;
++    uint BilateralRecover;
++    float ColourLimit; float HdrProtect;
++    uint HudFix; uint AutoExposure; uint FrameReuseActive;
++    float ReservedFlagship;
++    float SkinDetail; float SkinColour; float EnvDetail; float EnvColour;
++    float PreExposureEv; float PreContrast; float PreSaturation; float PreBias;
++    uint PreEnabled; uint ShowSkinMask; uint DynResActive; uint DepthInverted;
++    float SkinStructure; float SkinLift; float FigurineAo; float FigurineClarity;
++    float FigurineBloom; float FigurineCurveStrength; uint FigurineToneCurve; uint FigurineEnabled;
+ };
+ #define Width Size.x
+ #define Height Size.y
+ #define ProxySize Size
+ #define NeuralSize Size
+-#define TransferStrength 1.0
+-#define ColorStrength 1.0
+-#define TransferMode 0u
+-#define HighlightGuardStops 0.0
+-float curve_sample(float x) {
+-    float t = saturate(x) * 15.0f;
+-    int i = (int)floor(t);
+-    float w = t - (float)i;
+-    float lut[16] = { Curve0.x, Curve0.y, Curve0.z, Curve0.w,
+-                      Curve1.x, Curve1.y, Curve1.z, Curve1.w,
+-                      Curve2.x, Curve2.y, Curve2.z, Curve2.w,
+-                      Curve3.x, Curve3.y, Curve3.z, Curve3.w };
+-    return lerp(lut[i], lut[min(i + 1, 15)], w);
+-}
++#define ColorStrength clamp(Grade0.x, 0.0f, 2.0f)
++#define DetailStrength clamp(Grade0.y, 0.0f, 2.0f)
++#define TransferStrength clamp(Grade0.y, 0.0f, 2.0f)
++#define TransferMode 1u
++#define HighlightGuardStops clamp(Grade0.z, 0.0f, 2.0f)
++#define LookBrighten clamp(Grade3.w, 0.0f, 2.0f)
++#define LookDarkenVal clamp(LookDarken, 0.0f, 2.0f)
++#define LookMaxBrightenVal clamp(LookMaxBrighten, 0.0f, 2.0f)
++#define LookMaxDarkenVal clamp(LookMaxDarken, 0.0f, 2.0f)
++#define SharpnessVal clamp(Sharpness, 0.0f, 1.0f)
++#define InputGainVal clamp(InputGain > 0.0f ? InputGain : 1.0f, 0.25f, 4.0f)
+ float style_curve(float x) {
+     if (StyleMode == 1u) {
+         float v = saturate(x * StyleExposure);
+@@ -428,13 +439,10 @@
+ // One pixel of the v6 resolve, in linear source units.  Users: v6_resolve,
+ // and v6_pedestal_reduce built with MEASURE_UNSHAPED (the pedestal measuring
+ // NR's own lift while the look shapes).
+-float3 ResolvePixel(uint2 pixel, float3 original) {
+-  // A game's non-finite pixel (Inf or NaN in its colour) passes through as
+-  // the game made it: any gain turns Inf into NaN (Inf - Inf in the lerp),
+-  // at every strength (rc11, DATA-09).
++float3 ResolvePixelWithPN(uint2 pixel, float3 original, float3 proxyEnc, float3 neuralEnc) {
+   if (any((asuint(original) & 0x7F800000u) == 0x7F800000u)) return original;
+-  const float3 proxy = SampleProxyLinearBilinear(max(ProxySize, uint2(1, 1)), pixel);
+-  const float3 neural = SampleNeuralLinearBilinear(max(NeuralSize, uint2(1, 1)), pixel);
++  const float3 proxy = DecodeProxyLinear(proxyEnc);
++  const float3 neural = DecodeProxyLinear(FinishNeural(proxyEnc, neuralEnc));
+   float3 result;
+   [branch]
+   if (Curve == 1u) {
+@@ -477,7 +485,16 @@
+             / (DisplayCurve(m_neural) / m_neural));
+       }
+     }
+-    const float l = clamp(luma + correction, -2.0, 2.0);
++    float l_edit = (luma + correction) * DetailStrength;
++    if (l_edit > 0.0f) {
++      l_edit *= LookBrighten;
++      if (LookMaxBrightenVal > 0.0f) l_edit = min(l_edit, LookMaxBrightenVal);
++    } else if (l_edit < 0.0f) {
++      l_edit *= LookDarkenVal;
++      if (LookMaxDarkenVal > 0.0f) l_edit = max(l_edit, -LookMaxDarkenVal);
++    }
++    const float lBound = min(2.5f, 2.0f * max(DetailStrength * max(LookBrighten, LookDarkenVal), 1.0f));
++    const float l = clamp(l_edit, -lBound, lBound);
+     // Style highlight guard: bound only the NEGATIVE luma edit, and only
+     // where the proxy is on the Display shoulder.  The bound eases in from
+     // the knee so no visible seam rides the 0.75 edge; at the default 0 the
+@@ -488,7 +505,7 @@
+       const float w = smoothstep(kDisplayKnee, kDisplayKnee * 2.0, m);
+       l_guarded = max(l, lerp(-2.0, -HighlightGuardStops, w));
+     }
+-    const float3 c = clamp(chroma, -ChromaClampStops, ChromaClampStops);
++    const float3 c = clamp(chroma * ColorStrength, -ChromaClampStops, ChromaClampStops);
+     // The whole bounded gain rides the denominator-floor trust: the luma term
+     // used to bypass it, so in the floor-dominated band of a very dark title
+     // every pixel carried a +/-2-stop multiplier built from ratio noise, with
+@@ -496,14 +513,14 @@
+     // the exact previous math.
+     const float floor_trust = ProxyFloorTrust(proxy);
+     const float3 gain = exp2(floor_trust * (l_guarded + c));
+-    result = lerp(original, original * gain, ColorStrength);
++    result = original * gain;
+   } else {
+     // Divisor family: UpgradeToneMap compares in proxy units (the encode
+     // divided by Divisor); scale the neural result back to source units
+     // immediately so the work surface keeps a single unit system.
+-    const float divisor = Divisor > 0.0
++    const float divisor = (Divisor > 0.0
+         ? Divisor
+-        : max(Norm[uint2(0,0)].r, 1e-8);
++        : max(Norm[uint2(0,0)].r, 1e-8)) * InputGainVal;
+     const float3 upgraded = UpgradeToneMap(max(original, 0.0) / divisor, proxy, neural) * divisor;
+     const float original_y = max(Luminance(original), 0.0);
+     const float upgraded_y = Luminance(upgraded);
+@@ -558,13 +575,146 @@
+                        Motion.Load(int3(MotionBase+b,0)).xy,f.x),f.y)*MotionScale;
+     return all(isfinite(m))?clamp(m,-65504.0,65504.0):0.0;
+ }
++bool HasProGrading() {
++    if (Grade3.z < 0.5f) return false;
++    return Grade0.w != 0.0f || Grade1.x != 0.0f || Grade1.y != 0.0f || Grade1.z != 0.0f ||
++           Grade1.w != 0.0f || Grade2.x != 0.0f || Grade2.y != 0.0f || Grade2.z != 1.0f ||
++           Grade2.w != 0.0f || Grade3.x != 0.0f || Grade3.y != 0.0f;
++}
++bool IsPreNrGrading() { return Grade3.z > 1.5f && HasProGrading(); }
++bool IsPostNrGrading() { return Grade3.z > 0.5f && Grade3.z <= 1.5f && HasProGrading(); }
++
++float GradingNormScale() {
++    if (Hdr == 0u) return 1.0f;
++    return Divisor > 0.0f ? Divisor : max(Norm[uint2(0,0)].r, 1e-6f);
++}
++
++float3 ApplyProGrading(float3 lin, float normScale) {
++    if (!HasProGrading()) return lin;
++    const float scale = max(normScale, 1e-6f);
++    float3 c = max(lin, 0.0f) / scale;
++    const float exposureEv = clamp(Grade0.w, -2.0f, 2.0f);
++    if (exposureEv != 0.0f) c *= exp2(exposureEv);
++
++    const float temp = clamp(Grade3.x, -1.0f, 1.0f);
++    const float tint = clamp(Grade3.y, -1.0f, 1.0f);
++    if (temp != 0.0f || tint != 0.0f) {
++        float3 wb = float3(
++            exp2(temp * 0.25f + tint * 0.10f),
++            exp2(-tint * 0.20f),
++            exp2(-temp * 0.25f + tint * 0.10f)
++        );
++        wb /= max(Luminance(wb), 1e-5f);
++        c *= wb;
++    }
++
++    const float shadows    = clamp(Grade1.x, -1.0f, 1.0f);
++    const float midtones   = clamp(Grade1.y, -1.0f, 1.0f);
++    const float highlights = clamp(Grade1.z, -1.0f, 1.0f);
++    const float blacks     = clamp(Grade1.w, -1.0f, 1.0f);
++    const float whites     = clamp(Grade2.x, -1.0f, 1.0f);
++    const float contrast   = clamp(Grade2.y, -1.0f, 1.0f);
++
++    float y = max(Luminance(c), 0.0f);
++    if (blacks != 0.0f || shadows != 0.0f || midtones != 0.0f || highlights != 0.0f || whites != 0.0f) {
++        const float p = y / (y + 0.5f);
++        const float invp = 1.0f - p;
++        const float wBlack  = invp * invp * invp * invp;
++        const float wShadow = invp * invp;
++        const float wMid    = 4.0f * p * invp;
++        const float wHigh   = p * p;
++        const float wWhite  = p * p * p;
++        const float evDelta = blacks * 0.90f * wBlack + shadows * 0.75f * wShadow +
++                              midtones * 0.55f * wMid + highlights * 0.75f * wHigh + whites * 0.55f * wWhite;
++        c *= exp2(clamp(evDelta, -2.5f, 2.5f));
++        y = max(Luminance(c), 0.0f);
++    }
++
++    if (contrast != 0.0f && y > 1e-6f) {
++        const float yc = 0.18f * pow(max(y / 0.18f, 1e-6f), exp2(contrast * 0.75f));
++        c *= clamp(yc / y, 0.1f, 10.0f);
++    }
++
++    const float sat = clamp(Grade2.z, 0.0f, 2.0f);
++    const float vib = clamp(Grade2.w, -1.0f, 1.0f);
++    if (sat != 1.0f || vib != 0.0f) {
++        const float lum = max(Luminance(c), 0.0f);
++        float totalSat = sat;
++        if (vib != 0.0f) {
++            const float maxc = max(c.r, max(c.g, c.b));
++            const float minc = min(c.r, min(c.g, c.b));
++            const float satEst = (maxc - minc) / max(maxc, 1e-5f);
++            totalSat *= max(0.0f, 1.0f + vib * (1.0f - satEst));
++        }
++        c = max(lerp(float3(lum, lum, lum), c, totalSat), 0.0f);
++    }
++    return c * scale;
++}
++
++float CasPerceptualLuma(float3 linearRgb, float normScale) {
++    const float3 c = max(linearRgb, 0.0f) / max(normScale, 1e-6f);
++    const float y = max(Luminance(c), 0.0f);
++    return y / (y + 0.5f);
++}
++
++float3 ApplyCasLumaSharpen(float3 result, uint2 p, float normScale) {
++    const int2 ip = int2(p);
++    const int2 mx = int2(Size) - int2(1, 1);
++    const float3 cC = DecodeSource(Original.Load(int3(SourceBase + p, 0)).rgb);
++    const float3 cN = DecodeSource(Original.Load(int3(SourceBase + uint2(clamp(ip + int2( 0, -1), int2(0, 0), mx)), 0)).rgb);
++    const float3 cS = DecodeSource(Original.Load(int3(SourceBase + uint2(clamp(ip + int2( 0,  1), int2(0, 0), mx)), 0)).rgb);
++    const float3 cW = DecodeSource(Original.Load(int3(SourceBase + uint2(clamp(ip + int2(-1,  0), int2(0, 0), mx)), 0)).rgb);
++    const float3 cE = DecodeSource(Original.Load(int3(SourceBase + uint2(clamp(ip + int2( 1,  0), int2(0, 0), mx)), 0)).rgb);
++
++    const float lC = CasPerceptualLuma(cC, normScale);
++    const float lN = CasPerceptualLuma(cN, normScale);
++    const float lS = CasPerceptualLuma(cS, normScale);
++    const float lW = CasPerceptualLuma(cW, normScale);
++    const float lE = CasPerceptualLuma(cE, normScale);
++
++    const float minL = min(lC, min(min(lN, lS), min(lW, lE)));
++    const float maxL = max(lC, max(max(lN, lS), max(lW, lE)));
++    const float amp = sqrt(saturate(min(minL, 1.0f - maxL) / max(maxL, 1e-4f)));
++    const float s = SharpnessVal;
++    const float w = -amp * lerp(0.08f, 0.19f, s) * s;
++    const float lSharp = (lC + w * (lN + lS + lW + lE)) / max(1.0f + 4.0f * w, 0.25f);
++    const float rel = clamp((lSharp - lC) / max(lC, 0.02f), -0.25f, 0.35f);
++
++    const float yNorm = max(Luminance(max(result, 0.0f)) / max(normScale, 1e-6f), 0.0f);
++    const float shadowGuard = smoothstep(0.008f, 0.04f, yNorm);
++    return max(result * (1.0f + rel * shadowGuard), 0.0f);
++}
++
++float3 ApplyPreprocess(float3 linearRgb, float normScale) {
++    const float scale = max(normScale, 1e-6f);
++    float3 c = max(linearRgb, 0.0f) / scale;
++    const float ev = clamp(PreExposureEv, -2.0f, 2.0f);
++    if (ev != 0.0f) c *= exp2(ev);
++    const float bias = clamp(PreBias, -0.25f, 0.25f);
++    if (bias != 0.0f) c = max(c + bias, 0.0f);
++    const float con = clamp(PreContrast, 0.5f, 2.0f);
++    if (abs(con - 1.0f) > 1e-4f) {
++        const float y = max(Luminance(c), 1e-5f);
++        const float yc = pow(max(y / 0.18f, 1e-5f), con) * 0.18f;
++        c *= clamp(yc / y, 0.1f, 10.0f);
++    }
++    const float sat = clamp(PreSaturation, 0.0f, 2.0f);
++    if (abs(sat - 1.0f) > 1e-4f) {
++        const float lum = max(Luminance(c), 0.0f);
++        c = max(lerp(float3(lum, lum, lum), c, sat), 0.0f);
++    }
++    return max(c, 0.0f) * scale;
++}
++
+ [numthreads(8,8,1)]
+ void prepare(uint3 p:SV_DispatchThreadID) {
+     if(any(p.xy>=Size))return;
+     float3 sceneLinear=ReadLinear(p.xy);
+-    float3 proxy=sceneLinear;
++    if(IsPreNrGrading()) sceneLinear=ApplyProGrading(sceneLinear, GradingNormScale());
++    if(PreEnabled!=0u) sceneLinear=ApplyPreprocess(sceneLinear, GradingNormScale());
++    float3 proxy=max(sceneLinear,0.0) / InputGainVal;
+     if(Hdr!=0u) {
+-        float divisor=Divisor>0.0?Divisor:max(Norm[uint2(0,0)].r,1e-8);
++        float divisor=(Divisor>0.0?Divisor:max(Norm[uint2(0,0)].r,1e-8))*InputGainVal;
+         proxy=max(sceneLinear,0.0)/divisor;
+         float m=max(proxy.r,max(proxy.g,proxy.b));
+         if(Curve==1u) {
+@@ -580,19 +730,478 @@
+       float z=Depth.Load(int3(DepthBase+d,0));DepthOut[p.xy]=isfinite(z)?z:0.0;
+     }
+ }
++
++// Exposure-invariant soft skin heuristic (adapted from NrResidualShader.h).
++float SkinConfidence(float3 c) {
++    float3 cc = max(c, 0.0f);
++    float total = cc.x + cc.y + cc.z;
++    float3 n = cc / max(total, 1e-6f);
++    float rg = n.r - n.g, gb = n.g - n.b;
++    float weight = smoothstep(0.006f, 0.055f, rg) * (1.0f - smoothstep(0.20f, 0.35f, rg)) *
++                   smoothstep(-0.025f, 0.025f, gb) * (1.0f - smoothstep(0.15f, 0.28f, gb));
++    return (total > 1e-6f) ? weight : 0.0f;
++}
++
++float3 SampleOrigNorm(int2 ip, float normScale) {
++    int2 mx = int2(Size) - 1;
++    uint2 q = uint2(clamp(ip, int2(0, 0), mx));
++    float3 c = DecodeSource(Original.Load(int3(SourceBase + q, 0)).rgb);
++    return max(c, 0.0f) / max(normScale, 1e-6f);
++}
++
++float3 SampleTexBilinearRgb(Texture2D<float4> tex, float2 pos, int2 maxP) {
++    int2 b0 = clamp(int2(floor(pos)), int2(0, 0), maxP);
++    int2 b1 = min(b0 + int2(1, 1), maxP);
++    float2 f = saturate(pos - float2(b0));
++    float3 s00 = tex.Load(int3(b0, 0)).rgb;
++    float3 s10 = tex.Load(int3(int2(b1.x, b0.y), 0)).rgb;
++    float3 s01 = tex.Load(int3(int2(b0.x, b1.y), 0)).rgb;
++    float3 s11 = tex.Load(int3(b1, 0)).rgb;
++    return lerp(lerp(s00, s10, f.x), lerp(s01, s11, f.x), f.y);
++}
++
++void SampleNeuralSmart(uint2 p, float normScale, out float3 outProxy, out float3 outNeural, out float2 outReusePos, out float outReuseTrust) {
++    outProxy = 0.0f;
++    outNeural = 0.0f;
++    outReusePos = float2(p);
++    outReuseTrust = 1.0f;
++    int2 maxP = int2(Size) - 1;
++    int2 centerP = int2(p);
++    if (FrameReuseActive != 0u) {
++        float3 curP = Proxy.Load(int3(p, 0)).rgb;
++        float2 mv = (UseMotion != 0u) ? Motion.Load(int3(p, 0)).xy : float2(0.0f, 0.0f);
++        float mvLen = all(isfinite(mv)) ? length(mv) : 9999.0f;
++        bool mvOk = (UseMotion != 0u) && all(isfinite(mv)) && mvLen < 96.0f;
++        float2 basePos = mvOk ? clamp(float2(p) + mv, float2(0.0f, 0.0f), float2(maxP)) : float2(p);
++        float3 bestP = SampleTexBilinearRgb(Exposure, basePos, maxP);
++        float bestErr = length(bestP - curP);
++        float2 bestPos = basePos;
++        bool usedPoint = false;
++        if (mvOk && mvLen > 0.5f) {
++            float3 statP = Exposure.Load(int3(p, 0)).rgb;
++            float statErr = length(statP - curP);
++            if (statErr + 0.015f < bestErr) {
++                bestErr = statErr;
++                bestP = statP;
++                bestPos = float2(p);
++                usedPoint = true;
++            }
++        }
++        [branch] if (bestErr > 0.035f) {
++            int r1 = (UseMotion != 0u) ? 3 : 4;
++            int r2 = (UseMotion != 0u) ? 6 : 8;
++            int2 anchor = clamp(int2(floor(bestPos + 0.5f)), int2(0, 0), maxP);
++            static const int2 kOff[12] = {
++                int2( 1,  0), int2(-1,  0), int2( 0,  1), int2( 0, -1),
++                int2( 1,  1), int2(-1,  1), int2( 1, -1), int2(-1, -1),
++                int2( 2,  0), int2(-2,  0), int2( 0,  2), int2( 0, -2)
++            };
++            [unroll] for (int i = 0; i < 12; ++i) {
++                int step = (i < 8) ? r1 : r2;
++                int2 dir = (i < 8) ? kOff[i] : (kOff[i] / 2);
++                int2 q = clamp(anchor + dir * step, int2(0, 0), maxP);
++                float3 cp = Exposure.Load(int3(q, 0)).rgb;
++                float ce = length(cp - curP);
++                if (ce + 0.008f < bestErr) {
++                    bestErr = ce;
++                    bestP = cp;
++                    bestPos = float2(q);
++                    usedPoint = true;
++                }
++            }
++        }
++        float3 bestN = usedPoint
++            ? Neural.Load(int3(clamp(int2(bestPos), int2(0, 0), maxP), 0)).rgb
++            : SampleTexBilinearRgb(Neural, bestPos, maxP);
++        float3 curLin = max(SrgbDecode(curP), 1.0f / 1024.0f);
++        float3 bpLin  = max(SrgbDecode(bestP), 1.0f / 1024.0f);
++        float3 bnLin  = max(SrgbDecode(bestN), 1.0f / 1024.0f);
++        float curY = Luminance(curLin);
++        float bpY  = Luminance(bpLin);
++        float lumaErr = abs(bpY - curY) / max(max(curY, bpY), 0.04f);
++        float lumaTrust   = (1.0f - smoothstep(0.10f, 0.35f, bestErr)) * (1.0f - smoothstep(0.35f, 0.90f, lumaErr));
++        float chromaTrust = (1.0f - smoothstep(0.03f, 0.10f, bestErr)) * (1.0f - smoothstep(0.12f, 0.35f, lumaErr));
++        float3 prevLg = log2(bnLin / bpLin);
++        float prevLgY = dot(prevLg, float3(0.212639f, 0.715169f, 0.072192f));
++        float prevLuma = clamp(prevLgY, -2.0f, 2.0f) * lumaTrust;
++        float3 prevChroma = clamp(prevLg - prevLgY, -ChromaClampStops, ChromaClampStops) * chromaTrust;
++        outProxy = curP;
++        outNeural = SrgbEncode(saturate(curLin * exp2(prevLuma + prevChroma)));
++        outReusePos = bestPos;
++        outReuseTrust = lumaTrust;
++        return;
++    }
++    outReusePos = float2(p);
++    outReuseTrust = 1.0f;
++    if (BilateralRecover == 0u) {
++        outProxy = Proxy.Load(int3(centerP, 0)).rgb;
++        outNeural = Neural.Load(int3(centerP, 0)).rgb;
++        return;
++    }
++    float3 origC = SampleOrigNorm(int2(p), normScale);
++    float origY = Luminance(origC);
++    float sigma = max(0.035f, 0.12f * max(origY, 0.08f));
++    float invSig2 = 1.0f / (sigma * sigma);
++    float wSum = 0.0f;
++    float3 pSum = 0.0f, nSum = 0.0f;
++    [unroll] for (int dy = -1; dy <= 1; ++dy) {
++        [unroll] for (int dx = -1; dx <= 1; ++dx) {
++            int2 op = clamp(int2(p) + int2(dx, dy), int2(0, 0), maxP);
++            int2 np = clamp(centerP + int2(dx, dy), int2(0, 0), maxP);
++            float3 oc = SampleOrigNorm(op, normScale);
++            float3 d = oc - origC;
++            float spatial = (dx == 0 && dy == 0) ? 1.0f : ((dx == 0 || dy == 0) ? 0.65f : 0.40f);
++            float w = spatial * exp(-dot(d, d) * invSig2);
++            pSum += Proxy.Load(int3(np, 0)).rgb * w;
++            nSum += Neural.Load(int3(np, 0)).rgb * w;
++            wSum += w;
++        }
++    }
++    float invW = 1.0f / max(wSum, 1e-6f);
++    outProxy = pSum * invW;
++    outNeural = nSum * invW;
++}
++
++float3 ApplyFlagshipShaping(uint2 p, float3 original, float3 resolved, float normScale, float2 reusePos, float reuseTrust) {
++    float scale = max(normScale, 1e-6f);
++    float3 origN = max(original, 0.0f) / scale;
++    float3 resN = max(resolved, 0.0f) / scale;
++    float y0 = max(Luminance(origN), 1e-5f);
++    float y1 = max(Luminance(resN), 1e-5f);
++    float skin = SkinConfidence(origN);
++
++    // 1. Guided Fast Multipass (1/4-res equivalent bilateral separation) + HUD Edge Guard
++    float fastP = clamp(FastPasses, 1.0f, 3.0f);
++    if (fastP > 1.001f || HudFix != 0u) {
++        int2 ip = int2(p);
++        float3 oN = SampleOrigNorm(ip + int2(0, -1), scale);
++        float3 oS = SampleOrigNorm(ip + int2(0,  1), scale);
++        float3 oW = SampleOrigNorm(ip + int2(-1, 0), scale);
++        float3 oE = SampleOrigNorm(ip + int2( 1, 0), scale);
++        float yN = Luminance(oN), yS = Luminance(oS), yW = Luminance(oW), yE = Luminance(oE);
++        float origEdge = max(max(abs(yN - y0), abs(yS - y0)), max(abs(yW - y0), abs(yE - y0)));
++
++        if (fastP > 1.001f) {
++            int2 maxP = int2(Size) - 1;
++            int2 rp = (FrameReuseActive != 0u) ? clamp(int2(floor(reusePos + 0.5f)), int2(0, 0), maxP) : ip;
++            int2 qN = clamp(rp + int2(0, -2), int2(0, 0), maxP);
++            int2 qS = clamp(rp + int2(0,  2), int2(0, 0), maxP);
++            int2 qW = clamp(rp + int2(-2, 0), int2(0, 0), maxP);
++            int2 qE = clamp(rp + int2( 2, 0), int2(0, 0), maxP);
++            float nN = Luminance(SrgbDecode(Neural.Load(int3(qN, 0)).rgb));
++            float nS = Luminance(SrgbDecode(Neural.Load(int3(qS, 0)).rgb));
++            float nW = Luminance(SrgbDecode(Neural.Load(int3(qW, 0)).rgb));
++            float nE = Luminance(SrgbDecode(Neural.Load(int3(qE, 0)).rgb));
++            float nC = Luminance(SrgbDecode(Neural.Load(int3(rp, 0)).rgb));
++            float pN, pS, pW, pE, pC;
++            if (FrameReuseActive != 0u) {
++                pN = Luminance(SrgbDecode(Exposure.Load(int3(qN, 0)).rgb));
++                pS = Luminance(SrgbDecode(Exposure.Load(int3(qS, 0)).rgb));
++                pW = Luminance(SrgbDecode(Exposure.Load(int3(qW, 0)).rgb));
++                pE = Luminance(SrgbDecode(Exposure.Load(int3(qE, 0)).rgb));
++                pC = Luminance(SrgbDecode(Exposure.Load(int3(rp, 0)).rgb));
++            } else {
++                pN = Luminance(SrgbDecode(Proxy.Load(int3(qN, 0)).rgb));
++                pS = Luminance(SrgbDecode(Proxy.Load(int3(qS, 0)).rgb));
++                pW = Luminance(SrgbDecode(Proxy.Load(int3(qW, 0)).rgb));
++                pE = Luminance(SrgbDecode(Proxy.Load(int3(qE, 0)).rgb));
++                pC = Luminance(SrgbDecode(Proxy.Load(int3(rp, 0)).rgb));
++            }
++
++            float dC = log2(max(nC, 0.015f) / max(pC, 0.015f));
++            float dN = log2(max(nN, 0.015f) / max(pN, 0.015f));
++            float dS = log2(max(nS, 0.015f) / max(pS, 0.015f));
++            float dW = log2(max(nW, 0.015f) / max(pW, 0.015f));
++            float dE = log2(max(nE, 0.015f) / max(pE, 0.015f));
++            float sig = max(0.04f, 0.15f * y0);
++            float wN = exp(-abs(yN - y0) / sig);
++            float wS = exp(-abs(yS - y0) / sig);
++            float wW = exp(-abs(yW - y0) / sig);
++            float wE = exp(-abs(yE - y0) / sig);
++            if (FrameReuseActive != 0u) {
++                float pSig = max(0.04f, 0.15f * pC);
++                wN *= exp(-abs(pN - pC) / pSig);
++                wS *= exp(-abs(pS - pC) / pSig);
++                wW *= exp(-abs(pW - pC) / pSig);
++                wE *= exp(-abs(pE - pC) / pSig);
++            }
++            float dLow = (dC + wN * dN + wS * dS + wW * dW + wE * dE) / (1.0f + wN + wS + wW + wE);
++            float dHigh = dC - dLow;
++
++            float fineMul = clamp(FastPassesFine, 0.0f, 2.0f);
++            float haloLim = lerp(0.55f, 0.08f, saturate(FastPassesHaloLimit)) + origEdge * 0.65f;
++            float dHighBoosted = clamp(dHigh * (1.0f + (fastP - 1.0f) * 0.45f * fineMul), -haloLim, haloLim);
++            if (HudFix != 0u) {
++                float hudGate = 1.0f - smoothstep(0.18f, 0.55f, origEdge);
++                dHighBoosted *= lerp(0.25f, 1.0f, hudGate);
++            }
++            float dLowBoost = dLow * ((fastP - 1.0f) * 0.42f);
++            if (dLow < 0.0f) {
++                dLowBoost *= lerp(0.25f, 0.10f, skin);
++            }
++            float dExtra = clamp(dLowBoost + (dHighBoosted - dHigh), -0.65f, 0.95f) * reuseTrust;
++            resN *= exp2(dExtra);
++            y1 = max(Luminance(resN), 1e-5f);
++        } else if (HudFix != 0u) {
++            float hudGate = smoothstep(0.25f, 0.65f, origEdge);
++            resN = lerp(resN, origN, hudGate * 0.55f);
++        }
++    }
++
++    // 1b. Skin Anti-Blackening Guard (protect skin tones only, without lifting non-skin dark shadows to gray)
++    // 1. Skin Anti-Darken Floor + Negative Skin Structure Porcelain Lift
++    float negSkin = saturate(-SkinStructure / 1.5f);
++    float antiDark = saturate(max(negSkin, SkinLift));
++    if (skin > 0.05f && y0 > 0.03f && y1 < y0) {
++        float minRatio = lerp(0.68f, 0.96f, antiDark);
++        minRatio = lerp(0.0f, minRatio, skin);
++        float ratio = y1 / y0;
++        if (ratio < minRatio) {
++            float targetY = y0 * minRatio;
++            float3 lifted = resN * (targetY / max(y1, 1e-5f));
++            float excess = saturate((minRatio - ratio) / max(minRatio, 1e-4f));
++            resN = lerp(lifted, origN * minRatio, excess * (skin * 0.65f));
++            y1 = max(Luminance(resN), 1e-5f);
++        }
++    }
++    if (antiDark > 0.001f && skin > 0.05f) {
++        float midW = smoothstep(0.025f, 0.16f, y1) * (1.0f - smoothstep(0.55f, 1.05f, y1));
++        resN *= 1.0f + antiDark * skin * 0.20f * midW;
++        y1 = max(Luminance(resN), 1e-5f);
++    }
++
++    // 2. HDR Highlight Protect (soft roll-off above diffuse shoulder)
++    float hp = saturate(HdrProtect);
++    if (hp > 0.001f && y0 > 0.70f) {
++        float wHigh = smoothstep(0.70f, 1.60f, y0);
++        float maxGain = 1.0f + (1.0f - hp) * 1.25f;
++        float ratio = y1 / y0;
++        if (ratio > maxGain) {
++            float targetY = y0 * lerp(ratio, maxGain, wHigh * hp);
++            resN *= targetY / y1;
++        }
++    }
++
++    // 3. OkLab Hue-Drift Guard + Skin Protection (stops cyan/blue shift on pastel hair & skin)
++    float cl = saturate(ColourLimit);
++    if (cl > 0.001f) {
++        float lockStrength = lerp(cl, min(1.0f, cl * 1.30f), skin);
++        float3 origLab = ToOkLab(origN);
++        float3 resLab = ToOkLab(resN);
++        float origC = length(origLab.yz);
++        float resC = length(resLab.yz);
++        if (origC > 1e-4f && resC > 1e-4f) {
++            float2 origDir = origLab.yz / origC;
++            float2 resDir = resLab.yz / resC;
++            float cosAngle = dot(origDir, resDir);
++            float drift = saturate((0.96f - cosAngle) * 1.4f);
++            float2 mixedDir = lerp(resDir, origDir, saturate(lockStrength * (0.45f + 0.55f * drift)));
++            float mixedLen = length(mixedDir);
++            float2 fixedDir = (mixedLen > 1e-4f) ? (mixedDir / mixedLen) : origDir;
++            float clampedC = min(resC, origC * lerp(1.55f, 1.15f, lockStrength) + 0.015f);
++            resLab.yz = fixedDir * lerp(resC, clampedC, lockStrength);
++            resN = ClampAp1(FromOkLab(resLab));
++        }
++    }
++
++    // 4. OpenNR Skin vs Environment Separate Detail & Colour Control
++    float zDetail = lerp(clamp(EnvDetail, 0.0f, 2.0f), clamp(SkinDetail, 0.0f, 2.0f), skin);
++    float zColour = lerp(clamp(EnvColour, 0.0f, 2.0f), clamp(SkinColour, 0.0f, 2.0f), skin);
++    if (abs(zDetail - 1.0f) > 1e-3f || abs(zColour - 1.0f) > 1e-3f) {
++        float3 oLab = ToOkLab(origN);
++        float3 rLab = ToOkLab(resN);
++        float3 outLab;
++        outLab.x = max(0.0f, oLab.x + (rLab.x - oLab.x) * zDetail);
++        outLab.yz = oLab.yz + (rLab.yz - oLab.yz) * zColour;
++        resN = ClampAp1(FromOkLab(outLab));
++    }
++    if (!all(isfinite(resN))) resN = origN;
++    return resN * scale;
++}
++
++float3 FigurineToneFilmic(float3 x) {
++    x = max(x * 0.85f, 0.0f);
++    float3 num = x * (2.51f * x + 0.03f);
++    float3 den = x * (2.43f * x + 0.59f) + 0.14f;
++    return saturate(num / max(den, 1e-5f));
++}
++float3 FigurineToneAces(float3 x) {
++    static const float3x3 m1 = float3x3(
++        0.59719f, 0.35458f, 0.04823f,
++        0.07600f, 0.90834f, 0.01566f,
++        0.02840f, 0.13383f, 0.83777f);
++    static const float3x3 m2 = float3x3(
++        1.60475f, -0.53108f, -0.07367f,
++        -0.10208f, 1.10813f, -0.00605f,
++        -0.00327f, -0.07276f, 1.07602f);
++    float3 v = mul(m1, max(x, 0.0f));
++    float3 a = v * (v + 0.0245786f) - 0.000090537f;
++    float3 b = v * (0.983729f * v + 0.4329510f) + 0.238081f;
++    return max(mul(m2, a / max(b, 1e-5f)), 0.0f);
++}
++float3 FigurineAgxSigmoid(float3 x) {
++    float3 x2 = x * x;
++    float3 x4 = x2 * x2;
++    return 15.5f * x4 * x2 - 40.14f * x4 * x + 31.96f * x4 - 6.868f * x2 * x + 0.4298f * x2 + 0.1191f * x - 0.00232f;
++}
++float3 FigurineToneAgx(float3 x) {
++    static const float3x3 agxIn = float3x3(
++        0.84247906f, 0.07843360f, 0.07922375f,
++        0.04232824f, 0.87846864f, 0.07916613f,
++        0.04237565f, 0.07843360f, 0.87914297f);
++    static const float3x3 agxOut = float3x3(
++        1.19687900f, -0.09802088f, -0.09902974f,
++        -0.05289685f, 1.15190313f, -0.09896118f,
++        -0.05297163f, -0.09804345f, 1.15107368f);
++    float3 v = mul(agxIn, max(x, 1e-6f));
++    v = clamp(log2(v), -12.47393f, 4.026069f);
++    v = (v - (-12.47393f)) / (4.026069f - (-12.47393f));
++    v = FigurineAgxSigmoid(v);
++    v = mul(agxOut, v);
++    v = pow(max(v, 0.0f), 2.2f);
++    return v * 1.18f;
++}
++float3 ApplyFigurineStudioLook(uint2 p, float3 col, float3 orig, float normScale) {
++    if (FigurineEnabled == 0u) return col;
++    float scale = max(normScale, 1e-4f);
++    float3 c = max(col, 0.0f) / scale;
++    float3 origN = max(orig, 0.0f) / scale;
++    float skin = SkinConfidence(origN);
++
++    static const int2 kAoOffs[8] = {
++        int2(-2, -1), int2(2, 1), int2(-1, 2), int2(1, -2),
++        int2(-5, 2), int2(5, -2), int2(-2, -5), int2(2, 5)
++    };
++    float aoStr = saturate(FigurineAo);
++    if (aoStr > 0.001f) {
++        float occ = 0.0f;
++        if (UseDepth != 0u) {
++            float d0 = Depth.Load(int3(p, 0));
++            if (isfinite(d0)) {
++                float d0Lin = (DepthInverted != 0u) ? (1.0f / max(d0, 1e-4f)) : d0;
++                [unroll] for (uint i = 0u; i < 8u; ++i) {
++                    int2 q = clamp(int2(p) + kAoOffs[i], int2(0, 0), int2(Size) - 1);
++                    float dq = Depth.Load(int3(q, 0));
++                    if (isfinite(dq)) {
++                        float dqLin = (DepthInverted != 0u) ? (1.0f / max(dq, 1e-4f)) : dq;
++                        float relDiff = (d0Lin - dqLin) / max(abs(d0Lin), 0.05f);
++                        float rangeW = 1.0f - smoothstep(0.06f, 0.35f, abs(relDiff));
++                        occ += saturate(relDiff * 6.5f) * rangeW;
++                    }
++                }
++                occ *= (1.0f / 8.0f);
++            }
++        } else {
++            float y0 = Luminance(origN);
++            [unroll] for (uint i = 0u; i < 8u; ++i) {
++                int2 q = clamp(int2(p) + kAoOffs[i], int2(0, 0), int2(Size) - 1);
++                float3 oq = DecodeSource(Original.Load(int3(SourceBase + q, 0)).rgb) / scale;
++                float yq = Luminance(max(oq, 0.0f));
++                occ += saturate((yq - y0) * 3.5f) * (1.0f - smoothstep(0.15f, 0.6f, abs(yq - y0)));
++            }
++            occ *= (0.55f / 8.0f);
++        }
++        float hiAtten = 1.0f - smoothstep(0.65f, 1.35f, Luminance(c));
++        float skinAtten = lerp(1.0f, 0.30f, skin);
++        c *= 1.0f - saturate(occ) * aoStr * 0.42f * hiAtten * skinAtten;
++    }
++
++    float clarityStr = clamp(FigurineClarity, 0.0f, 1.5f);
++    if (clarityStr > 0.001f) {
++        static const int2 kClOffs[8] = {
++            int2(-2, 0), int2(2, 0), int2(0, -2), int2(0, 2),
++            int2(-5, -5), int2(5, -5), int2(-5, 5), int2(5, 5)
++        };
++        float yAvg = 0.0f;
++        [unroll] for (uint i = 0u; i < 8u; ++i) {
++            int2 q = clamp(int2(p) + kClOffs[i], int2(0, 0), int2(Size) - 1);
++            float3 oq = DecodeSource(Original.Load(int3(SourceBase + q, 0)).rgb) / scale;
++            yAvg += Luminance(max(oq, 0.0f));
++        }
++        yAvg *= 0.125f;
++        float yOrig = Luminance(origN);
++        float diff = clamp(yOrig - yAvg, -0.25f, 0.25f);
++        float midMask = smoothstep(0.02f, 0.15f, yOrig) * (1.0f - smoothstep(0.80f, 1.40f, yOrig));
++        float skinClarity = lerp(1.0f, 0.35f, skin);
++        float mulGain = clamp(1.0f + diff * clarityStr * 1.45f * midMask * skinClarity, 0.72f, 1.38f);
++        c *= mulGain;
++    }
++
++    float bloomStr = saturate(FigurineBloom);
++    if (bloomStr > 0.001f) {
++        static const int2 kBlOffs[8] = {
++            int2(-4, 0), int2(4, 0), int2(0, -4), int2(0, 4),
++            int2(-9, -9), int2(9, -9), int2(-9, 9), int2(9, 9)
++        };
++        float3 bloomSum = 0.0f;
++        [unroll] for (uint i = 0u; i < 8u; ++i) {
++            int2 q = clamp(int2(p) + kBlOffs[i], int2(0, 0), int2(Size) - 1);
++            float3 oq = DecodeSource(Original.Load(int3(SourceBase + q, 0)).rgb) / scale;
++            float3 hi = max(oq - 0.72f, 0.0f);
++            bloomSum += hi / (1.0f + hi);
++        }
++        c += (bloomSum * 0.125f) * (bloomStr * 0.30f);
++    }
++
++    float curveStr = saturate(FigurineCurveStrength);
++    if (FigurineToneCurve != 0u && curveStr > 0.001f) {
++        float3 curved = c;
++        if (FigurineToneCurve == 1u) curved = FigurineToneFilmic(c);
++        else if (FigurineToneCurve == 2u) curved = FigurineToneAces(c);
++        else curved = FigurineToneAgx(c);
++        c = lerp(c, curved, curveStr);
++    }
++
++    if (!all(isfinite(c))) return col;
++    return max(c, 0.0f) * scale;
++}
++
+ // Both output variants share codec math; only the storage arity differs.
+ float4 Compose(uint2 p) {
+     float4 src=Original.Load(int3(SourceBase+p,0));
+-    float3 proxy=Proxy.Load(int3(p,0)).rgb;
+-    float3 neural=Neural.Load(int3(p,0)).rgb;
+-    // Exact identity before decode/encode, alpha and out-of-gamut values included.
+-    if(Strength==0.0 || all(proxy==neural) || !all(isfinite(src.rgb)))return src;
++    const float normScale = GradingNormScale();
++    float3 proxy, neural;
++    float2 reusePos; float reuseTrust;
++    SampleNeuralSmart(p, normScale, proxy, neural, reusePos, reuseTrust);
++    const bool hasGrade = HasProGrading();
++    // Exact identity before decode/encode when neither NR nor Pro Grading edits the pixel.
++    if(!all(isfinite(src.rgb)))return src;
++    const bool skipNr = (Strength==0.0 || (FrameReuseActive==0u && all(proxy==neural)));
++    if(skipNr && !hasGrade && SharpnessVal<=0.0f && ShowSkinMask==0u && FigurineEnabled==0u)return src;
+     float3 original=DecodeSource(src.rgb);
+-    float3 resolved=Hdr!=0u?ResolvePixel(p,original):
+-        original+SrgbDecode(FinishNeural(proxy, neural))-SrgbDecode(proxy);
+-    float peak=max(SrgbDecode(proxy).r,max(SrgbDecode(proxy).g,SrgbDecode(proxy).b));
+-    float shadow=lerp(ShadowFloor,1.0,saturate(peak/max(ShadowRange,1e-4)));
+-    float3 result=lerp(original,resolved,saturate(Strength)*shadow);
++    if(IsPreNrGrading()) original=ApplyProGrading(original, normScale);
++    float3 result=original;
++    if(!skipNr) {
++        float3 resolved;
++        if(Hdr!=0u) {
++            resolved=ResolvePixelWithPN(p,original,proxy,neural);
++        } else {
++            float3 sdrRes=SrgbDecode(FinishNeural(proxy, neural));
++            float3 sdrP=SrgbDecode(proxy);
++            float3 sdrDelta=(sdrRes-sdrP)*InputGainVal;
++            if(DetailStrength!=1.0f || ColorStrength!=1.0f || LookBrighten!=1.0f || LookDarkenVal!=1.0f || LookMaxBrightenVal>0.0f || LookMaxDarkenVal>0.0f) {
++                float rawDy=Luminance(sdrDelta);
++                float dy=rawDy*DetailStrength;
++                if(dy>0.0f) { dy*=LookBrighten; if(LookMaxBrightenVal>0.0f) dy=min(dy, LookMaxBrightenVal); }
++                else if(dy<0.0f) { dy*=LookDarkenVal; if(LookMaxDarkenVal>0.0f) dy=max(dy, -LookMaxDarkenVal); }
++                float3 dc=sdrDelta-rawDy;
++                resolved=max(original+dy+dc*ColorStrength, 0.0f);
++            } else {
++                resolved=max(original+sdrDelta, 0.0f);
++            }
++        }
++        resolved = ApplyFlagshipShaping(p, original, resolved, normScale, reusePos, reuseTrust);
++        float peak=max(SrgbDecode(proxy).r,max(SrgbDecode(proxy).g,SrgbDecode(proxy).b));
++        float shadow=lerp(ShadowFloor,1.0,saturate(peak/max(ShadowRange,1e-4)));
++        result=lerp(original,resolved,saturate(Strength)*shadow);
++    }
++    if(IsPostNrGrading()) result=ApplyProGrading(result, normScale);
++    [branch] if(FigurineEnabled!=0u) result=ApplyFigurineStudioLook(p, result, original, normScale);
++    [branch] if(SharpnessVal>0.0f) result=ApplyCasLumaSharpen(result, p, normScale);
++    if(ShowSkinMask != 0u) {
++        float visSkin = SkinConfidence(max(original, 0.0f) / max(normScale, 1e-6f));
++        result = lerp(result, float3(1.0f, 0.15f, 0.65f) * normScale, visSkin * 0.55f);
++    }
+     float maximum=max(result.r,max(result.g,result.b));
+     if(maximum>65504.0)result*=65504.0/maximum;
+     return float4(EncodeSource(result),src.a);
+@@ -619,6 +1228,8 @@
+ groupshared uint ShoulderCount;
+ groupshared float ExposureLogSum[64];
+ groupshared uint ExposureValidSum[64];
++groupshared float SharedGeoMean;
++groupshared float ClippedLumaSum[64];
+ 
+ uint AutoScaleBin(float value) {
+   const float stops = clamp(log2(max(value, 5.96046448e-8)), -24.0, 24.0);
+@@ -658,6 +1269,34 @@
+     }
+   }
+   ExposureLogSum[local]=exposureLog;ExposureValidSum[local]=exposureValid;
++  GroupMemoryBarrierWithGroupSync();
++
++  if (local == 0u) {
++    float gSum = 0.0f; uint gCnt = 0u;
++    [unroll] for (uint k = 0u; k < 64u; ++k) { gSum += ExposureLogSum[k]; gCnt += ExposureValidSum[k]; }
++    SharedGeoMean = (gCnt > 0u) ? exp2(gSum / float(gCnt)) : 0.2073f;
++  }
++  GroupMemoryBarrierWithGroupSync();
++
++  if (AutoExposure != 0u) {
++    float cSum = 0.0f;
++    const float clipMax = 16.0f * SharedGeoMean;
++    [loop]
++    for (uint index = local; index < 64u * 36u; index += 64u) {
++      const uint2 cell = uint2(index & 63u, index >> 6u);
++      const uint2 pixel = min(
++          uint2(
++              ((cell.x * 2u + 1u) * source_size.x) / 128u,
++              ((cell.y * 2u + 1u) * source_size.y) / 72u),
++          source_size - 1u);
++      const float3 rgb = DecodeSource(Original.Load(int3(SourceBase+Mirror(pixel,SourceSize),0)).rgb);
++      float luma = dot(rgb, float3(0.2126f, 0.7152f, 0.0722f));
++      if (isfinite(luma) && luma > 0.0f) cSum += min(luma, clipMax);
++    }
++    ClippedLumaSum[local] = cSum;
++  } else {
++    ClippedLumaSum[local] = 0.0f;
++  }
+   GroupMemoryBarrierWithGroupSync();
+ 
+   if (local == 0u) {
+@@ -701,6 +1340,16 @@
+           ? exp2(gate_weight * max(median_stops - log2(0.30), 0.0))
+           : max(exp2(median_stops) / 0.30, 1.0);
+     }
++    if (AutoExposure != 0u) {
++      float clipSum = 0.0f; uint vCnt = 0u;
++      [unroll] for (uint k = 0u; k < 64u; ++k) { clipSum += ClippedLumaSum[k]; vCnt += ExposureValidSum[k]; }
++      if (vCnt > 0u) {
++        float meanLuma = max(clipSum / float(vCnt), 1e-4f);
++        // MochizukiAutoExposure key: 0.2073 puts encoded mean right at 0.45
++        float meterDivisor = clamp(meanLuma / 0.2073f, 1.0f / 64.0f, 64.0f);
++        candidate = max(candidate, meterDivisor);
++      }
++    }
+ 
+     // Commit.  A previous value of 0 is an uninitialized texel (D3D12
+     // zero-initializes a committed resource created with HEAP_FLAG_NONE),

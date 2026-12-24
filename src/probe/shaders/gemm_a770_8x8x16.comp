@@ -1,0 +1,95 @@
+#version 450
+#extension GL_KHR_cooperative_matrix : require
+#extension GL_KHR_memory_scope_semantics : require
+#extension GL_EXT_shader_explicit_arithmetic_types_float16 : require
+#extension GL_EXT_shader_16bit_storage : require
+#extension GL_KHR_shader_subgroup_basic : require
+
+#ifndef LOCAL_SIZE_X
+#define LOCAL_SIZE_X 16
+#endif
+
+layout(local_size_x = LOCAL_SIZE_X, local_size_y = 1, local_size_z = 1) in;
+
+layout(set = 0, binding = 0, std430) readonly buffer BufA { float16_t a[]; };    // 8 x 32 row-major
+layout(set = 0, binding = 1, std430) readonly buffer BufB1 { float16_t b1[]; };  // K=32, N=16 as two 16x16 col-major tiles (offset 0, 256)
+layout(set = 0, binding = 2, std430) readonly buffer BufB2 { float16_t b2[]; };  // K=16, N=16 as one 16x16 col-major tile
+layout(set = 0, binding = 3, std430) writeonly buffer BufOut1 { float out1[]; }; // 8 x 16 FP32
+layout(set = 0, binding = 4, std430) writeonly buffer BufOut2 { float out2[]; }; // 8 x 16 FP32
+
+shared float shF[128];      // 8 x 16 FP32
+shared float16_t shH[128];  // 8 x 16 FP16
+
+#define MAT_A coopmat<float16_t, gl_ScopeSubgroup, 8, 16, gl_MatrixUseA>
+#define MAT_B coopmat<float16_t, gl_ScopeSubgroup, 16, 8, gl_MatrixUseB>
+#define MAT_C coopmat<float, gl_ScopeSubgroup, 8, 8, gl_MatrixUseAccumulator>
+#define LROW gl_CooperativeMatrixLayoutRowMajor
+#define LCOL gl_CooperativeMatrixLayoutColumnMajor
+
+float16_t nr_act_h(float16_t x) {
+    float16_t t = clamp(x, float16_t(-4.0), float16_t(4.0));
+    float16_t u = fma(float16_t(-0.055908203125), abs(t), float16_t(0.447265625));
+    return x * fma(t, u, float16_t(0.89453125));
+}
+
+void main() {
+    uint tid = gl_LocalInvocationID.x;
+
+    // Stage 1: (8 x 32) * (32 x 16) -> 8 x 16 FP32 via two 8x8 accumulators
+    MAT_C acc_lo = MAT_C(0.0);
+    MAT_C acc_hi = MAT_C(0.0);
+
+    {
+        MAT_A a0;
+        coopMatLoad(a0, a, 0u, 32u, LROW);
+        MAT_B b0_lo, b0_hi;
+        coopMatLoad(b0_lo, b1, 0u, 16u, LCOL);
+        coopMatLoad(b0_hi, b1, 128u, 16u, LCOL);
+        acc_lo = coopMatMulAdd(a0, b0_lo, acc_lo);
+        acc_hi = coopMatMulAdd(a0, b0_hi, acc_hi);
+    }
+    {
+        MAT_A a1;
+        coopMatLoad(a1, a, 16u, 32u, LROW);
+        MAT_B b1_lo, b1_hi;
+        coopMatLoad(b1_lo, b1, 256u, 16u, LCOL);
+        coopMatLoad(b1_hi, b1, 384u, 16u, LCOL);
+        acc_lo = coopMatMulAdd(a1, b1_lo, acc_lo);
+        acc_hi = coopMatMulAdd(a1, b1_hi, acc_hi);
+    }
+
+    coopMatStore(acc_lo, shF, 0u, 16u, LROW);
+    coopMatStore(acc_hi, shF, 8u, 16u, LROW);
+    memoryBarrierShared();
+    barrier();
+
+    for (uint i = tid; i < 128u; i += uint(LOCAL_SIZE_X)) {
+        float v = shF[i];
+        out1[i] = v;
+        shH[i] = nr_act_h(float16_t(v));
+    }
+    memoryBarrierShared();
+    barrier();
+
+    // Stage 2: (8 x 16) * (16 x 16) -> 8 x 16 FP32 via shared-memory handoff
+    MAT_C acc2_lo = MAT_C(0.0);
+    MAT_C acc2_hi = MAT_C(0.0);
+    {
+        MAT_A a2;
+        coopMatLoad(a2, shH, 0u, 16u, LROW);
+        MAT_B b2_lo, b2_hi;
+        coopMatLoad(b2_lo, b2, 0u, 16u, LCOL);
+        coopMatLoad(b2_hi, b2, 128u, 16u, LCOL);
+        acc2_lo = coopMatMulAdd(a2, b2_lo, acc2_lo);
+        acc2_hi = coopMatMulAdd(a2, b2_hi, acc2_hi);
+    }
+
+    coopMatStore(acc2_lo, shF, 0u, 16u, LROW);
+    coopMatStore(acc2_hi, shF, 8u, 16u, LROW);
+    memoryBarrierShared();
+    barrier();
+
+    for (uint i = tid; i < 128u; i += uint(LOCAL_SIZE_X)) {
+        out2[i] = shF[i];
+    }
+}

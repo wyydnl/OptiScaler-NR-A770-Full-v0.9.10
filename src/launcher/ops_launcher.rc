@@ -1,0 +1,33 @@
+#pragma code_page(65001)
+#include <windows.h>
+
+CREATEPROCESS_MANIFEST_RESOURCE_ID RT_MANIFEST "ops_launcher.manifest"
+
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION 0,9,10,0
+PRODUCTVERSION 0,9,10,0
+FILEFLAGSMASK 0x3fL
+FILEFLAGS 0x0L
+FILEOS 0x40004L
+FILETYPE 0x1L
+FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "080404b0"
+        BEGIN
+            VALUE "CompanyName", "OptiScaler-NR A770 Community"
+            VALUE "FileDescription", "OptiScaler-NR Intel Arc A770 启动器"
+            VALUE "FileVersion", "0.9.10.0"
+            VALUE "InternalName", "OptiScaler-NR-A770-启动器"
+            VALUE "LegalCopyright", "该项目由安曦和布丁制作完成 | 制作：@布丁/安曦 · 全程指导：@安曦 · 资料提供：@灰葉白鸠、@安曦、@CC"
+            VALUE "OriginalFilename", "OptiScaler-NR-A770-启动器.exe"
+            VALUE "ProductName", "OptiScaler-NR Intel Arc A770 v0.9.10"
+            VALUE "ProductVersion", "0.9.10.0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0804, 1200
+    END
+END

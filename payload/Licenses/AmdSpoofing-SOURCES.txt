@@ -1,0 +1,6 @@
+AmdSpoofing.asi by Overclockers, Intel-specific adaptation of amd_spoofing_enhance_0.0.1.
+https://github.com/Overclockers/OptiScaler-Releases/releases/tag/amd_spoofing_enhance_0.0.1
+Original SHA256 293c47c7ef98d358fe09156d50a105c886e5146f6684fcf0c5761d8471e6e053
+Intel variant SHA256 3edba77b3e7a9bc650765d492ef72b9515b6cd540f9092b962e934bc7fff7a92
+Exact binary patch metadata: PATCH.json. Patch tool: SOURCE/Intel-AmdSpoofing-adaptation.py.
+The author supplies no separate license. No MIT/GPL relicensing or author endorsement asserted.

@@ -1,0 +1,1398 @@
+diff --git a/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/dlssnr/DlssNr_Menu.cpp b/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/dlssnr/DlssNr_Menu.cpp
+index 8cb0b16..3d51af0 100644
+--- a/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/dlssnr/DlssNr_Menu.cpp
++++ b/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/dlssnr/DlssNr_Menu.cpp
+@@ -17,6 +17,7 @@
+ 
+ 
+ #include <Config.h>
++#include <Util.h>
+ #include <hooks/D3D12_Hooks.h>
+ #include <menu/menu_common.h>
+ 
+@@ -29,6 +30,11 @@
+ #include <type_traits>
+ #include <cstdio>
+ #include <optional>
++#include <sstream>
++#include <iomanip>
++#include <vector>
++#include <array>
++#include <cctype>
+ 
+ namespace DlssNr
+ {
+@@ -37,6 +43,503 @@ namespace DlssNr
+ #define DLSSNR_SHOW_NGX_WHITE_POINT_UI 0
+ #endif
+ 
++// RenoDX-inspired Deep-Ocean Cyan-Teal Studio style scope (RAII balanced Push/Pop)
++struct StudioStyleScope
++{
++    int colors = 0;
++    int vars = 0;
++    StudioStyleScope()
++    {
++        auto pushC = [&](ImGuiCol idx, ImVec4 col) { ImGui::PushStyleColor(idx, col); ++colors; };
++        auto pushV1 = [&](ImGuiStyleVar idx, float v) { ImGui::PushStyleVar(idx, v); ++vars; };
++        auto pushV2 = [&](ImGuiStyleVar idx, ImVec2 v) { ImGui::PushStyleVar(idx, v); ++vars; };
++
++        pushC(ImGuiCol_Tab, ImVec4(0.10f, 0.14f, 0.20f, 1.00f));
++        pushC(ImGuiCol_TabHovered, ImVec4(0.08f, 0.56f, 0.72f, 0.90f));
++        pushC(ImGuiCol_TabSelected, ImVec4(0.04f, 0.48f, 0.64f, 1.00f));
++        pushC(ImGuiCol_TabSelectedOverline, ImVec4(0.13f, 0.83f, 0.93f, 1.00f));
++        pushC(ImGuiCol_TabDimmed, ImVec4(0.08f, 0.11f, 0.16f, 1.00f));
++        pushC(ImGuiCol_TabDimmedSelected, ImVec4(0.04f, 0.36f, 0.48f, 1.00f));
++        pushC(ImGuiCol_FrameBg, ImVec4(0.11f, 0.15f, 0.21f, 0.95f));
++        pushC(ImGuiCol_FrameBgHovered, ImVec4(0.15f, 0.22f, 0.30f, 1.00f));
++        pushC(ImGuiCol_FrameBgActive, ImVec4(0.16f, 0.28f, 0.38f, 1.00f));
++        pushC(ImGuiCol_SliderGrab, ImVec4(0.10f, 0.72f, 0.86f, 1.00f));
++        pushC(ImGuiCol_SliderGrabActive, ImVec4(0.22f, 0.88f, 0.96f, 1.00f));
++        pushC(ImGuiCol_CheckMark, ImVec4(0.22f, 0.88f, 0.96f, 1.00f));
++        pushC(ImGuiCol_Button, ImVec4(0.12f, 0.17f, 0.25f, 1.00f));
++        pushC(ImGuiCol_ButtonHovered, ImVec4(0.08f, 0.54f, 0.68f, 0.95f));
++        pushC(ImGuiCol_ButtonActive, ImVec4(0.13f, 0.78f, 0.90f, 1.00f));
++        pushC(ImGuiCol_Header, ImVec4(0.07f, 0.40f, 0.52f, 0.85f));
++        pushC(ImGuiCol_HeaderHovered, ImVec4(0.09f, 0.55f, 0.70f, 0.95f));
++        pushC(ImGuiCol_HeaderActive, ImVec4(0.13f, 0.72f, 0.86f, 1.00f));
++
++        pushV1(ImGuiStyleVar_FrameRounding, 6.0f);
++        pushV1(ImGuiStyleVar_GrabRounding, 6.0f);
++        pushV1(ImGuiStyleVar_TabRounding, 6.0f);
++        pushV2(ImGuiStyleVar_FramePadding, ImVec2(8.0f, 4.0f));
++    }
++    ~StudioStyleScope()
++    {
++        if (vars > 0) ImGui::PopStyleVar(vars);
++        if (colors > 0) ImGui::PopStyleColor(colors);
++    }
++};
++
++static bool StudioToggle(const char* label, bool* v)
++{
++    ImGui::PushID(label);
++    const float h = ImGui::GetFrameHeight() * 0.78f;
++    const float w = h * 1.85f;
++    const float r = h * 0.5f;
++    ImVec2 p = ImGui::GetCursorScreenPos();
++    const float yOff = (ImGui::GetFrameHeight() - h) * 0.5f;
++    p.y += yOff;
++
++    bool clicked = ImGui::InvisibleButton("##tog", ImVec2(w, ImGui::GetFrameHeight()));
++    if (clicked) *v = !(*v);
++    const bool hovered = ImGui::IsItemHovered();
++
++    ImDrawList* dl = ImGui::GetWindowDrawList();
++    ImU32 bgCol = *v
++        ? (hovered ? IM_COL32(34, 211, 238, 255) : IM_COL32(14, 165, 200, 255))
++        : (hovered ? IM_COL32(60, 74, 96, 255) : IM_COL32(42, 52, 68, 255));
++    dl->AddRectFilled(p, ImVec2(p.x + w, p.y + h), bgCol, r);
++    const float knobX = *v ? (p.x + w - r) : (p.x + r);
++    dl->AddCircleFilled(ImVec2(knobX, p.y + r), r - 2.0f, IM_COL32(244, 248, 255, 255));
++
++    ImGui::SameLine(0.0f, 8.0f);
++    ImGui::AlignTextToFramePadding();
++    const char* visEnd = strstr(label, "##");
++    if (visEnd) ImGui::TextUnformatted(label, visEnd);
++    else ImGui::TextUnformatted(label);
++    ImGui::PopID();
++    return clicked;
++}
++
++static bool StudioSegmented(const char* id, int* current, const char* const* labels, int count)
++{
++    bool changed = false;
++    ImGui::PushID(id);
++    const float avail = std::max(120.0f, ImGui::GetContentRegionAvail().x);
++    const float spacing = 4.0f;
++    const float btnW = std::max(40.0f, (avail - spacing * float(std::max(0, count - 1))) / float(std::max(1, count)));
++    for (int i = 0; i < count; ++i) {
++        if (i > 0) ImGui::SameLine(0.0f, spacing);
++        const bool active = (*current == i);
++        if (active) {
++            ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.06f, 0.56f, 0.72f, 1.00f));
++            ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.10f, 0.68f, 0.84f, 1.00f));
++            ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.00f, 1.00f, 1.00f, 1.00f));
++        } else {
++            ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.11f, 0.15f, 0.21f, 1.00f));
++            ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.16f, 0.22f, 0.30f, 1.00f));
++            ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.75f, 0.82f, 0.90f, 1.00f));
++        }
++        if (ImGui::Button(labels[i], ImVec2(btnW, 0.0f))) {
++            if (*current != i) {
++                *current = i;
++                changed = true;
++            }
++        }
++        ImGui::PopStyleColor(3);
++    }
++    ImGui::PopID();
++    return changed;
++}
++
++static bool StudioSlider(const char* label, float* v, float vmin, float vmax, float defVal, const char* fmt = "%.2f")
++{
++    ImGui::PushID(label);
++    const float resetW = 24.0f;
++    const float avail = ImGui::GetContentRegionAvail().x;
++    const float itemW = std::max(110.0f, avail * 0.56f - resetW - 6.0f);
++    ImGui::SetNextItemWidth(itemW);
++    bool changed = ImGui::SliderFloat("##s", v, vmin, vmax, fmt);
++    ImGui::SameLine(0.0f, 4.0f);
++    const bool isDef = std::fabs(*v - defVal) < 1e-4f;
++    if (isDef) ImGui::BeginDisabled();
++    if (ImGui::Button("R##rst", ImVec2(resetW, 0.0f))) {
++        *v = defVal;
++        changed = true;
++    }
++    if (isDef) ImGui::EndDisabled();
++    if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
++        ImGui::SetTooltip("重置为默认 (%.2f)", defVal);
++    ImGui::SameLine(0.0f, 8.0f);
++    ImGui::AlignTextToFramePadding();
++    const char* visEnd = strstr(label, "##");
++    if (visEnd) ImGui::TextUnformatted(label, visEnd);
++    else ImGui::TextUnformatted(label);
++    ImGui::PopID();
++    return changed;
++}
++
++static bool WriteClipboardUtf8(const std::string& utf8)
++{
++    ImGui::SetClipboardText(utf8.c_str());
++    if (!OpenClipboard(nullptr)) return false;
++    struct ClipGuard { ~ClipGuard() { CloseClipboard(); } } guard;
++    EmptyClipboard();
++    const int wlen = MultiByteToWideChar(CP_UTF8, 0, utf8.c_str(), -1, nullptr, 0);
++    if (wlen <= 0) return false;
++    HGLOBAL hMem = GlobalAlloc(GMEM_MOVEABLE, SIZE_T(wlen) * sizeof(wchar_t));
++    if (!hMem) return false;
++    if (auto* dst = static_cast<wchar_t*>(GlobalLock(hMem))) {
++        MultiByteToWideChar(CP_UTF8, 0, utf8.c_str(), -1, dst, wlen);
++        GlobalUnlock(hMem);
++        if (SetClipboardData(CF_UNICODETEXT, hMem)) return true;
++    }
++    GlobalFree(hMem);
++    return false;
++}
++
++static std::string ReadClipboardUtf8()
++{
++    if (OpenClipboard(nullptr)) {
++        struct ClipGuard { ~ClipGuard() { CloseClipboard(); } } guard;
++        if (HANDLE h = GetClipboardData(CF_UNICODETEXT)) {
++            if (const auto* w = static_cast<const wchar_t*>(GlobalLock(h))) {
++                const int ulen = WideCharToMultiByte(CP_UTF8, 0, w, -1, nullptr, 0, nullptr, nullptr);
++                std::string out;
++                if (ulen > 1) {
++                    out.resize(size_t(ulen - 1));
++                    WideCharToMultiByte(CP_UTF8, 0, w, -1, out.data(), ulen, nullptr, nullptr);
++                }
++                GlobalUnlock(h);
++                return out;
++            }
++        }
++    }
++    const char* clip = ImGui::GetClipboardText();
++    return clip ? std::string(clip) : std::string();
++}
++
++static uint16_t ShareCrc16Ccitt(const std::string& s)
++{
++    uint16_t crc = 0xFFFFu;
++    for (unsigned char ch : s) {
++        crc ^= uint16_t(ch) << 8;
++        for (int i = 0; i < 8; ++i)
++            crc = (crc & 0x8000u) ? uint16_t((crc << 1) ^ 0x1021u) : uint16_t(crc << 1);
++    }
++    return crc;
++}
++
++static float IntelTempNormToKelvin(float normTemp)
++{
++    return std::clamp(6500.0f + normTemp * 3500.0f, 3000.0f, 10000.0f);
++}
++static float IntelKelvinToTempNorm(float kelvin)
++{
++    return std::clamp((kelvin - 6500.0f) / 3500.0f, -1.0f, 1.0f);
++}
++
++static void ResetIntelLookAndGrading(Config* config, bool resetCoreLook = false)
++{
++    if (resetCoreLook) {
++        config->IntelStyle = 0u;
++        config->IntelIntensity = 1.0f;
++        config->IntelStructure = 1.0f;
++        config->IntelTone = 1.0f;
++        config->IntelAutoMask = true;
++        config->IntelSkinEnabled = false;
++        config->IntelSkin = 0.0f;
++        config->IntelDisplayStrength = 1.0f;
++        config->IntelExtrapolationEnabled = false;
++        config->IntelExtrapolation = 2.0f;
++        config->IntelShadowHold = 0.45f;
++    }
++    config->IntelPasses = 1u;
++    config->IntelPass2Override = false;
++    config->IntelPass2Style = 0u;
++    config->IntelPass2Intensity = 1.0f;
++    config->IntelPass2Tone = 1.0f;
++    config->IntelPass2Structure = 1.0f;
++    config->IntelPass2AutoMask = true;
++    config->IntelPass2SkinEnabled = false;
++    config->IntelPass2Skin = 0.0f;
++    config->IntelDetailStrength = 1.0f;
++    config->IntelColorStrength = 1.0f;
++    config->IntelInputGain = 1.0f;
++    config->IntelHighlightGuard = 0.0f;
++    config->IntelLookBrighten = 1.0f;
++    config->IntelLookDarken = 1.0f;
++    config->IntelLookMaxBrighten = 0.0f;
++    config->IntelLookMaxDarken = 0.0f;
++    config->IntelSharpness = 0.0f;
++    config->IntelGradingEnabled = true;
++    config->IntelGradingStage = 0;
++    config->IntelExposureEv = 0.0f;
++    config->IntelShadows = 0.0f;
++    config->IntelMidtones = 0.0f;
++    config->IntelHighlights = 0.0f;
++    config->IntelBlacks = 0.0f;
++    config->IntelWhites = 0.0f;
++    config->IntelContrast = 0.0f;
++    config->IntelSaturation = 1.0f;
++    config->IntelVibrance = 0.0f;
++    config->IntelTemperature = 0.0f;
++    config->IntelTint = 0.0f;
++    config->IntelFrameReuse = false;
++    config->IntelFastPasses = 1.0f;
++    config->IntelFastPassesFine = 1.0f;
++    config->IntelFastPassesHaloLimit = 0.75f;
++    config->IntelBilateralRecover = true;
++    config->IntelColourLimit = 0.50f;
++    config->IntelHdrProtect = 0.50f;
++    config->IntelHudFix = true;
++    config->IntelAutoExposure = 0u;
++    config->IntelAntiDrift = true;
++    config->IntelSkinDetail = 1.0f;
++    config->IntelSkinColour = 1.0f;
++    config->IntelEnvDetail = 1.0f;
++    config->IntelEnvColour = 1.0f;
++    config->IntelShowSkinMask = false;
++    config->IntelPreEnabled = false;
++    config->IntelPreExposureEv = 0.0f;
++    config->IntelPreContrast = 1.0f;
++    config->IntelPreSaturation = 1.0f;
++    config->IntelPreBias = 0.0f;
++    config->IntelDynamicRes = false;
++    config->IntelDynamicTargetFps = 45u;
++    config->IntelSkinLift = 0.0f;
++    config->IntelFigurineEnabled = false;
++    config->IntelFigurineAo = 0.35f;
++    config->IntelFigurineClarity = 0.35f;
++    config->IntelFigurineBloom = 0.20f;
++    config->IntelFigurineToneCurve = 3u;
++    config->IntelFigurineCurveStrength = 0.45f;
++}
++
++static std::string EncodeIntelShareCode(const Config* config)
++{
++    auto fmtF = [](float v) {
++        char b[32]{};
++        _snprintf_s(b, sizeof(b), _TRUNCATE, "%.2f", v);
++        std::string s(b);
++        if (s == "-0.00") s = "0.00";
++        return s;
++    };
++    const int kelvin = int(std::lround(IntelTempNormToKelvin(config->IntelTemperature.value_or_default())));
++    std::ostringstream os;
++    os << "st=" << config->IntelStyle.value_or_default()
++       << ",in=" << fmtF(config->IntelIntensity.value_or_default())
++       << ",sr=" << fmtF(config->IntelStructure.value_or_default())
++       << ",tn=" << fmtF(config->IntelTone.value_or_default())
++       << ",am=" << (config->IntelAutoMask.value_or_default() ? 1 : 0)
++       << ",sk=" << fmtF(config->IntelSkin.value_or_default())
++       << ",se=" << (config->IntelSkinEnabled.value_or_default() ? 1 : 0)
++       << ",ds=" << fmtF(config->IntelDisplayStrength.value_or_default())
++       << ",ex=" << (config->IntelExtrapolationEnabled.value_or_default() ? 1 : 0)
++       << ",ef=" << fmtF(config->IntelExtrapolation.value_or_default())
++       << ",sh=" << fmtF(config->IntelShadowHold.value_or_default())
++       << ",dl=" << fmtF(config->IntelDetailStrength.value_or_default())
++       << ",cl=" << fmtF(config->IntelColorStrength.value_or_default())
++       << ",hg=" << fmtF(config->IntelHighlightGuard.value_or_default())
++       << ",lb=" << fmtF(config->IntelLookBrighten.value_or_default())
++       << ",ld=" << fmtF(config->IntelLookDarken.value_or_default())
++       << ",mb=" << fmtF(config->IntelLookMaxBrighten.value_or_default())
++       << ",md=" << fmtF(config->IntelLookMaxDarken.value_or_default())
++       << ",ge=" << (config->IntelGradingEnabled.value_or_default() ? 1 : 0)
++       << ",gs=" << config->IntelGradingStage.value_or_default()
++       << ",ev=" << fmtF(config->IntelExposureEv.value_or_default())
++       << ",sw=" << fmtF(config->IntelShadows.value_or_default())
++       << ",mt=" << fmtF(config->IntelMidtones.value_or_default())
++       << ",hl=" << fmtF(config->IntelHighlights.value_or_default())
++       << ",bk=" << fmtF(config->IntelBlacks.value_or_default())
++       << ",wh=" << fmtF(config->IntelWhites.value_or_default())
++       << ",ct=" << fmtF(config->IntelContrast.value_or_default())
++       << ",sa=" << fmtF(config->IntelSaturation.value_or_default())
++       << ",vb=" << fmtF(config->IntelVibrance.value_or_default())
++       << ",tk=" << kelvin
++       << ",tt=" << fmtF(config->IntelTint.value_or_default())
++       << ",sp=" << fmtF(config->IntelSharpness.value_or_default())
++       << ",ps=" << std::clamp(config->IntelPasses.value_or_default(), 1u, 2u)
++       << ",ig=" << fmtF(config->IntelInputGain.value_or_default())
++       << ",fr=" << (config->IntelFrameReuse.value_or_default() ? 1 : 0)
++       << ",fp=" << fmtF(config->IntelFastPasses.value_or_default())
++       << ",ff=" << fmtF(config->IntelFastPassesFine.value_or_default())
++       << ",fh=" << fmtF(config->IntelFastPassesHaloLimit.value_or_default())
++       << ",bi=" << (config->IntelBilateralRecover.value_or_default() ? 1 : 0)
++       << ",kl=" << fmtF(config->IntelColourLimit.value_or_default())
++       << ",hp=" << fmtF(config->IntelHdrProtect.value_or_default())
++       << ",hf=" << (config->IntelHudFix.value_or_default() ? 1 : 0)
++       << ",ae=" << (config->IntelAutoExposure.value_or_default() ? 1 : 0)
++       << ",ad=" << (config->IntelAntiDrift.value_or_default() ? 1 : 0)
++       << ",sd=" << fmtF(config->IntelSkinDetail.value_or_default())
++       << ",sc=" << fmtF(config->IntelSkinColour.value_or_default())
++       << ",ed=" << fmtF(config->IntelEnvDetail.value_or_default())
++       << ",ec=" << fmtF(config->IntelEnvColour.value_or_default())
++       << ",pe=" << (config->IntelPreEnabled.value_or_default() ? 1 : 0)
++       << ",pev=" << fmtF(config->IntelPreExposureEv.value_or_default())
++       << ",pc=" << fmtF(config->IntelPreContrast.value_or_default())
++       << ",psat=" << fmtF(config->IntelPreSaturation.value_or_default())
++       << ",pb=" << fmtF(config->IntelPreBias.value_or_default())
++       << ",dr=" << (config->IntelDynamicRes.value_or_default() ? 1 : 0)
++       << ",dfps=" << config->IntelDynamicTargetFps.value_or_default()
++       << ",sl=" << fmtF(config->IntelSkinLift.value_or_default())
++       << ",fe=" << (config->IntelFigurineEnabled.value_or_default() ? 1 : 0)
++       << ",fao=" << fmtF(config->IntelFigurineAo.value_or_default())
++       << ",fcl=" << fmtF(config->IntelFigurineClarity.value_or_default())
++       << ",fbl=" << fmtF(config->IntelFigurineBloom.value_or_default())
++       << ",ftc=" << std::min(config->IntelFigurineToneCurve.value_or_default(), 3u)
++       << ",fcs=" << fmtF(config->IntelFigurineCurveStrength.value_or_default());
++    if (config->IntelPasses.value_or_default() >= 2u) {
++        os << ",p2o=" << (config->IntelPass2Override.value_or_default() ? 1 : 0)
++           << ",p2st=" << std::min(config->IntelPass2Style.value_or_default(), 2u)
++           << ",p2in=" << fmtF(config->IntelPass2Intensity.value_or_default())
++           << ",p2sr=" << fmtF(config->IntelPass2Structure.value_or_default())
++           << ",p2tn=" << fmtF(config->IntelPass2Tone.value_or_default())
++           << ",p2am=" << (config->IntelPass2AutoMask.value_or_default() ? 1 : 0)
++           << ",p2se=" << (config->IntelPass2SkinEnabled.value_or_default() ? 1 : 0)
++           << ",p2sk=" << fmtF(config->IntelPass2Skin.value_or_default());
++    }
++    const std::string body = os.str();
++    char crcBuf[8]{};
++    _snprintf_s(crcBuf, sizeof(crcBuf), _TRUNCATE, "%04X", ShareCrc16Ccitt(body));
++    return "A770NR1:" + body + "#" + crcBuf;
++}
++
++static bool ApplyIntelShareCode(Config* config, const std::string& rawInput, std::string& outMsg)
++{
++    std::string trimmed;
++    trimmed.reserve(rawInput.size());
++    for (unsigned char ch : rawInput) {
++        if (!std::isspace(ch)) trimmed.push_back(char(ch));
++    }
++    const auto pfxPos = trimmed.find("A770NR1:");
++    if (pfxPos == std::string::npos) {
++        outMsg = "格式无效：未找到 A770NR1: 前缀。";
++        return false;
++    }
++    const auto hashPos = trimmed.find('#', pfxPos + 8);
++    if (hashPos == std::string::npos || hashPos + 5 > trimmed.size()) {
++        outMsg = "格式无效：缺少 #CRC16 校验码。";
++        return false;
++    }
++    const std::string body = trimmed.substr(pfxPos + 8, hashPos - (pfxPos + 8));
++    const std::string crcStr = trimmed.substr(hashPos + 1, 4);
++    char* endPtr = nullptr;
++    const unsigned long gotCrc = std::strtoul(crcStr.c_str(), &endPtr, 16);
++    if (endPtr != crcStr.c_str() + 4 || gotCrc != ShareCrc16Ccitt(body)) {
++        outMsg = "校验失败：参数分享码不完整或被修改。";
++        return false;
++    }
++
++    auto parseFloat = [](const std::string& v, float mn, float mx, float& dst) -> bool {
++        char* e = nullptr;
++        const float f = std::strtof(v.c_str(), &e);
++        if (e == v.c_str() || *e != '\0' || !std::isfinite(f)) return false;
++        dst = std::clamp(f, mn, mx);
++        return true;
++    };
++    auto parseInt = [](const std::string& v, int mn, int mx, int& dst) -> bool {
++        char* e = nullptr;
++        const long iv = std::strtol(v.c_str(), &e, 10);
++        if (e == v.c_str() || *e != '\0') return false;
++        dst = std::clamp(int(iv), mn, mx);
++        return true;
++    };
++
++    int applied = 0;
++    bool hasPs = false;
++    bool hasIg = false;
++    size_t pos = 0;
++    while (pos < body.size()) {
++        const auto comma = body.find(',', pos);
++        const std::string pair = body.substr(pos, comma == std::string::npos ? std::string::npos : comma - pos);
++        pos = (comma == std::string::npos) ? body.size() : comma + 1;
++        const auto eq = pair.find('=');
++        if (eq == std::string::npos) continue;
++        const std::string k = pair.substr(0, eq);
++        const std::string v = pair.substr(eq + 1);
++        float fv = 0.f; int iv = 0;
++        if (k == "st" && parseInt(v, 0, 2, iv)) { config->IntelStyle = uint32_t(iv); ++applied; }
++        else if (k == "in" && parseFloat(v, 0.f, 2.f, fv)) { config->IntelIntensity = fv; ++applied; }
++        else if (k == "sr" && parseFloat(v, 0.f, 2.f, fv)) { config->IntelStructure = fv; ++applied; }
++        else if (k == "tn" && parseFloat(v, 0.f, 2.f, fv)) { config->IntelTone = fv; ++applied; }
++        else if (k == "am" && parseInt(v, 0, 1, iv)) { config->IntelAutoMask = (iv != 0); ++applied; }
++        else if (k == "sk" && parseFloat(v, -1.5f, 2.f, fv)) { config->IntelSkin = fv; ++applied; }
++        else if (k == "se" && parseInt(v, 0, 1, iv)) { config->IntelSkinEnabled = (iv != 0); ++applied; }
++        else if (k == "ds" && parseFloat(v, 0.f, 1.f, fv)) { config->IntelDisplayStrength = fv; ++applied; }
++        else if (k == "ex" && parseInt(v, 0, 1, iv)) { config->IntelExtrapolationEnabled = (iv != 0); ++applied; }
++        else if (k == "ef" && parseFloat(v, 1.f, 4.f, fv)) { config->IntelExtrapolation = fv; ++applied; }
++        else if (k == "sh" && parseFloat(v, 0.f, 1.f, fv)) { config->IntelShadowHold = fv; ++applied; }
++        else if (k == "dl" && parseFloat(v, 0.f, 2.f, fv)) { config->IntelDetailStrength = fv; ++applied; }
++        else if (k == "cl" && parseFloat(v, 0.f, 2.f, fv)) { config->IntelColorStrength = fv; ++applied; }
++        else if (k == "hg" && parseFloat(v, 0.f, 2.f, fv)) { config->IntelHighlightGuard = fv; ++applied; }
++        else if (k == "lb" && parseFloat(v, 0.f, 2.f, fv)) { config->IntelLookBrighten = fv; ++applied; }
++        else if (k == "ld" && parseFloat(v, 0.f, 2.f, fv)) { config->IntelLookDarken = fv; ++applied; }
++        else if (k == "mb" && parseFloat(v, 0.f, 2.f, fv)) { config->IntelLookMaxBrighten = fv; ++applied; }
++        else if (k == "md" && parseFloat(v, 0.f, 2.f, fv)) { config->IntelLookMaxDarken = fv; ++applied; }
++        else if (k == "ge" && parseInt(v, 0, 1, iv)) { config->IntelGradingEnabled = (iv != 0); ++applied; }
++        else if (k == "gs" && parseInt(v, 0, 1, iv)) { config->IntelGradingStage = iv; ++applied; }
++        else if (k == "ev" && parseFloat(v, -2.f, 2.f, fv)) { config->IntelExposureEv = fv; ++applied; }
++        else if (k == "sw" && parseFloat(v, -1.f, 1.f, fv)) { config->IntelShadows = fv; ++applied; }
++        else if (k == "mt" && parseFloat(v, -1.f, 1.f, fv)) { config->IntelMidtones = fv; ++applied; }
++        else if (k == "hl" && parseFloat(v, -1.f, 1.f, fv)) { config->IntelHighlights = fv; ++applied; }
++        else if (k == "bk" && parseFloat(v, -1.f, 1.f, fv)) { config->IntelBlacks = fv; ++applied; }
++        else if (k == "wh" && parseFloat(v, -1.f, 1.f, fv)) { config->IntelWhites = fv; ++applied; }
++        else if (k == "ct" && parseFloat(v, -1.f, 1.f, fv)) { config->IntelContrast = fv; ++applied; }
++        else if (k == "sa" && parseFloat(v, 0.f, 2.f, fv)) { config->IntelSaturation = fv; ++applied; }
++        else if (k == "vb" && parseFloat(v, -1.f, 1.f, fv)) { config->IntelVibrance = fv; ++applied; }
++        else if (k == "tk" && parseFloat(v, 3000.f, 10000.f, fv)) { config->IntelTemperature = IntelKelvinToTempNorm(fv); ++applied; }
++        else if (k == "tt" && parseFloat(v, -1.f, 1.f, fv)) { config->IntelTint = fv; ++applied; }
++        else if (k == "sp" && parseFloat(v, 0.f, 1.f, fv)) { config->IntelSharpness = fv; ++applied; }
++        else if (k == "ps" && parseInt(v, 1, 2, iv)) { config->IntelPasses = uint32_t(iv); hasPs = true; ++applied; }
++        else if (k == "ig" && parseFloat(v, 0.25f, 4.f, fv)) { config->IntelInputGain = fv; hasIg = true; ++applied; }
++        else if (k == "p2o" && parseInt(v, 0, 1, iv)) { config->IntelPass2Override = (iv != 0); ++applied; }
++        else if (k == "p2st" && parseInt(v, 0, 2, iv)) { config->IntelPass2Style = uint32_t(iv); ++applied; }
++        else if (k == "p2in" && parseFloat(v, 0.f, 2.f, fv)) { config->IntelPass2Intensity = fv; ++applied; }
++        else if (k == "p2sr" && parseFloat(v, 0.f, 2.f, fv)) { config->IntelPass2Structure = fv; ++applied; }
++        else if (k == "p2tn" && parseFloat(v, 0.f, 2.f, fv)) { config->IntelPass2Tone = fv; ++applied; }
++        else if (k == "p2am" && parseInt(v, 0, 1, iv)) { config->IntelPass2AutoMask = (iv != 0); ++applied; }
++        else if (k == "p2se" && parseInt(v, 0, 1, iv)) { config->IntelPass2SkinEnabled = (iv != 0); ++applied; }
++        else if (k == "p2sk" && parseFloat(v, -1.5f, 2.f, fv)) { config->IntelPass2Skin = fv; ++applied; }
++        else if (k == "fr" && parseInt(v, 0, 1, iv)) { config->IntelFrameReuse = (iv != 0); ++applied; }
++        else if (k == "fp" && parseFloat(v, 1.f, 3.f, fv)) { config->IntelFastPasses = fv; ++applied; }
++        else if (k == "ff" && parseFloat(v, 0.f, 2.f, fv)) { config->IntelFastPassesFine = fv; ++applied; }
++        else if (k == "fh" && parseFloat(v, 0.f, 1.f, fv)) { config->IntelFastPassesHaloLimit = fv; ++applied; }
++        else if (k == "bi" && parseInt(v, 0, 1, iv)) { config->IntelBilateralRecover = (iv != 0); ++applied; }
++        else if (k == "kl" && parseFloat(v, 0.f, 1.f, fv)) { config->IntelColourLimit = fv; ++applied; }
++        else if (k == "hp" && parseFloat(v, 0.f, 1.f, fv)) { config->IntelHdrProtect = fv; ++applied; }
++        else if (k == "hf" && parseInt(v, 0, 1, iv)) { config->IntelHudFix = (iv != 0); ++applied; }
++        else if (k == "ae" && parseInt(v, 0, 1, iv)) { config->IntelAutoExposure = uint32_t(iv); ++applied; }
++        else if (k == "ad" && parseInt(v, 0, 1, iv)) { config->IntelAntiDrift = (iv != 0); ++applied; }
++        else if (k == "sd" && parseFloat(v, 0.f, 2.f, fv)) { config->IntelSkinDetail = fv; ++applied; }
++        else if (k == "sc" && parseFloat(v, 0.f, 2.f, fv)) { config->IntelSkinColour = fv; ++applied; }
++        else if (k == "ed" && parseFloat(v, 0.f, 2.f, fv)) { config->IntelEnvDetail = fv; ++applied; }
++        else if (k == "ec" && parseFloat(v, 0.f, 2.f, fv)) { config->IntelEnvColour = fv; ++applied; }
++        else if (k == "pe" && parseInt(v, 0, 1, iv)) { config->IntelPreEnabled = (iv != 0); ++applied; }
++        else if (k == "pev" && parseFloat(v, -2.f, 2.f, fv)) { config->IntelPreExposureEv = fv; ++applied; }
++        else if (k == "pc" && parseFloat(v, 0.5f, 2.f, fv)) { config->IntelPreContrast = fv; ++applied; }
++        else if (k == "psat" && parseFloat(v, 0.f, 2.f, fv)) { config->IntelPreSaturation = fv; ++applied; }
++        else if (k == "pb" && parseFloat(v, -0.25f, 0.25f, fv)) { config->IntelPreBias = fv; ++applied; }
++        else if (k == "dr" && parseInt(v, 0, 1, iv)) { config->IntelDynamicRes = (iv != 0); ++applied; }
++        else if (k == "dfps" && parseInt(v, 25, 120, iv)) { config->IntelDynamicTargetFps = uint32_t(iv); ++applied; }
++        else if (k == "sl" && parseFloat(v, 0.f, 1.f, fv)) { config->IntelSkinLift = fv; ++applied; }
++        else if (k == "fe" && parseInt(v, 0, 1, iv)) { config->IntelFigurineEnabled = (iv != 0); ++applied; }
++        else if (k == "fao" && parseFloat(v, 0.f, 1.f, fv)) { config->IntelFigurineAo = fv; ++applied; }
++        else if (k == "fcl" && parseFloat(v, 0.f, 1.5f, fv)) { config->IntelFigurineClarity = fv; ++applied; }
++        else if (k == "fbl" && parseFloat(v, 0.f, 1.f, fv)) { config->IntelFigurineBloom = fv; ++applied; }
++        else if (k == "ftc" && parseInt(v, 0, 3, iv)) { config->IntelFigurineToneCurve = uint32_t(iv); ++applied; }
++        else if (k == "fcs" && parseFloat(v, 0.f, 1.f, fv)) { config->IntelFigurineCurveStrength = fv; ++applied; }
++    }
++    if (applied == 0) {
++        outMsg = "未解析到有效参数字段。";
++        return false;
++    }
++    if (!hasPs) {
++        config->IntelPasses = 1u;
++        config->IntelPass2Override = false;
++    }
++    if (!hasIg) {
++        config->IntelInputGain = 1.0f;
++    }
++    outMsg = "导入成功：已应用 " + std::to_string(applied) + " 项参数，请点击底部「保存设置」。";
++    return true;
++}
++
+ static void ResetSharedEffectsDefaults(Config* config)
+ {
+     config->NrPersonPartition = std::optional<bool>{};
+@@ -843,18 +1346,13 @@ void RenderMenu(Config* config, float menuResScale)
+         ImGui::Spacing();
+ 
+         bool enabled = config->DlssNrEnabled.value_or_default();
+-        if (MenuUi::Checkbox("Enable NR", &enabled))
++        if (MenuUi::Checkbox("启用 NR##nrenabled", &enabled))
+             config->DlssNrEnabled = enabled;
+         ImGui::SameLine(0.0f, 16.0f * menuResScale);
+         MenuCommon::RenderKeybind("Toggle key##DlssNrMenu", 16, config->DlssNrToggleKey);
+ 
+         {
+-            auto selectedKind = Backend::ActiveKindFromConfig();
+-            {
+-                std::lock_guard lock(config->NrBackendMutex);
+-                if (auto raw = config->NrBackend.value_for_config(); raw && Backend::ParseRequest(*raw) != Backend::Request::Auto)
+-                    selectedKind = Backend::ParseKind(*raw);
+-            }
++            const auto selectedKind = Backend::Kind::Intel;
+             const auto issue = Backend::InstallIssue(selectedKind);
+             if (!issue.empty()) {
+                 ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.f, .72f, .25f, 1.f));
+@@ -865,57 +1363,9 @@ void RenderMenu(Config* config, float menuResScale)
+ 
+         if (DlssNr::AmdBridge::HasFiles())
+         {
+-            using DlssNr::Backend::Kind;
+-            const Kind active = DlssNr::Backend::ActiveKindFromConfig();
+-            const bool isLmxxf = (active == Kind::Lmxxf);
+-            // Runtime name belongs with Enable NR — tight pair, not a separate group.
+-            const char* ver = active == Kind::Mochizuki ? "mochizuki 0.0.7" : isLmxxf ? "lmxxf 0.44" : DlssNr::AmdBridge::RuntimeName();
+-            const bool haveVer = ver && *ver;
+             HGap(0.12f);
+-            MenuUi::TextDisabled("%s", haveVer ? ver : (isLmxxf ? "lmxxf 0.44" : "pass1?"));
+-            HelpMarker(active == Kind::Mochizuki ? "AMD NR runtime: mochizuki (native D3D12 / Vulkan bridge)." : isLmxxf ? "AMD NR runtime: lmxxf (same-frame direct execution)."
+-                               : (haveVer ? "AMD NR runtime: danielblnc backend."
+-                                          : "AMD NR runtime: pass1 not identified yet."));
+-
+-            {
+-                using namespace DlssNr::Backend;
+-                static const char* names[] = {"daniel", "lmxxf", "mochizuki"};
+-                const bool installed[] = {HasDanielInstalled(), HasLmxxfInstalled(), HasMochizukiInstalled()};
+-                int selected = static_cast<int>(active);
+-                {
+-                    std::lock_guard lock(config->NrBackendMutex);
+-                    if (auto raw = config->NrBackend.value_for_config()) selected = static_cast<int>(ParseKind(*raw));
+-                }
+-                if (MenuUi::BeginCombo("Backend", names[selected]))
+-                {
+-                    for (int i = 0; i < IM_ARRAYSIZE(names); ++i)
+-                    {
+-                        const auto flags = installed[i] ? ImGuiSelectableFlags_None : ImGuiSelectableFlags_Disabled;
+-                        if (MenuUi::Selectable(names[i], selected == i, flags))
+-                        {
+-                            selected = i;
+-                            const bool live = config->NrConvenience.value_or_default() &&
+-                                (selected == 0 || Submission::Hooks::IsArmed());
+-                            {
+-                                std::lock_guard lock(config->NrBackendMutex);
+-                                if (live) config->NrBackend = names[selected];
+-                                else config->NrBackend.set_for_next_launch(std::string(names[selected]));
+-                            }
+-                            if (live) AmdBridge::SyncBackendWithConfig();
+-                        }
+-                        if (selected == i) ImGui::SetItemDefaultFocus();
+-                    }
+-                    ImGui::EndCombo();
+-                }
+-                MenuUi::TextDisabled("Active: %s", Name(active));
+-                if (!installed[selected]) MenuUi::TextWrapped("Selected runtime is not installed. Use the package installer.");
+-                else if (selected != static_cast<int>(active))
+-                    MenuUi::TextWrapped("Save Settings, then restart the game to use %s.", names[selected]);
+-                HelpMarker("Hot switching requires NrConvenience and command-list hooks armed at startup."
+-                           "\nWith hot switching off, only the selected backend loads."
+-                           "\nClosed GPU recordings retain their resources until Reset/Release and completion.");
+-            }
+-
++            MenuUi::TextDisabled("Intel Vulkan Full / Small");
++            HelpMarker("Intel XMX NR only. Full / Small is selected below; NR can be disabled independently.");
+         }
+ 
+         if (AmdPresentExperimental::IsTarget())
+@@ -933,8 +1383,8 @@ void RenderMenu(Config* config, float menuResScale)
+             const auto kind = Backend::ActiveKindFromConfig();
+             const bool isLmxxf = kind == Backend::Kind::Lmxxf;
+             int order = config->DlssNrRunBeforeSr.value_or_default() ? 0 : 1;
+-            const char* orders[] = {"NR -> SR (default)", "SR -> NR (experimental)"};
+-            if (MenuUi::Combo("Processing order", &order, orders, IM_ARRAYSIZE(orders)))
++            const char* orders[] = {"NR -> 超分（默认）", "超分 -> NR（实验）"};
++            if (MenuUi::Combo("处理顺序##nrorder", &order, orders, IM_ARRAYSIZE(orders)))
+             {
+                 config->DlssNrRunBeforeSr = order == 0;
+                 AmdBridge::InvalidateHistory();
+@@ -1001,47 +1451,24 @@ void RenderMenu(Config* config, float menuResScale)
+             ImGui::PushID(static_cast<int>(kind));
+             static PipelineUi::Section pages[3] {PipelineUi::Section::Model, PipelineUi::Section::Model, PipelineUi::Section::Model};
+             auto& page = pages[static_cast<int>(kind)];
+-            PipelineUi::View view;
+-            view.backend = Backend::Name(kind);
+-            view.enabled = config->DlssNrEnabled.value_or_default();
+-            view.beforeSr = order == 0;
+-            if (isLmxxf) {
+-                view.input = config->LmxxfNetworkFreeRes.value_or_default() ? "Native input resolution" : MenuLocale::Translate("Network tier: ") + config->LmxxfNetworkHeight.value_or_default();
+-                view.model = (config->LmxxfNetworkModel.value_or_default() == 1 ? std::string("Small / 1") + MenuLocale::Translate(" pass(es)") :
+-                    MenuLocale::Translate("Style ") + std::to_string(config->LmxxfStyle.value_or_default()) +
+-                    std::string(" / ") + std::to_string(config->LmxxfMultiPass.value_or_default()) + MenuLocale::Translate(" pass(es)"));
+-                if (config->LmxxfNetworkModel.value_or_default() == 0 && config->LmxxfMultiPass.value_or_default() == 3 && config->LmxxfMultiPassPredict.value_or_default())
+-                    view.model += MenuLocale::Translate(" (2 real + prediction)");
+-            } else if (kind == Backend::Kind::Mochizuki) {
+-                view.input = MenuLocale::Translate("Model resolution: ") + std::to_string(int(std::lround(config->MochizukiModelScale.value_or_default() * 100))) + "%";
+-                view.model = std::to_string(config->MochizukiEffectivePasses()) + MenuLocale::Translate(" pass(es) requested");
+-            } else {
+-                view.input = MenuLocale::Translate("Model resolution: ") + std::to_string(int(std::lround(config->AmdNrScale.value_or_default() * 100))) + "%";
+-                view.model = std::to_string(config->DlssNrPasses.value_or_default()) + MenuLocale::Translate(" pass(es) configured");
+-            }
+-            view.output = config->NrStabilizerEnabled.value_or_default() ? "Strength / residual stabilization" : "Strength / colour";
+-            if ((kind == Backend::Kind::Mochizuki && !config->MochizukiApplyModel.value_or_default()) ||
+-                OverallIntensity(config->NrOverallIntensity.value_or_default()) == 0)
+-                view.output = "Correction hidden; network still runs";
++            const bool nrEnabled = config->DlssNrEnabled.value_or_default();
+             if (isLmxxf)
+             {
+                 bool timing = config->NrTimingEnabled.value_or_default();
+                 if (MenuUi::Checkbox("Show NR performance", &timing)) config->NrTimingEnabled = timing;
+             }
+-            if (MenuUi::CollapsingHeader("NR flow", ImGuiTreeNodeFlags_DefaultOpen)) PipelineUi::Draw(view, page);
+-            else PipelineUi::Navigation(page);
++            PipelineUi::Navigation(page);
+             const auto status = AmdBridge::Status();
+             bool openRecordingCompatibility = false;
+-            if (!view.enabled) MenuUi::TextDisabled("NR is off. These nodes describe the configured path.");
++            if (!nrEnabled) MenuUi::TextDisabled("NR is off.");
+             else {
+                 const auto summary = SummarizeNrStatus(status, AmdBridge::IsRunning());
+-                MenuUi::TextWrapped("%s", summary.state.c_str());
+                 if (!summary.historyIssue.empty())
+                     MenuUi::TextWrapped("Temporal history unavailable: %s", summary.historyIssue.c_str());
+                 openRecordingCompatibility = RenderRecordingCompatibilityGuidance(config, status);
+             }
+             if (State::Instance().currentFeature && State::Instance().currentFeature->GetUpscalerType() == Upscaler::DLSSD)
+-                MenuUi::TextWrapped("Native Ray Reconstruction has no supported AMD NR seam. This chart describes the Super Resolution path.");
++                MenuUi::TextWrapped("Native Ray Reconstruction has no supported AMD NR seam. NR requires the Super Resolution path.");
+             if (kind == Backend::Kind::Mochizuki)
+                 RenderMochizukiTiming();
+             else if (isLmxxf && config->NrTimingEnabled.value_or_default()) {
+@@ -1238,6 +1665,725 @@ void RenderMenu(Config* config, float menuResScale)
+                                "\nLowering the limit lets existing work finish before buffers are released.");
+                 }
+             }
++            if (kind == Backend::Kind::Intel) {
++                StudioStyleScope studioStyle;
++                // 界面文字仅用于显示；ini 键仍是 IntelNetworkModel 等英文标识。
++                const bool preOn = config->IntelPreEnabled.value_or_default();
++                const bool postOn = config->IntelGradingEnabled.value_or_default();
++                const char* gradeTag = (preOn && postOn) ? "前置+后置双调色" : (preOn ? "前置预处理" : (postOn ? "后置调色" : "调色:关"));
++                const uint32_t curHeight = config->IntelInputHeight.value_or_default();
++                const bool isSmallModel = config->IntelNetworkModel.value_or_default() != 0u;
++                const bool intelRunning = AmdBridge::IsRunning();
++                const char* liveStateTag = !nrEnabled
++                    ? "NR: OFF"
++                    : (intelRunning
++                        ? (isSmallModel ? "NR: AI:Small" : "NR: AI:Full")
++                        : (isSmallModel ? "NR: AI:Small (待命)" : "NR: AI:Full (待命)"));
++                const ImVec4 stateColor = !nrEnabled
++                    ? ImVec4(0.58f, 0.64f, 0.72f, 1.0f)
++                    : (intelRunning ? ImVec4(0.22f, 0.88f, 0.96f, 1.0f) : ImVec4(0.98f, 0.75f, 0.14f, 1.0f));
++                MenuUi::TextColored(stateColor,
++                    "OptiScaler-NR Intel Arc A770 v0.9.10 | %s | %s (%s%s) | 隔帧NR:%s | 快速多层:%.2fx | %s",
++                    liveStateTag,
++                    isSmallModel ? "Small (31块)" : "Full (71块)",
++                    curHeight == 0 ? "原生" : (std::to_string(curHeight) + "p").c_str(),
++                    config->IntelDynamicRes.value_or_default() ? ", 动态" : "",
++                    config->IntelFrameReuse.value_or_default() ? "开" : "关",
++                    config->IntelFastPasses.value_or_default(),
++                    gradeTag);
++
++                if (ImGui::BeginTabBar("IntelStudioTabs")) {
++                    if (ImGui::BeginTabItem("模型与加速##inteltab0")) {
++                        MenuUi::SeparatorText("核心模型与分辨率 (OptiScaler-NR A770)");
++                        int model = int(config->IntelNetworkModel.value_or_default());
++                        const char* modelLabels[] = {"完整 Full (71块)", "精简 Small (31块)"};
++                        if (StudioSegmented("##intelmodelseg", &model, modelLabels, 2))
++                            config->IntelNetworkModel = uint32_t(model);
++                        HelpMarker("完整 Full (71块)：原生 8x8x16 移植的完整大模型，光影/材质重塑最接近原版演示；精简 Small (31块)：轻量高帧模型（推荐 540p）。");
++
++                        const uint32_t heights[] = {0, 360, 480, 540, 720}; int height = 0;
++                        for (int i = 0; i < 5; ++i) if (heights[i] == config->IntelInputHeight.value_or_default()) height = i;
++                        const char* hLabels[] = {"原生", "360p", "480p", "540p", "720p"};
++                        if (StudioSegmented("##intelhseg", &height, hLabels, 5))
++                            config->IntelInputHeight = heights[height];
++
++                        int style = int(std::min(config->IntelStyle.value_or_default(), 2u));
++                        const char* styleLabels[] = {"经典风格", "自然柔光", "电影质感"};
++                        if (StudioSegmented("##intelstyleseg", &style, styleLabels, 3))
++                            config->IntelStyle = uint32_t(style);
++
++                        int passIdx = (std::clamp(config->IntelPasses.value_or_default(), 1u, 2u) >= 2u) ? 1 : 0;
++                        const char* passLabels[] = {"1 层 (快速多层推荐)", "2 层 (真双层串联)"};
++                        if (StudioSegmented("##intelpassseg", &passIdx, passLabels, 2))
++                            config->IntelPasses = uint32_t(passIdx + 1);
++
++                        MenuUi::SeparatorText("帧率加速与防黑化护航");
++                        bool frameReuse = config->IntelFrameReuse.value_or_default();
++                        if (StudioToggle("隔帧 NR 提帧 (+40%~47%)##intelreuse", &frameReuse))
++                            config->IntelFrameReuse = frameReuse;
++                        HelpMarker("将单次 DLSS5 推理平摊到两帧执行，偶数帧借助运动矢量复用上一帧结果并重新合成。");
++
++                        bool dynRes = config->IntelDynamicRes.value_or_default();
++                        if (StudioToggle("动态分辨率稳帧 (自动降档保流畅)##inteldynres", &dynRes))
++                            config->IntelDynamicRes = dynRes;
++                        if (dynRes) {
++                            int tgtFps = int(std::clamp(config->IntelDynamicTargetFps.value_or_default(), 25u, 120u));
++                            if (ImGui::SliderInt("目标帧率 (FPS)##inteldynfps", &tgtFps, 25, 120, "%d FPS"))
++                                config->IntelDynamicTargetFps = uint32_t(tgtFps);
++                        }
++
++                        float fastPasses = config->IntelFastPasses.value_or_default();
++                        if (StudioSlider("DLSS5 快速多层优化##intelfastpasses", &fastPasses, 1.0f, 3.0f, 1.50f, "%.2f 层等效"))
++                            config->IntelFastPasses = fastPasses;
++                        if (fastPasses > 1.001f) {
++                            float fastFine = config->IntelFastPassesFine.value_or_default();
++                            if (StudioSlider("细节增强倍率##intelfastfine", &fastFine, 0.0f, 2.0f, 1.00f))
++                                config->IntelFastPassesFine = fastFine;
++                            float fastHalo = config->IntelFastPassesHaloLimit.value_or_default();
++                            if (StudioSlider("抑制边缘光晕##intelfasthalo", &fastHalo, 0.0f, 1.0f, 0.75f))
++                                config->IntelFastPassesHaloLimit = fastHalo;
++                        }
++
++                        bool bilateral = config->IntelBilateralRecover.value_or_default();
++                        if (StudioToggle("低分辨率联合双边恢复##intelbi", &bilateral))
++                            config->IntelBilateralRecover = bilateral;
++                        bool hudFix = config->IntelHudFix.value_or_default();
++                        if (StudioToggle("HUD 边缘保护##intelhudf", &hudFix))
++                            config->IntelHudFix = hudFix;
++                        bool antiDrift = config->IntelAntiDrift.value_or_default();
++                        if (StudioToggle("防黑化纯净帧模式 (推荐开启)##intelantidrift", &antiDrift))
++                            config->IntelAntiDrift = antiDrift;
++                        HelpMarker("推荐保持开启：每帧使用纯净空间推理，彻底杜绝关闭隔帧提帧或静止时画面变黑变暗；关闭则启用实验性 FP16 时间历史。");
++                        ImGui::SameLine();
++                        if (ImGui::SmallButton("立即重置历史##intelresethist"))
++                            AmdBridge::InvalidateHistory();
++
++                        bool asyncPipeline = !config->IntelSameFrameNr.value_or_default();
++                        if (StudioToggle("异步流水线提帧 (少等GPU)##intelasyncpipe", &asyncPipeline))
++                            config->IntelSameFrameNr = !asyncPipeline;
++
++                        int aeMode = config->IntelAutoExposure.value_or_default() ? 1 : 0;
++                        if (MenuUi::Combo("自动测光模式##intelae", &aeMode, "0 - 原版直方图\0" "1 - 望月 64x64 去尖峰测光 (推荐)\0"))
++                            config->IntelAutoExposure = uint32_t(aeMode);
++
++                        MenuUi::SeparatorText("模型权重与第 2 层参数");
++                        float IntelIntensity = config->IntelIntensity.value_or_default();
++                        if (StudioSlider("模型强度##intelintensity", &IntelIntensity, 0.0f, 2.0f, 1.00f)) config->IntelIntensity = IntelIntensity;
++                        float IntelStructure = config->IntelStructure.value_or_default();
++                        if (StudioSlider("结构强度##intelstructure", &IntelStructure, 0.0f, 2.0f, 1.00f)) config->IntelStructure = IntelStructure;
++                        float IntelTone = config->IntelTone.value_or_default();
++                        if (StudioSlider("局部色调##intelton", &IntelTone, 0.0f, 2.0f, 1.00f)) config->IntelTone = IntelTone;
++                        bool autoMask = config->IntelAutoMask.value_or_default();
++                        if (StudioToggle("自动遮罩##intelautomask", &autoMask)) config->IntelAutoMask = autoMask;
++                        ImGui::BeginDisabled(!autoMask);
++                        bool skinEnabled = config->IntelSkinEnabled.value_or_default();
++                        if (StudioToggle("独立肤质强度##intelskinon", &skinEnabled)) config->IntelSkinEnabled = skinEnabled;
++                        ImGui::BeginDisabled(!skinEnabled);
++                        float skin = config->IntelSkin.value_or_default();
++                        if (StudioSlider("肤质结构 (负值防黑脸)##intelskin", &skin, -1.5f, 2.0f, 0.00f)) config->IntelSkin = skin;
++                        ImGui::EndDisabled();
++                        ImGui::EndDisabled();
++                        float blend = std::clamp(config->IntelDisplayStrength.value_or_default(), 0.0f, 1.0f);
++                        if (StudioSlider("最终混合强度##inteldisplay", &blend, 0.0f, 1.0f, 1.00f)) config->IntelDisplayStrength = blend;
++                        float IntelShadowHold = config->IntelShadowHold.value_or_default();
++                        if (StudioSlider("暗部效果强度##intelshadowhold", &IntelShadowHold, 0.0f, 1.0f, 0.80f)) config->IntelShadowHold = IntelShadowHold;
++
++                        if (std::clamp(config->IntelPasses.value_or_default(), 1u, 2u) >= 2u) {
++                            ImGui::Separator();
++                            if (ImGui::TreeNodeEx("第 2 层独立参数##intelp2tree", ImGuiTreeNodeFlags_DefaultOpen)) {
++                                bool p2Override = config->IntelPass2Override.value_or_default();
++                                if (StudioToggle("覆写第 1 层参数##intelp2ov", &p2Override)) config->IntelPass2Override = p2Override;
++                                ImGui::BeginDisabled(!p2Override);
++                                int p2Style = int(std::min(config->IntelPass2Style.value_or_default(), 2u));
++                                if (MenuUi::Combo("第 2 层风格##intelp2style", &p2Style, "经典\0自然\0电影\0")) config->IntelPass2Style = uint32_t(p2Style);
++                                float p2Int = config->IntelPass2Intensity.value_or_default();
++                                if (StudioSlider("第 2 层强度##intelp2int", &p2Int, 0.0f, 2.0f, 1.00f)) config->IntelPass2Intensity = p2Int;
++                                float p2Str = config->IntelPass2Structure.value_or_default();
++                                if (StudioSlider("第 2 层结构强度##intelp2str", &p2Str, 0.0f, 2.0f, 1.00f)) config->IntelPass2Structure = p2Str;
++                                float p2Tone = config->IntelPass2Tone.value_or_default();
++                                if (StudioSlider("第 2 层局部色调##intelp2tone", &p2Tone, 0.0f, 2.0f, 1.00f)) config->IntelPass2Tone = p2Tone;
++                                bool p2Mask = config->IntelPass2AutoMask.value_or_default();
++                                if (StudioToggle("第 2 层自动遮罩##intelp2mask", &p2Mask)) config->IntelPass2AutoMask = p2Mask;
++                                ImGui::BeginDisabled(!p2Mask);
++                                bool p2SkinOn = config->IntelPass2SkinEnabled.value_or_default();
++                                if (StudioToggle("第 2 层独立肤质##intelp2skinon", &p2SkinOn)) config->IntelPass2SkinEnabled = p2SkinOn;
++                                ImGui::BeginDisabled(!p2SkinOn);
++                                float p2Skin = config->IntelPass2Skin.value_or_default();
++                                if (StudioSlider("第 2 层肤质结构 (负值防黑脸)##intelp2skin", &p2Skin, -1.5f, 2.0f, 0.00f)) config->IntelPass2Skin = p2Skin;
++                                ImGui::EndDisabled();
++                                ImGui::EndDisabled();
++                                ImGui::EndDisabled();
++                                ImGui::TreePop();
++                            }
++                        }
++
++                        bool extrapolationEnabled = config->IntelExtrapolationEnabled.value_or_default();
++                        if (StudioToggle("启用残差外推##intelextrapolationon", &extrapolationEnabled))
++                            config->IntelExtrapolationEnabled = extrapolationEnabled;
++                        if (extrapolationEnabled) {
++                            float factor = config->IntelExtrapolation.value_or_default();
++                            if (ImGui::InputFloat("外推倍率##intelextrapolation", &factor, 0.0f, 0.0f, "%.2f",
++                                ImGuiInputTextFlags_EnterReturnsTrue) && std::isfinite(factor))
++                                config->IntelExtrapolation = std::clamp(factor, 1.0f, 4.0f);
++                        }
++                        if (ImGui::TreeNode("高级输入编码##inteladvenc")) {
++                            int intelEncoding = config->IntelSourceEncoding.value_or_default();
++                            if (ImGui::Combo("输入颜色编码##intelencoding", &intelEncoding, "Auto\0SDR (sRGB)\0Scene linear\0PQ (BT.709)\0Gamma 2.2\0PQ (BT.2020)\0")) config->IntelSourceEncoding = intelEncoding;
++                            int intelCodec = config->IntelInputCodec.value_or_default();
++                            if (ImGui::Combo("亮度映射方式##intelcodec", &intelCodec, "Auto\0Divisor\0Display\0")) config->IntelInputCodec = intelCodec;
++                            float intelNits = config->IntelLinearUnitNits.value_or_default();
++                            if (StudioSlider("线性亮度单位（0=相对）##intelnits", &intelNits, 0.0f, 1000.0f, 0.0f, "%.1f")) config->IntelLinearUnitNits = intelNits;
++                            ImGui::TreePop();
++                        }
++                        ImGui::EndTabItem();
++                    }
++
++                    if (ImGui::BeginTabItem("皮肤与画面##inteltab1")) {
++                        MenuUi::SeparatorText("皮肤防压暗与负参数结构");
++                        bool skinOn = config->IntelSkinEnabled.value_or_default();
++                        if (StudioToggle("启用独立皮肤结构##intelskinon_t1", &skinOn)) config->IntelSkinEnabled = skinOn;
++                        ImGui::BeginDisabled(!skinOn);
++                        float skinStr = config->IntelSkin.value_or_default();
++                        if (StudioSlider("皮肤结构 (-1.50~2.00)##intelskin_t1", &skinStr, -1.5f, 2.0f, 0.00f)) config->IntelSkin = skinStr;
++                        ImGui::EndDisabled();
++                        float skinLift = config->IntelSkinLift.value_or_default();
++                        if (StudioSlider("皮肤防压暗提亮 (SkinLift)##intelskinlift", &skinLift, 0.0f, 1.0f, 0.00f)) config->IntelSkinLift = skinLift;
++
++                        MenuUi::SeparatorText("皮肤 vs 环境分离控制");
++                        float skinDetail = config->IntelSkinDetail.value_or_default();
++                        if (StudioSlider("皮肤细节##intelsd", &skinDetail, 0.0f, 2.0f, 1.00f)) config->IntelSkinDetail = skinDetail;
++                        float skinColour = config->IntelSkinColour.value_or_default();
++                        if (StudioSlider("皮肤色彩##intelsc", &skinColour, 0.0f, 2.0f, 1.00f)) config->IntelSkinColour = skinColour;
++                        float envDetail = config->IntelEnvDetail.value_or_default();
++                        if (StudioSlider("环境细节##inteled", &envDetail, 0.0f, 2.0f, 1.00f)) config->IntelEnvDetail = envDetail;
++                        float envColour = config->IntelEnvColour.value_or_default();
++                        if (StudioSlider("环境色彩##intelec", &envColour, 0.0f, 2.0f, 1.00f)) config->IntelEnvColour = envColour;
++                        bool showMask = config->IntelShowSkinMask.value_or_default();
++                        if (StudioToggle("显示皮肤识别遮罩 (粉紫预览)##intelshowmask", &showMask)) config->IntelShowSkinMask = showMask;
++
++                        MenuUi::SeparatorText("画面增强与光影控制 (Look)");
++                        float inputGain = config->IntelInputGain.value_or_default();
++                        if (StudioSlider("白点提亮 (WhitePoint)##intelinputgain", &inputGain, 0.25f, 4.00f, 1.00f, "%.2fx")) config->IntelInputGain = inputGain;
++                        float detailStr = config->IntelDetailStrength.value_or_default();
++                        if (StudioSlider("细节强度##inteldetailstr", &detailStr, 0.0f, 2.0f, 1.00f)) config->IntelDetailStrength = detailStr;
++                        float colorStr = config->IntelColorStrength.value_or_default();
++                        if (StudioSlider("色调强度##intelcolorstr", &colorStr, 0.0f, 2.0f, 1.00f)) config->IntelColorStrength = colorStr;
++                        float colourLimit = config->IntelColourLimit.value_or_default();
++                        if (StudioSlider("色偏限制 (护发护肤·防变青)##intelcoll", &colourLimit, 0.0f, 1.0f, 0.65f)) config->IntelColourLimit = colourLimit;
++                        float hdrProtect = config->IntelHdrProtect.value_or_default();
++                        if (StudioSlider("HDR 高光保护##intelhdrp", &hdrProtect, 0.0f, 1.0f, 0.50f)) config->IntelHdrProtect = hdrProtect;
++                        float lookBrighten = config->IntelLookBrighten.value_or_default();
++                        if (StudioSlider("提亮强度 (Brighten)##intellb", &lookBrighten, 0.0f, 2.0f, 1.00f)) config->IntelLookBrighten = lookBrighten;
++                        float lookDarken = config->IntelLookDarken.value_or_default();
++                        if (StudioSlider("压暗强度 (Darken)##intelld", &lookDarken, 0.0f, 2.0f, 1.00f)) config->IntelLookDarken = lookDarken;
++                        float maxB = config->IntelLookMaxBrighten.value_or_default();
++                        if (StudioSlider("最大提亮上限 (档)##intelmb", &maxB, 0.0f, 2.0f, 0.00f)) config->IntelLookMaxBrighten = maxB;
++                        float maxD = config->IntelLookMaxDarken.value_or_default();
++                        if (StudioSlider("最大压暗上限 (档)##intelmd", &maxD, 0.0f, 2.0f, 0.00f)) config->IntelLookMaxDarken = maxD;
++                        float hlGuard = config->IntelHighlightGuard.value_or_default();
++                        if (StudioSlider("高光保护 (档)##intelhlguard", &hlGuard, 0.0f, 2.0f, 0.00f)) config->IntelHighlightGuard = hlGuard;
++                        float sharpness = config->IntelSharpness.value_or_default();
++                        if (StudioSlider("细节微锐化 (CAS)##intelsharp", &sharpness, 0.0f, 1.0f, 0.00f)) config->IntelSharpness = sharpness;
++
++                        MenuUi::SeparatorText("手办质感套件 (内置 ReShade 风格 · 0.3ms)");
++                        bool figOn = config->IntelFigurineEnabled.value_or_default();
++                        if (StudioToggle("启用内置手办质感套件##intelfigon", &figOn)) config->IntelFigurineEnabled = figOn;
++                        ImGui::BeginDisabled(!figOn);
++                        float figAo = config->IntelFigurineAo.value_or_default();
++                        if (StudioSlider("深度微环境光遮蔽 (仿 MXAO)##intelfigao", &figAo, 0.0f, 1.0f, 0.35f)) config->IntelFigurineAo = figAo;
++                        float figCl = config->IntelFigurineClarity.value_or_default();
++                        if (StudioSlider("局部雕塑微反差 (仿 Clarity)##intelfigcl", &figCl, 0.0f, 1.5f, 0.35f)) config->IntelFigurineClarity = figCl;
++                        float figBl = config->IntelFigurineBloom.value_or_default();
++                        if (StudioSlider("陶瓷柔光高光 (仿 MagicBloom)##intelfigbl", &figBl, 0.0f, 1.0f, 0.20f)) config->IntelFigurineBloom = figBl;
++                        int figTc = int(std::min(config->IntelFigurineToneCurve.value_or_default(), 3u));
++                        const char* figTcNames[] = { "关闭", "Filmic", "ACES", "AgX 手办" };
++                        if (StudioSegmented("色调曲线##intelfigtc", &figTc, figTcNames, 4)) config->IntelFigurineToneCurve = uint32_t(figTc);
++                        float figCs = config->IntelFigurineCurveStrength.value_or_default();
++                        if (StudioSlider("曲线融合强度##intelfigcs", &figCs, 0.0f, 1.0f, 0.45f)) config->IntelFigurineCurveStrength = figCs;
++                        ImGui::EndDisabled();
++
++                        MenuUi::SeparatorText("外部 ReShade 无冲突联动");
++                        const auto rsPath = Util::ReShadePath();
++                        const bool rsFound = std::filesystem::exists(rsPath);
++                        MenuUi::TextDisabled("%s", rsFound ? "已检测到 ReShade64.dll（已开启防抢 Hook 保护）" : "未检测到（可将 ReShade64.dll 放入游戏目录后开启下方开关）");
++                        bool loadRs = config->LoadReShade.value_or_default();
++                        if (StudioToggle("启动时自动无冲突加载 ReShade64.dll (保存后重启生效)##optiloadrs", &loadRs))
++                            config->LoadReShade = loadRs;
++
++                        if (MenuUi::SmallButton("重置皮肤与画面增强##intellookreset")) {
++                            config->IntelSkinEnabled = false; config->IntelSkin = 0.0f; config->IntelSkinLift = 0.0f;
++                            config->IntelFigurineEnabled = false; config->IntelFigurineAo = 0.35f;
++                            config->IntelFigurineClarity = 0.35f; config->IntelFigurineBloom = 0.20f;
++                            config->IntelFigurineToneCurve = 3u; config->IntelFigurineCurveStrength = 0.45f;
++                            config->IntelSkinDetail = 1.0f; config->IntelSkinColour = 1.0f;
++                            config->IntelEnvDetail = 1.0f; config->IntelEnvColour = 1.0f;
++                            config->IntelShowSkinMask = false;
++                            config->IntelInputGain = 1.0f; config->IntelDetailStrength = 1.0f;
++                            config->IntelColorStrength = 1.0f; config->IntelLookBrighten = 1.0f;
++                            config->IntelLookDarken = 1.0f; config->IntelLookMaxBrighten = 0.0f;
++                            config->IntelLookMaxDarken = 0.0f; config->IntelHighlightGuard = 0.0f;
++                            config->IntelSharpness = 0.0f;
++                        }
++                        ImGui::EndTabItem();
++                    }
++
++                    if (ImGui::BeginTabItem("前后置双调色##inteltab2")) {
++                        MenuUi::SeparatorText("A. 前置预处理 (喂入模型前，改变打光判断)");
++                        bool preOn = config->IntelPreEnabled.value_or_default();
++                        if (StudioToggle("启用前置预处理##intelpreon", &preOn)) config->IntelPreEnabled = preOn;
++                        ImGui::SameLine();
++                        if (ImGui::SmallButton("重置前置##intelprereset")) {
++                            config->IntelPreEnabled = false; config->IntelPreExposureEv = 0.0f;
++                            config->IntelPreContrast = 1.0f; config->IntelPreSaturation = 1.0f;
++                            config->IntelPreBias = 0.0f;
++                        }
++                        ImGui::BeginDisabled(!preOn);
++                        float preEv = config->IntelPreExposureEv.value_or_default();
++                        if (StudioSlider("前置曝光 (EV)##intelpreev", &preEv, -2.0f, 2.0f, 0.00f, "%+.2f")) config->IntelPreExposureEv = preEv;
++                        float preCon = config->IntelPreContrast.value_or_default();
++                        if (StudioSlider("前置对比度##intelprecon", &preCon, 0.5f, 2.0f, 1.00f)) config->IntelPreContrast = preCon;
++                        float preSat = config->IntelPreSaturation.value_or_default();
++                        if (StudioSlider("前置饱和度##intelpresat", &preSat, 0.0f, 2.0f, 1.00f)) config->IntelPreSaturation = preSat;
++                        float preBias = config->IntelPreBias.value_or_default();
++                        if (StudioSlider("前置暗部偏移##intelprebias", &preBias, -0.25f, 0.25f, 0.00f, "%+.2f")) config->IntelPreBias = preBias;
++                        ImGui::EndDisabled();
++
++                        MenuUi::SeparatorText("B. 后置终调 (NR 之后，可与前置同时生效)");
++                        bool gradingOn = config->IntelGradingEnabled.value_or_default();
++                        if (StudioToggle("启用后置调色##intelgradeon", &gradingOn)) config->IntelGradingEnabled = gradingOn;
++                        ImGui::SameLine();
++                        if (ImGui::SmallButton("重置后置##intelgradereset")) {
++                            config->IntelGradingEnabled = true; config->IntelGradingStage = 0;
++                            config->IntelExposureEv = 0.0f; config->IntelShadows = 0.0f;
++                            config->IntelMidtones = 0.0f; config->IntelHighlights = 0.0f;
++                            config->IntelBlacks = 0.0f; config->IntelWhites = 0.0f;
++                            config->IntelContrast = 0.0f; config->IntelSaturation = 1.0f;
++                            config->IntelVibrance = 0.0f; config->IntelTemperature = 0.0f;
++                            config->IntelTint = 0.0f;
++                        }
++                        ImGui::BeginDisabled(!gradingOn);
++                        float expEv = config->IntelExposureEv.value_or_default();
++                        if (StudioSlider("全局补光 (EV)##intelexp", &expEv, -2.0f, 2.0f, 0.00f, "%+.2f")) config->IntelExposureEv = expEv;
++                        float shadows = config->IntelShadows.value_or_default();
++                        if (StudioSlider("阴影##intelshadows", &shadows, -1.0f, 1.0f, 0.00f, "%+.2f")) config->IntelShadows = shadows;
++                        float midtones = config->IntelMidtones.value_or_default();
++                        if (StudioSlider("中间调##intelmidtones", &midtones, -1.0f, 1.0f, 0.00f, "%+.2f")) config->IntelMidtones = midtones;
++                        float highlights = config->IntelHighlights.value_or_default();
++                        if (StudioSlider("高光##intelhighlights", &highlights, -1.0f, 1.0f, 0.00f, "%+.2f")) config->IntelHighlights = highlights;
++                        float blacks = config->IntelBlacks.value_or_default();
++                        if (StudioSlider("黑色区域##intelblacks", &blacks, -1.0f, 1.0f, 0.00f, "%+.2f")) config->IntelBlacks = blacks;
++                        float whites = config->IntelWhites.value_or_default();
++                        if (StudioSlider("白色区域##intelwhites", &whites, -1.0f, 1.0f, 0.00f, "%+.2f")) config->IntelWhites = whites;
++                        float tempK = IntelTempNormToKelvin(config->IntelTemperature.value_or_default());
++                        if (StudioSlider("色温 (K)##inteltempk", &tempK, 3000.0f, 10000.0f, 6500.0f, "%.0f K"))
++                            config->IntelTemperature = IntelKelvinToTempNorm(tempK);
++                        float tint = config->IntelTint.value_or_default();
++                        if (StudioSlider("色偏##inteltint", &tint, -1.0f, 1.0f, 0.00f, "%+.2f")) config->IntelTint = tint;
++                        float contrast = config->IntelContrast.value_or_default();
++                        if (StudioSlider("对比度##intelcontrast", &contrast, -1.0f, 1.0f, 0.00f, "%+.2f")) config->IntelContrast = contrast;
++                        float sat = config->IntelSaturation.value_or_default();
++                        if (StudioSlider("饱和度##intelsat", &sat, 0.0f, 2.0f, 1.00f)) config->IntelSaturation = sat;
++                        float vibrance = config->IntelVibrance.value_or_default();
++                        if (StudioSlider("自然鲜艳度##intelvib", &vibrance, -1.0f, 1.0f, 0.00f, "%+.2f")) config->IntelVibrance = vibrance;
++                        ImGui::EndDisabled();
++                        ImGui::EndTabItem();
++                    }
++
++                    if (ImGui::BeginTabItem("预设与分享码##inteltab3")) {
++                        MenuUi::TextDisabled("一键风格预设");
++                        if (MenuUi::SmallButton("默认中性##intelp0")) {
++                            ResetIntelLookAndGrading(config, true);
++                        }
++                        ImGui::SameLine();
++                        if (MenuUi::SmallButton("自然通透##intelp1")) {
++                            ResetIntelLookAndGrading(config, false);
++                            config->IntelStyle = 0u;
++                            config->IntelIntensity = 1.00f;
++                            config->IntelStructure = 1.15f;
++                            config->IntelTone = 1.05f;
++                            config->IntelDetailStrength = 1.10f;
++                            config->IntelColorStrength = 1.05f;
++                            config->IntelLookBrighten = 1.05f;
++                            config->IntelLookDarken = 0.82f;
++                            config->IntelLookMaxDarken = 0.85f;
++                            config->IntelHighlightGuard = 0.60f;
++                            config->IntelShadowHold = 0.45f;
++                            config->IntelExposureEv = 0.08f;
++                            config->IntelShadows = 0.10f;
++                            config->IntelHighlights = -0.08f;
++                            config->IntelBlacks = 0.00f;
++                            config->IntelContrast = 0.08f;
++                            config->IntelSaturation = 1.06f;
++                            config->IntelVibrance = 0.14f;
++                            config->IntelSharpness = 0.25f;
++                        }
++                        ImGui::SameLine();
++                        if (MenuUi::SmallButton("二游亮彩 (防压黑)##intelp2")) {
++                            ResetIntelLookAndGrading(config, false);
++                            config->IntelStyle = 0u;
++                            config->IntelIntensity = 1.05f;
++                            config->IntelStructure = 1.25f;
++                            config->IntelTone = 1.10f;
++                            config->IntelAutoMask = true;
++                            config->IntelSkinEnabled = true;
++                            config->IntelSkin = 0.40f;
++                            config->IntelExtrapolationEnabled = false;
++                            config->IntelExtrapolation = 1.00f;
++                            config->IntelDetailStrength = 1.15f;
++                            config->IntelColorStrength = 1.08f;
++                            config->IntelLookBrighten = 1.08f;
++                            config->IntelLookDarken = 0.72f;
++                            config->IntelLookMaxDarken = 0.70f;
++                            config->IntelHighlightGuard = 0.75f;
++                            config->IntelShadowHold = 0.45f;
++                            config->IntelExposureEv = 0.12f;
++                            config->IntelShadows = 0.12f;
++                            config->IntelBlacks = -0.05f;
++                            config->IntelContrast = 0.12f;
++                            config->IntelSaturation = 1.10f;
++                            config->IntelVibrance = 0.20f;
++                            config->IntelSharpness = 0.35f;
++                        }
++                        if (MenuUi::SmallButton("电影胶片##intelp3")) {
++                            ResetIntelLookAndGrading(config, false);
++                            config->IntelStyle = 2u;
++                            config->IntelHighlightGuard = 0.80f;
++                            config->IntelLookDarken = 0.90f;
++                            config->IntelLookMaxDarken = 1.10f;
++                            config->IntelExposureEv = -0.05f;
++                            config->IntelShadows = -0.08f;
++                            config->IntelMidtones = 0.05f;
++                            config->IntelHighlights = -0.18f;
++                            config->IntelBlacks = -0.06f;
++                            config->IntelContrast = 0.16f;
++                            config->IntelSaturation = 0.94f;
++                            config->IntelVibrance = 0.10f;
++                            config->IntelTemperature = IntelKelvinToTempNorm(6800.0f);
++                            config->IntelSharpness = 0.15f;
++                        }
++                        ImGui::SameLine();
++                        if (MenuUi::SmallButton("日系暖阳 (溪希风)##intelp4")) {
++                            ResetIntelLookAndGrading(config, false);
++                            config->IntelStyle = 0u;
++                            config->IntelIntensity = 1.00f;
++                            config->IntelStructure = 1.25f;
++                            config->IntelTone = 1.10f;
++                            config->IntelAutoMask = true;
++                            config->IntelSkinEnabled = true;
++                            config->IntelSkin = 0.28f;
++                            config->IntelExtrapolationEnabled = false;
++                            config->IntelExtrapolation = 1.00f;
++                            config->IntelDetailStrength = 1.15f;
++                            config->IntelColorStrength = 1.06f;
++                            config->IntelLookBrighten = 1.12f;
++                            config->IntelLookDarken = 0.88f;
++                            config->IntelLookMaxDarken = 0.95f;
++                            config->IntelHighlightGuard = 0.70f;
++                            config->IntelShadowHold = 0.45f;
++                            config->IntelExposureEv = 0.10f;
++                            config->IntelShadows = -0.35f;
++                            config->IntelMidtones = 0.14f;
++                            config->IntelHighlights = -0.06f;
++                            config->IntelBlacks = -0.04f;
++                            config->IntelWhites = 0.04f;
++                            config->IntelContrast = 0.12f;
++                            config->IntelSaturation = 1.10f;
++                            config->IntelVibrance = 0.08f;
++                            config->IntelTemperature = IntelKelvinToTempNorm(7650.0f);
++                            config->IntelTint = 0.00f;
++                            config->IntelSharpness = 0.35f;
++                        }
++                        if (MenuUi::SmallButton("塔烛极速 (单层高帧·480p)##intelp5")) {
++                            ResetIntelLookAndGrading(config, false);
++                            config->IntelInputHeight = 480u;
++                            config->IntelPasses = 1u;
++                            config->IntelStyle = 0u;
++                            config->IntelIntensity = 1.60f;
++                            config->IntelStructure = 1.45f;
++                            config->IntelTone = 1.00f;
++                            config->IntelAutoMask = true;
++                            config->IntelSkinEnabled = true;
++                            config->IntelSkin = 0.03f;
++                            config->IntelExtrapolationEnabled = false;
++                            config->IntelExtrapolation = 1.00f;
++                            config->IntelDetailStrength = 1.45f;
++                            config->IntelColorStrength = 0.60f;
++                            config->IntelInputGain = 1.99f;
++                            config->IntelLookBrighten = 1.15f;
++                            config->IntelLookDarken = 0.60f;
++                            config->IntelLookMaxBrighten = 1.38f;
++                            config->IntelLookMaxDarken = 0.60f;
++                            config->IntelHighlightGuard = 0.65f;
++                            config->IntelShadowHold = 0.45f;
++                            config->IntelSharpness = 0.35f;
++                        }
++                        ImGui::SameLine();
++                        if (MenuUi::SmallButton("塔烛双层 (真2层·360p)##intelp6")) {
++                            ResetIntelLookAndGrading(config, false);
++                            config->IntelInputHeight = 360u;
++                            config->IntelPasses = 2u;
++                            config->IntelStyle = 0u;
++                            config->IntelIntensity = 1.25f;
++                            config->IntelStructure = 1.35f;
++                            config->IntelTone = 1.00f;
++                            config->IntelAutoMask = true;
++                            config->IntelSkinEnabled = true;
++                            config->IntelSkin = 0.80f;
++                            config->IntelPass2Override = true;
++                            config->IntelPass2Style = 0u;
++                            config->IntelPass2Intensity = 1.50f;
++                            config->IntelPass2Structure = 1.00f;
++                            config->IntelPass2Tone = 1.00f;
++                            config->IntelPass2AutoMask = true;
++                            config->IntelPass2SkinEnabled = true;
++                            config->IntelPass2Skin = 0.03f;
++                            config->IntelExtrapolationEnabled = false;
++                            config->IntelExtrapolation = 1.00f;
++                            config->IntelDetailStrength = 1.35f;
++                            config->IntelColorStrength = 0.55f;
++                            config->IntelInputGain = 1.99f;
++                            config->IntelLookBrighten = 1.12f;
++                            config->IntelLookDarken = 0.58f;
++                            config->IntelLookMaxBrighten = 1.38f;
++                            config->IntelLookMaxDarken = 0.58f;
++                            config->IntelHighlightGuard = 0.65f;
++                            config->IntelShadowHold = 0.45f;
++                            config->IntelSharpness = 0.40f;
++                        }
++                        if (MenuUi::SmallButton("旗舰畅玩 (Small 540p·隔帧+1.3层·护色)##intelp_flag1")) {
++                            ResetIntelLookAndGrading(config, true);
++                            config->IntelNetworkModel = 1u;
++                            config->IntelInputHeight = 540u;
++                            config->IntelPasses = 1u;
++                            config->IntelFrameReuse = true;
++                            config->IntelFastPasses = 1.30f;
++                            config->IntelFastPassesFine = 1.05f;
++                            config->IntelFastPassesHaloLimit = 0.75f;
++                            config->IntelBilateralRecover = true;
++                            config->IntelColourLimit = 0.50f;
++                            config->IntelHdrProtect = 0.55f;
++                            config->IntelHudFix = true;
++                            config->IntelAutoExposure = 0u;
++                            config->IntelAntiDrift = true;
++                            config->IntelStyle = 0u;
++                            config->IntelIntensity = 1.10f;
++                            config->IntelStructure = 1.10f;
++                            config->IntelTone = 1.00f;
++                            config->IntelShadowHold = 0.45f;
++                            config->IntelSharpness = 0.25f;
++                        }
++                        ImGui::SameLine();
++                        if (MenuUi::SmallButton("旗舰画质 (Full 480p·隔帧+1.25层·护色)##intelp_flag2")) {
++                            ResetIntelLookAndGrading(config, true);
++                            config->IntelNetworkModel = 0u;
++                            config->IntelInputHeight = 480u;
++                            config->IntelPasses = 1u;
++                            config->IntelFrameReuse = true;
++                            config->IntelFastPasses = 1.25f;
++                            config->IntelFastPassesFine = 1.00f;
++                            config->IntelFastPassesHaloLimit = 0.80f;
++                            config->IntelBilateralRecover = true;
++                            config->IntelColourLimit = 0.50f;
++                            config->IntelHdrProtect = 0.60f;
++                            config->IntelHudFix = true;
++                            config->IntelAutoExposure = 0u;
++                            config->IntelAntiDrift = true;
++                            config->IntelStyle = 0u;
++                            config->IntelIntensity = 1.00f;
++                            config->IntelStructure = 1.00f;
++                            config->IntelTone = 1.00f;
++                            config->IntelShadowHold = 0.45f;
++                            config->IntelSharpness = 0.20f;
++                        }
++                        if (MenuUi::SmallButton("完整光影默认 (Full 71块·480p)##intelp7")) {
++                            ResetIntelLookAndGrading(config, true);
++                            config->IntelNetworkModel = 0u;
++                            config->IntelInputHeight = 480u;
++                            config->IntelPasses = 1u;
++                            config->IntelStyle = 0u;
++                            config->IntelTone = 1.00f;
++                            config->IntelDisplayStrength = 1.00f;
++                            config->IntelShadowHold = 0.85f;
++                            config->IntelIntensity = 1.00f;
++                            config->IntelStructure = 1.00f;
++                            config->IntelInputGain = 1.00f;
++                        }
++                        ImGui::SameLine();
++                        if (MenuUi::SmallButton("恢复全部默认##intelpallreset")) {
++                            ResetIntelLookAndGrading(config, true);
++                        }
++                        ImGui::SameLine();
++                        if (MenuUi::SmallButton("电影大片 (图1暗调高反差·Full 480p)##intelp_cinema1")) {
++                            ResetIntelLookAndGrading(config, true);
++                            config->IntelNetworkModel = 0u;
++                            config->IntelInputHeight = 480u;
++                            config->IntelPasses = 1u;
++                            config->IntelFrameReuse = true;
++                            config->IntelFastPasses = 1.35f;
++                            config->IntelFastPassesFine = 1.05f;
++                            config->IntelFastPassesHaloLimit = 0.78f;
++                            config->IntelColourLimit = 0.50f;
++                            config->IntelAutoExposure = 0u;
++                            config->IntelShadowHold = 0.65f;
++                            config->IntelStyle = 2u;
++                            config->IntelIntensity = 1.35f;
++                            config->IntelStructure = 1.25f;
++                            config->IntelTone = 1.05f;
++                            config->IntelSkinDetail = 0.80f;
++                            config->IntelSkinColour = 0.95f;
++                            config->IntelEnvDetail = 1.25f;
++                            config->IntelEnvColour = 1.05f;
++                            config->IntelPreEnabled = true;
++                            config->IntelPreExposureEv = -0.05f;
++                            config->IntelPreContrast = 1.12f;
++                            config->IntelPreSaturation = 1.05f;
++                            config->IntelGradingEnabled = true;
++                            config->IntelShadows = -0.22f;
++                            config->IntelHighlights = -0.10f;
++                            config->IntelContrast = 0.15f;
++                            config->IntelTemperature = IntelKelvinToTempNorm(6900.0f);
++                            config->IntelSharpness = 0.25f;
++                        }
++                        if (MenuUi::SmallButton("3D 动漫 / 手办质感 (AgX·负肤质)##intelp_figurine")) {
++                            ResetIntelLookAndGrading(config, true);
++                            config->IntelNetworkModel = 1u;
++                            config->IntelInputHeight = 540u;
++                            config->IntelPasses = 1u;
++                            config->IntelFrameReuse = true;
++                            config->IntelFastPasses = 1.45f;
++                            config->IntelFastPassesFine = 1.05f;
++                            config->IntelFastPassesHaloLimit = 0.75f;
++                            config->IntelShadowHold = 0.55f;
++                            config->IntelColourLimit = 0.38f;
++                            config->IntelHdrProtect = 0.45f;
++                            config->IntelSkinEnabled = true;
++                            config->IntelSkin = -0.45f;
++                            config->IntelSkinLift = 0.35f;
++                            config->IntelSkinDetail = 0.90f;
++                            config->IntelSkinColour = 1.00f;
++                            config->IntelEnvDetail = 1.25f;
++                            config->IntelEnvColour = 1.05f;
++                            config->IntelFigurineEnabled = true;
++                            config->IntelFigurineAo = 0.45f;
++                            config->IntelFigurineClarity = 0.45f;
++                            config->IntelFigurineBloom = 0.28f;
++                            config->IntelFigurineToneCurve = 3u;
++                            config->IntelFigurineCurveStrength = 0.55f;
++                            config->IntelSharpness = 0.20f;
++                            config->IntelGradingEnabled = true;
++                            config->IntelContrast = 0.06f;
++                            config->IntelSaturation = 1.08f;
++                            config->IntelVibrance = 0.14f;
++                        }
++                        if (MenuUi::SmallButton("2D 日式动漫 (通透赛璐璐)##intelp_2danime")) {
++                            ResetIntelLookAndGrading(config, true);
++                            config->IntelNetworkModel = 1u;
++                            config->IntelInputHeight = 540u;
++                            config->IntelPasses = 1u;
++                            config->IntelFrameReuse = true;
++                            config->IntelFastPasses = 1.25f;
++                            config->IntelFastPassesFine = 1.15f;
++                            config->IntelFastPassesHaloLimit = 0.80f;
++                            config->IntelShadowHold = 0.60f;
++                            config->IntelColourLimit = 0.48f;
++                            config->IntelHdrProtect = 0.55f;
++                            config->IntelSkinEnabled = true;
++                            config->IntelSkin = -0.25f;
++                            config->IntelSkinLift = 0.25f;
++                            config->IntelSkinDetail = 0.95f;
++                            config->IntelSkinColour = 1.02f;
++                            config->IntelEnvDetail = 1.15f;
++                            config->IntelEnvColour = 1.08f;
++                            config->IntelFigurineEnabled = true;
++                            config->IntelFigurineAo = 0.25f;
++                            config->IntelFigurineClarity = 0.35f;
++                            config->IntelFigurineBloom = 0.32f;
++                            config->IntelFigurineToneCurve = 2u;
++                            config->IntelFigurineCurveStrength = 0.40f;
++                            config->IntelSharpness = 0.25f;
++                            config->IntelGradingEnabled = true;
++                            config->IntelExposureEv = 0.05f;
++                            config->IntelContrast = 0.04f;
++                            config->IntelSaturation = 1.12f;
++                            config->IntelVibrance = 0.18f;
++                            config->IntelHighlights = 0.05f;
++                        }
++                        if (MenuUi::SmallButton("真实电影 (ACES胶片影院)##intelp_cinema")) {
++                            ResetIntelLookAndGrading(config, true);
++                            config->IntelNetworkModel = 0u;
++                            config->IntelInputHeight = 540u;
++                            config->IntelPasses = 1u;
++                            config->IntelFrameReuse = true;
++                            config->IntelFastPasses = 1.30f;
++                            config->IntelFastPassesFine = 1.00f;
++                            config->IntelFastPassesHaloLimit = 0.70f;
++                            config->IntelShadowHold = 0.45f;
++                            config->IntelColourLimit = 0.55f;
++                            config->IntelHdrProtect = 0.60f;
++                            config->IntelSkinEnabled = true;
++                            config->IntelSkin = 0.15f;
++                            config->IntelSkinLift = 0.12f;
++                            config->IntelSkinDetail = 1.05f;
++                            config->IntelSkinColour = 1.00f;
++                            config->IntelEnvDetail = 1.15f;
++                            config->IntelEnvColour = 1.00f;
++                            config->IntelFigurineEnabled = true;
++                            config->IntelFigurineAo = 0.35f;
++                            config->IntelFigurineClarity = 0.30f;
++                            config->IntelFigurineBloom = 0.15f;
++                            config->IntelFigurineToneCurve = 1u;
++                            config->IntelFigurineCurveStrength = 0.65f;
++                            config->IntelSharpness = 0.15f;
++                            config->IntelGradingEnabled = true;
++                            config->IntelContrast = 0.10f;
++                            config->IntelSaturation = 0.96f;
++                            config->IntelVibrance = 0.08f;
++                            config->IntelShadows = -0.04f;
++                            config->IntelHighlights = -0.06f;
++                        }
++
++                        ImGui::Separator();
++                        MenuUi::TextDisabled("参数分享码导出与导入 (A770NR1)");
++                        static std::string shareFeedback;
++                        static bool shareFeedbackOk = true;
++                        static char importBuf[768]{};
++
++                        const std::string liveCode = EncodeIntelShareCode(config);
++                        std::array<char, 768> codeView{};
++                        _snprintf_s(codeView.data(), codeView.size(), _TRUNCATE, "%s", liveCode.c_str());
++                        ImGui::SetNextItemWidth(-1.0f);
++                        ImGui::InputText("##intelshareout", codeView.data(), codeView.size(), ImGuiInputTextFlags_ReadOnly);
++                        if (MenuUi::SmallButton("复制参数码##intelcopycode")) {
++                            WriteClipboardUtf8(liveCode);
++                            shareFeedbackOk = true;
++                            shareFeedback = "已复制当前参数分享码到剪贴板！";
++                        }
++
++                        ImGui::Spacing();
++                        ImGui::SetNextItemWidth(-1.0f);
++                        ImGui::InputText("##intelsharein", importBuf, sizeof(importBuf));
++                        if (MenuUi::SmallButton("从剪贴板粘贴并导入##intelpasteimport")) {
++                            const std::string clip = ReadClipboardUtf8();
++                            _snprintf_s(importBuf, sizeof(importBuf), _TRUNCATE, "%s", clip.c_str());
++                            shareFeedbackOk = ApplyIntelShareCode(config, clip, shareFeedback);
++                        }
++                        ImGui::SameLine();
++                        if (MenuUi::SmallButton("应用输入的参数码##intelapplycode")) {
++                            shareFeedbackOk = ApplyIntelShareCode(config, std::string(importBuf), shareFeedback);
++                        }
++                        if (!shareFeedback.empty()) {
++                            MenuUi::TextColored(
++                                shareFeedbackOk ? ImVec4(0.35f, 0.90f, 0.50f, 1.0f) : ImVec4(1.0f, 0.38f, 0.38f, 1.0f),
++                                "%s", shareFeedback.c_str());
++                        }
++                        ImGui::EndTabItem();
++                    }
++                    ImGui::EndTabBar();
++                }
++
++                MenuUi::TextWrapped("状态：%s",status.c_str());
++                ImGui::PopID(); return;
++            }
+             if (page == PipelineUi::Section::Output) RenderSharedOutputEffects(config);
+             if (kind == Backend::Kind::Mochizuki) {
+                 RenderMochizukiMenu(config, page, status);

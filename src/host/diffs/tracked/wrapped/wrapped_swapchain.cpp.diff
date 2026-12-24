@@ -1,0 +1,32 @@
+diff --git a/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/wrapped/wrapped_swapchain.cpp b/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/wrapped/wrapped_swapchain.cpp
+index 996f582..986a97d 100644
+--- a/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/wrapped/wrapped_swapchain.cpp
++++ b/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/wrapped/wrapped_swapchain.cpp
+@@ -152,6 +152,8 @@ void ReportD3D12LiveObjects(ID3D12Device* device)
+ #endif
+ #endif
+ 
++extern void CheckMemoryForProxies();
++
+ static HRESULT LocalPresent(IDXGISwapChain* pSwapChain, UINT SyncInterval, UINT Flags,
+                             const DXGI_PRESENT_PARAMETERS* pPresentParameters, IUnknown* pDevice, HWND hWnd, bool isUWP)
+ {
+@@ -163,6 +165,18 @@ static HRESULT LocalPresent(IDXGISwapChain* pSwapChain, UINT SyncInterval, UINT
+             return ((IDXGISwapChain1*) pSwapChain)->Present1(SyncInterval, Flags, pPresentParameters);
+     }
+ 
++    // Death Stranding checks its device before creating the swapchain. Loading
++    // upscaler dependencies at DLL attach changes that check; finish deferred
++    // initialization here, before the overlay can query provider readiness.
++    static const bool proxiesReady = [] {
++        if (Util::ToLower(Util::ExePath().filename().wstring()) == L"ds.exe")
++        {
++            LOG_INFO("Death Stranding: initializing deferred upscaler providers at first Present");
++            CheckMemoryForProxies();
++        }
++        return true;
++    }();
++    (void)proxiesReady;
+     std::shared_lock<std::shared_mutex> presentLock(Dx11wDx12Sync::PresentResizeMutex(), std::defer_lock);
+     if (State::Instance().swapchainInteropApi == SwapchainInteropApi::Dx11wDx12 &&
+         State::Instance().activeFgOutput == FGOutput::XeFG)

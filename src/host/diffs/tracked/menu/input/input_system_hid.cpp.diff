@@ -1,0 +1,54 @@
+diff --git a/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/menu/input/input_system_hid.cpp b/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/menu/input/input_system_hid.cpp
+index fcfef24..f3368b0 100644
+--- a/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/menu/input/input_system_hid.cpp
++++ b/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/menu/input/input_system_hid.cpp
+@@ -292,8 +292,10 @@ HANDLE WINAPI hkCreateFileW(LPCWSTR fileName, DWORD desiredAccess, DWORD shareMo
+     HANDLE handle = o_CreateFileW(fileName, desiredAccess, shareMode, securityAttributes, creationDisposition,
+                                   flagsAndAttributes, templateFile);
+ 
+-    if (handle != nullptr && handle != INVALID_HANDLE_VALUE && fileName != nullptr)
++    if (handle != nullptr && handle != INVALID_HANDLE_VALUE && fileName != nullptr && LooksLikeHidPath(fileName))
+     {
++        // Ordinary file opens must not acquire the input lock: logging under that
++        // lock can otherwise deadlock with a logger reopening its disk file.
+         std::unique_lock lock(_state.Mutex);
+         TrackHidHandleLocked(handle, fileName);
+     }
+@@ -312,6 +314,8 @@ HANDLE WINAPI hkCreateFileA(LPCSTR fileName, DWORD desiredAccess, DWORD shareMod
+     if (handle != nullptr && handle != INVALID_HANDLE_VALUE && fileName != nullptr)
+     {
+         const std::wstring widePath = AnsiToWide(fileName);
++        if (!LooksLikeHidPath(widePath))
++            return handle;
+ 
+         std::unique_lock lock(_state.Mutex);
+         TrackHidHandleLocked(handle, widePath);
+@@ -325,7 +329,7 @@ BOOL WINAPI hkReadFile(HANDLE file, LPVOID buffer, DWORD bytesToRead, LPDWORD by
+     HookLifetime::CallbackLease callbackLease(NonDirectInputCallbackGate);
+     const BOOL result = o_ReadFile(file, buffer, bytesToRead, bytesRead, overlapped);
+ 
+-    if (!result)
++    if (!result || GetFileType(file) == FILE_TYPE_DISK)
+         return result;
+ 
+     bool shouldZero = false;
+@@ -363,7 +367,7 @@ BOOL WINAPI hkDeviceIoControl(HANDLE device, DWORD controlCode, LPVOID inBuffer,
+     const BOOL result = o_DeviceIoControl(device, controlCode, inBuffer, inBufferSize, outBuffer, outBufferSize,
+                                           bytesReturned, overlapped);
+ 
+-    if (!result)
++    if (!result || GetFileType(device) == FILE_TYPE_DISK)
+         return result;
+ 
+     bool shouldZero = false;
+@@ -397,6 +401,10 @@ BOOL WINAPI hkDeviceIoControl(HANDLE device, DWORD controlCode, LPVOID inBuffer,
+ BOOL WINAPI hkCloseHandle(HANDLE handle)
+ {
+     HookLifetime::CallbackLease callbackLease(NonDirectInputCallbackGate);
++    // Disk handles cannot be tracked HID handles. Avoid input/log lock inversion
++    // during log rotation and NR background status writes (including fclose).
++    if (GetFileType(handle) == FILE_TYPE_DISK)
++        return o_CloseHandle(handle);
+     {
+         std::unique_lock lock(_state.Mutex);
+         ClearHidHandleLocked(handle);

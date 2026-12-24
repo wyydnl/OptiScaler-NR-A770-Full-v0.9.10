@@ -1,0 +1,241 @@
+{
+  "schema": 1,
+  "target": "a770-8x8x16-sg32",
+  "max_slm_bytes": 32768,
+  "constants": {
+    "f20_width": 1280,
+    "f20_height": 720
+  },
+  "shaders": {
+    "f01-c12c0f9d6e04.spv": {
+      "comp": "../../small-a770/a770_shaders/f01-plain/kernel.comp",
+      "include": "../../small-a770/a770_shaders/f01-plain",
+      "slm_bytes": 29184,
+      "subgroup": 32,
+      "history_variant": "f01"
+    },
+    "f02-4c034a532ce6.spv": {
+      "comp": "../../small-a770/a770_shaders/f02-plain/kernel.comp",
+      "include": "../../small-a770/a770_shaders/f02-plain",
+      "slm_bytes": 29184,
+      "subgroup": 32
+    },
+    "f03-06844a2eaca3.spv": {
+      "comp": "../../small-a770/a770_shaders/f03-plain/kernel.comp",
+      "include": "../../small-a770/a770_shaders/f03-plain",
+      "slm_bytes": 1536,
+      "subgroup": 32
+    },
+    "f04-8aa2595a969b.spv": {
+      "comp": "../../small-a770/a770_shaders/f04-c64-plain/kernel.comp",
+      "include": "../../small-a770/a770_shaders/f04-c64-plain",
+      "slm_bytes": 14336,
+      "subgroup": 32
+    },
+    "f04-958c9719869c.spv": {
+      "comp": "../../small-a770/a770_shaders/f04-c128-plain/kernel.comp",
+      "include": "../../small-a770/a770_shaders/f04-c128-plain",
+      "slm_bytes": 14336,
+      "subgroup": 32
+    },
+    "f04-dc5f1634de7e.spv": {
+      "comp": "../../small-a770/a770_shaders/f04-c256-plain/kernel.comp",
+      "include": "../../small-a770/a770_shaders/f04-c256-plain",
+      "slm_bytes": 14336,
+      "subgroup": 32
+    },
+    "f05-77c63dc928ba.spv": {
+      "comp": "../../small-a770/a770_shaders/f05-c64-plain/kernel.comp",
+      "include": "../../small-a770/a770_shaders/f05-c64-plain",
+      "slm_bytes": 20736,
+      "subgroup": 32
+    },
+    "c64-attention-wo.spv": {
+      "comp": "../../small-a770/a770_shaders/f05-c64-fused-plain/kernel.comp",
+      "include": "../../small-a770/a770_shaders/f05-c64-fused-plain",
+      "slm_bytes": 28928,
+      "subgroup": 32
+    },
+    "f05-3c26fc5338aa.spv": {
+      "comp": "../../small-a770/a770_shaders/f05-c128-plain/kernel.comp",
+      "include": "../../small-a770/a770_shaders/f05-c128-plain",
+      "slm_bytes": 20736,
+      "subgroup": 32
+    },
+    "f05-236aad961967.spv": {
+      "comp": "../../small-a770/a770_shaders/f05-c256-plain/kernel.comp",
+      "include": "../../small-a770/a770_shaders/f05-c256-plain",
+      "slm_bytes": 20736,
+      "subgroup": 32
+    },
+    "f06-7c839f246426.spv": {
+      "comp": "../../small-a770/a770_shaders/f06-c128-plain/kernel.comp",
+      "include": "../../small-a770/a770_shaders/f06-c128-plain",
+      "slm_bytes": 4096,
+      "subgroup": 32
+    },
+    "f06-8f592cf9576f.spv": {
+      "comp": "../../small-a770/a770_shaders/f06-c256-plain/kernel.comp",
+      "include": "../../small-a770/a770_shaders/f06-c256-plain",
+      "slm_bytes": 4096,
+      "subgroup": 32
+    },
+    "f07-e45c8204c243.spv": {
+      "comp": "f07-c64-sx0/kernel.comp",
+      "include": "f07-c64-sx0",
+      "slm_bytes": 6144,
+      "subgroup": 32
+    },
+    "f07-af2304e5c6e5.spv": {
+      "comp": "../../small-a770/a770_shaders/f07-c128-plain/kernel.comp",
+      "include": "../../small-a770/a770_shaders/f07-c128-plain",
+      "slm_bytes": 8192,
+      "subgroup": 32
+    },
+    "f07-da0ee2d2f81b.spv": {
+      "comp": "f07-c256-sx0/kernel.comp",
+      "include": "f07-c256-sx0",
+      "slm_bytes": 12288,
+      "subgroup": 32
+    },
+    "f08-32291c7ea61b.spv": {
+      "comp": "../../small-a770/a770_shaders/small-sv-l0-p2/kernel.comp",
+      "include": "../../small-a770/a770_shaders/small-sv-l0-p2",
+      "slm_bytes": 12288,
+      "subgroup": 32
+    },
+    "f09-l1-n32.spv": {
+      "comp": "../../small-a770/a770_shaders/small-sv-l1-n32/kernel.comp",
+      "include": "../../small-a770/a770_shaders/small-sv-l1-n32",
+      "slm_bytes": 4096,
+      "subgroup": 32
+    },
+    "f10-228dee8a437d.spv": {
+      "comp": "../../small-a770/a770_shaders/small-sv-l2-standard/kernel.comp",
+      "include": "../../small-a770/a770_shaders/small-sv-l2-standard",
+      "slm_bytes": 24576,
+      "subgroup": 32
+    },
+    "f11-cc70e2d68b85.spv": {
+      "comp": "../../small-a770/a770_shaders/small-sv-l3/kernel.comp",
+      "include": "../../small-a770/a770_shaders/small-sv-l3",
+      "slm_bytes": 2048,
+      "subgroup": 32
+    },
+    "f12-d9f2ac3eb45e.spv": {
+      "comp": "../../small-a770/a770_shaders/small-sv-l3-pool/kernel.comp",
+      "include": "../../small-a770/a770_shaders/small-sv-l3-pool",
+      "slm_bytes": 4096,
+      "subgroup": 32
+    },
+    "f12-7407f93cd518.spv": {
+      "comp": "../../small-a770/a770_shaders/small-sv-l4-head/kernel.comp",
+      "include": "../../small-a770/a770_shaders/small-sv-l4-head",
+      "slm_bytes": 4096,
+      "subgroup": 32
+    },
+    "f13-e8747d59afef.spv": {
+      "comp": "../../small-a770/a770_shaders/small-sv-vit-expand/kernel.comp",
+      "include": "../../small-a770/a770_shaders/small-sv-vit-expand",
+      "slm_bytes": 4096,
+      "subgroup": 32
+    },
+    "f13-bc629c9b8e24.spv": {
+      "comp": "../../small-a770/a770_shaders/small-sv-vit-contract-m64/kernel.comp",
+      "include": "../../small-a770/a770_shaders/small-sv-vit-contract-m64",
+      "slm_bytes": 4096,
+      "subgroup": 32
+    },
+    "f14-72e2df7c7b1e.spv": {
+      "comp": "../../small-a770/a770_shaders/small-sv-vit-qkv/kernel.comp",
+      "include": "../../small-a770/a770_shaders/small-sv-vit-qkv",
+      "slm_bytes": 12288,
+      "subgroup": 32
+    },
+    "f15-c9971af497d2.spv": {
+      "comp": "../../small-a770/a770_shaders/small-sv-vit-attention/kernel.comp",
+      "include": "../../small-a770/a770_shaders/small-sv-vit-attention",
+      "slm_bytes": 14464,
+      "subgroup": 32
+    },
+    "f16-55e04be51248.spv": {
+      "comp": "../../small-a770/a770_shaders/small-sv-vit-projection-n32/kernel.comp",
+      "include": "../../small-a770/a770_shaders/small-sv-vit-projection-n32",
+      "slm_bytes": 4096,
+      "subgroup": 32
+    },
+    "f17-8f3be14045d6.spv": {
+      "comp": "../../small-a770/a770_shaders/f17-plain/kernel.comp",
+      "include": "../../small-a770/a770_shaders/f17-plain",
+      "slm_bytes": 512,
+      "subgroup": 32
+    },
+    "f18-c690b9aa292b.spv": {
+      "comp": "c3x-pre64-sx0/kernel.comp",
+      "include": "c3x-pre64-sx0",
+      "slm_bytes": 4096,
+      "subgroup": 32
+    },
+    "f18-eb82244a26dc.spv": {
+      "comp": "../../small-a770/a770_shaders/c3x-pre128-plain/kernel.comp",
+      "include": "../../small-a770/a770_shaders/c3x-pre128-plain",
+      "slm_bytes": 12288,
+      "subgroup": 32
+    },
+    "f18-c27fa8c9e2e1.spv": {
+      "comp": "c3x-pre256-sx0/kernel.comp",
+      "include": "c3x-pre256-sx0",
+      "slm_bytes": 12288,
+      "subgroup": 32
+    },
+    "f18-542231a6d6f7.spv": {
+      "comp": "../../small-a770/a770_shaders/c3x-body64-plain/kernel.comp",
+      "include": "../../small-a770/a770_shaders/c3x-body64-plain",
+      "slm_bytes": 20480,
+      "subgroup": 32
+    },
+    "f18-12569d767adf.spv": {
+      "comp": "../../small-a770/a770_shaders/c3x-body128-plain/kernel.comp",
+      "include": "../../small-a770/a770_shaders/c3x-body128-plain",
+      "slm_bytes": 20480,
+      "subgroup": 32
+    },
+    "f18-572009f4c09f.spv": {
+      "comp": "../../small-a770/a770_shaders/c3x-body256-plain/kernel.comp",
+      "include": "../../small-a770/a770_shaders/c3x-body256-plain",
+      "slm_bytes": 12288,
+      "subgroup": 32
+    },
+    "f18-af74ba2043c4.spv": {
+      "comp": "../../small-a770/a770_shaders/c3x-d2-c64-plain/kernel.comp",
+      "include": "../../small-a770/a770_shaders/c3x-d2-c64-plain",
+      "slm_bytes": 4096,
+      "subgroup": 32
+    },
+    "f18-ffde3c3d2379.spv": {
+      "comp": "../../small-a770/a770_shaders/c3x-d2-c128-plain/kernel.comp",
+      "include": "../../small-a770/a770_shaders/c3x-d2-c128-plain",
+      "slm_bytes": 4096,
+      "subgroup": 32
+    },
+    "f18-47b20f2fe57d.spv": {
+      "comp": "../../small-a770/a770_shaders/c3x-d2-c256-plain/kernel.comp",
+      "include": "../../small-a770/a770_shaders/c3x-d2-c256-plain",
+      "slm_bytes": 4096,
+      "subgroup": 32
+    },
+    "f19-7f1ad115cb46.spv": {
+      "comp": "f19-full-f2-sx0/kernel.comp",
+      "include": "f19-full-f2-sx0",
+      "slm_bytes": 29184,
+      "subgroup": 32
+    },
+    "f20-215aca679aaa.spv": {
+      "comp": "../../small-a770/a770_shaders/f20-plain/kernel.comp",
+      "include": "../../small-a770/a770_shaders/f20-plain",
+      "slm_bytes": 29184,
+      "subgroup": 32,
+      "f20_tail_constants": true
+    }
+  }
+}

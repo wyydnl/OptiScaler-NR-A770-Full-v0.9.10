@@ -1,0 +1,97 @@
+#version 450
+#extension GL_GOOGLE_include_directive : require
+#extension GL_KHR_shader_subgroup_basic : require
+#extension GL_KHR_cooperative_matrix : require
+#extension GL_KHR_memory_scope_semantics : require
+#extension GL_EXT_shader_explicit_arithmetic_types_float16 : require
+
+layout(local_size_x = 256) in;
+#include "nb05_swin_c64_common.glsl"
+
+layout(set = 0, binding = 8) buffer Nr3Pack { float16_t pw[]; };
+layout(set = 0, binding = 9) buffer Nr3Skip { float16_t sk[]; };
+layout(set = 0, binding = 10) buffer Nr3BlendOut { float16_t blout[]; };
+layout(set = 0, binding = 11) buffer Nr3ProjIn { float16_t x65[]; };
+layout(set = 0, binding = 12) buffer C3X { float16_t xg[]; };
+
+#define A770_A coopmat<float16_t, gl_ScopeSubgroup, 8, 16, gl_MatrixUseA>
+#define A770_B coopmat<float16_t, gl_ScopeSubgroup, 16, 8, gl_MatrixUseB>
+#define A770_C coopmat<float, gl_ScopeSubgroup, 8, 8, gl_MatrixUseAccumulator>
+
+shared float16_t nr3_proj[1024u]; // 2048 B
+shared float shF[4][128];         // 2048 B -> total 4096 B
+
+uint nr3_io_at0(uint px, uint py, uint c, uint W, uint C) {
+    uint t = ((py / 4u) * (W / 4u) + px / 4u) * 16u + 4u * (py % 4u) + px % 4u;
+    return ((t / 16u) * (C / 16u) + c / 16u) * 256u + (t % 16u) * 16u + c % 16u;
+}
+
+void main() {
+    const uint tid = gl_LocalInvocationID.x;
+    const uint sg = gl_SubgroupID;
+    const uint lane = gl_SubgroupInvocationID;
+    const uint wx = (pc.p1.z != 0) ? uint(pc.p2.x) : gl_WorkGroupID.x;
+    const uint wy = (pc.p1.z != 0) ? uint(pc.p2.y) : gl_WorkGroupID.y;
+
+    if (sg < 4u) {
+        const uint rh = sg >> 1u, cg = sg & 1u;
+        const uint tile = wy * uint(pc.p1.x) + wx;
+        const uint abase = pc.p4.x + tile * (pc.p5.x / 16u) * 256u + rh * 128u;
+        const uint wbase = pc.p4.y + (cg * 32u / 16u) * (pc.p5.x / 16u) * 256u;
+        A770_C acc0_0 = A770_C(0.0), acc0_1 = A770_C(0.0);
+        A770_C acc1_0 = A770_C(0.0), acc1_1 = A770_C(0.0);
+        for (uint kc = 0u; kc < pc.p5.x; kc += 16u) {
+            A770_A a;
+            coopMatLoad(a, x65, abase + (kc / 16u) * 256u, 16u, LROW);
+            uint wb0 = wbase + (kc / 16u) * 256u;
+            uint wb1 = wbase + (pc.p5.x / 16u) * 256u + (kc / 16u) * 256u;
+            A770_B b00, b01, b10, b11;
+            coopMatLoad(b00, pw, wb0 + 0u,   16u, LCOL);
+            coopMatLoad(b01, pw, wb0 + 128u, 16u, LCOL);
+            coopMatLoad(b10, pw, wb1 + 0u,   16u, LCOL);
+            coopMatLoad(b11, pw, wb1 + 128u, 16u, LCOL);
+            acc0_0 = coopMatMulAdd(a, b00, acc0_0);
+            acc0_1 = coopMatMulAdd(a, b01, acc0_1);
+            acc1_0 = coopMatMulAdd(a, b10, acc1_0);
+            acc1_1 = coopMatMulAdd(a, b11, acc1_1);
+        }
+        coopMatStore(acc0_0, shF[sg], 0u, 16u, LROW);
+        coopMatStore(acc0_1, shF[sg], 8u, 16u, LROW);
+        subgroupMemoryBarrierShared(); subgroupBarrier();
+        for (uint e = lane; e < 128u; e += 32u) {
+            uint r = e / 16u, c = e % 16u;
+            nr3_proj[(rh * 8u + r) * 64u + cg * 32u + c] = float16_t(shF[sg][e]);
+        }
+        subgroupMemoryBarrierShared(); subgroupBarrier();
+
+        coopMatStore(acc1_0, shF[sg], 0u, 16u, LROW);
+        coopMatStore(acc1_1, shF[sg], 8u, 16u, LROW);
+        subgroupMemoryBarrierShared(); subgroupBarrier();
+        for (uint e = lane; e < 128u; e += 32u) {
+            uint r = e / 16u, c = e % 16u;
+            nr3_proj[(rh * 8u + r) * 64u + cg * 32u + 16u + c] = float16_t(shF[sg][e]);
+        }
+    }
+    barrier();
+
+    for (uint i = tid; i < 2048u; i += 256u) {
+        const uint t3 = i / 32u, cp3 = i % 32u, c3 = cp3 * 2u;
+        const uint tg3 = t3, q3 = tg3 >> 4u, s3 = tg3 & 15u;
+        const int tx3 = 2 * int(wx) + pc.p0.z + int(q3 & 1u);
+        const int ty3 = 2 * int(wy) + pc.p0.w + int(q3 >> 1u);
+        const bool oob3 = (tx3 < 0 || ty3 < 0 || tx3 >= int(pc.p0.x) || ty3 >= int(pc.p0.y));
+        if (oob3) continue;
+        const uint px3 = uint(4 * tx3 + int(s3 % 4u)), py3 = uint(4 * ty3 + int(s3 / 4u));
+        const uint cx3 = px3 >> 1u, cy3 = py3 >> 1u;
+        const uint ps3 = (cy3 - 4u * wy) * 4u + (cx3 - 4u * wx);
+        precise f16vec2 main_scaled = f16vec2(nr3_proj[ps3 * 64u + c3], nr3_proj[ps3 * 64u + c3 + 1u]);
+        if (pc.p5.w == 1u) main_scaled = main_scaled * f16vec2(pw[pc.p5.z + pc.p5.y + c3], pw[pc.p5.z + pc.p5.y + c3 + 1u]);
+        const f16vec2 skip_gain = f16vec2(pw[pc.p5.z + c3], pw[pc.p5.z + c3 + 1u]);
+        const uint sa3 = pc.p4.z + nr3_io_at0(px3, py3, c3, pc.p6.x, pc.p5.y);
+        const f16vec2 skip_input = f16vec2(sk[sa3], sk[sa3 + 1u]);
+        precise f16vec2 skip_v = skip_input * skip_gain;
+        precise f16vec2 value = main_scaled + skip_v;
+        const uint ba3 = sa3 - pc.p4.z;
+        blout[ba3] = value.x; blout[ba3 + 1u] = value.y;
+    }
+}

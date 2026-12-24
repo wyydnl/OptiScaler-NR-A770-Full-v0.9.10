@@ -1,0 +1,64 @@
+diff --git a/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/menu/menu_common.cpp b/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/menu/menu_common.cpp
+index 47b98e8..3e61f34 100644
+--- a/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/menu/menu_common.cpp
++++ b/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/menu/menu_common.cpp
+@@ -2506,18 +2506,32 @@ void MenuCommon::RenderPerformanceOverlay(RenderMenuContext& ctx)
+                     StrFmt("Upscaler Time: %7.2f ms, Avg: %7.2f ms", state.upscaleTimes.back(), averageUpscalerFT);
+ 
+             std::string codecTimingLine, effectsTimingLine;
+-            if (overlayType != FpsOverlay_JustFPS && config->DlssNrEnabled.value_or_default())
+-                firstLine += std::string(" | NR: ") + DlssNr::Backend::Name(DlssNr::Backend::ActiveKindFromConfig());
+-            if (overlayType != FpsOverlay_JustFPS && config->DlssNrEnabled.value_or_default()) {
++            if (overlayType != FpsOverlay_JustFPS) {
+                 const auto kind = DlssNr::Backend::ActiveKindFromConfig();
+-                if (kind != DlssNr::Backend::Kind::Mochizuki) {
+-                    char nrValue[48] = "N/A";
+-                    if (gNrGpuHistory.HasMeasurement())
+-                        std::snprintf(nrValue, sizeof nrValue, "%.2f ms", gNrGpuHistory.Last());
+-                    firstLine += std::string(" | ") +
+-                        (gNrGpuHistory.HasMeasurement() ? MenuNrGpuHistory::MetricLabel(gNrGpuHistory.Metric()) : "NR GPU") +
+-                        ": " + nrValue;
++                if (kind == DlssNr::Backend::Kind::Intel) {
++                    if (!config->DlssNrEnabled.value_or_default()) {
++                        firstLine += " | NR: OFF";
++                    } else {
++                        const bool isSmall = config->IntelNetworkModel.value_or_default() != 0u;
++                        const bool running = DlssNr::AmdBridge::IsRunning();
++                        firstLine += running
++                            ? (isSmall ? " | NR: AI:Small" : " | NR: AI:Full")
++                            : (isSmall ? " | NR: AI:Small (待命)" : " | NR: AI:Full (待命)");
++                    }
++                } else if (config->DlssNrEnabled.value_or_default()) {
++                    firstLine += std::string(" | NR: ") + DlssNr::Backend::Name(kind);
++                    if (kind != DlssNr::Backend::Kind::Mochizuki) {
++                        char nrValue[48] = "N/A";
++                        if (gNrGpuHistory.HasMeasurement())
++                            std::snprintf(nrValue, sizeof nrValue, "%.2f ms", gNrGpuHistory.Last());
++                        firstLine += std::string(" | ") +
++                            (gNrGpuHistory.HasMeasurement() ? MenuNrGpuHistory::MetricLabel(gNrGpuHistory.Metric()) : "NR GPU") +
++                            ": " + nrValue;
++                    }
+                 }
++            }
++            if (overlayType != FpsOverlay_JustFPS && config->DlssNrEnabled.value_or_default()) {
++                const auto kind = DlssNr::Backend::ActiveKindFromConfig();
+                 if (kind == DlssNr::Backend::Kind::Lmxxf && config->NrTimingEnabled.value_or_default()) {
+                     const auto timing = DlssNr::AmdBridge::Timing();
+                     if (timing.version == NR_TIMING_VERSION) {
+@@ -3150,7 +3164,7 @@ void MenuCommon::RenderActiveUpscalerSettings(RenderMenuContext& ctx)
+ 
+     // FSR Ray Regeneration version mismatch warning
+     {
+-        const bool isDenoiserInstalled = FfxApiProxy::IsDenoiserReady();
++        const bool isDenoiserInstalled = FfxApiProxy::IsDenoiserReady(false);
+         const feature_version rrVer = isDenoiserInstalled ? FfxApiProxy::VersionDx12_RR() : feature_version {};
+         const feature_version rrImplemented = FfxApiProxy::VersionImplemented_RR();
+         const bool isDenoiserReady = isDenoiserInstalled && rrVer.major > 0;
+@@ -11181,6 +11195,7 @@ void MenuCommon::Init(HWND InHwnd, bool isUWP)
+     if (io.Fonts->Fonts.empty()) io.FontDefault = io.Fonts->AddFontDefault();
+     if (!unifiedFont && menuFontData && menuFontBytes)
+         MenuFont::MergeChinese(io.Fonts, menuFontData, menuFontBytes);
++    MenuFont::MergeSystemChineseFallback(io.Fonts, unifiedFont);
+ 
+     if (!Config::Instance()->OverlayMenu.value_or_default())
+     {

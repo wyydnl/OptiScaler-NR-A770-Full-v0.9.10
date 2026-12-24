@@ -1,0 +1,6 @@
+FSR/DLSS XMX combined upscaler, original user-provided AMD_FI~1.DLL.
+File version 4.0.2.1. SHA256 a609f609a3ef29ddff59adfbd27dc417bf68fcd865383b2529987a7eff1081ac.
+Deployed as amd_fidelityfx_upscaler_dx12.dll based on its PE export module name and FFX API.
+Source confirmed by the user: OptiScaler Discord channel. The author has not published identifying information; no independent license was supplied with this file. Do not assume MIT/GPL relicensing or author endorsement.
+Existing FidelityFX notices are retained; they do not establish a license for this modified XMX binary.
+NVIDIA model source is unmodified NVIDIA/DLSS nvngx_dlss.dll, commit 9981c6350dc58c0ce21f024fd65e31e851c31689; see NVIDIA_DLSS_LICENSE.txt.

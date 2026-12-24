@@ -1,0 +1,3823 @@
+{
+  "version": "optiscaler-nr-a770-v0.9.10",
+  "root": ".",
+  "generated_utc": "2026-12-24T19:32:55.394204+00:00",
+  "file_count": 763,
+  "files": [
+    {
+      "path": ".gitignore",
+      "size": 430,
+      "sha256": "24a2d66333292453de9daa777e8e0a6fd2853f6fb2d10be80c76b37f14910aa3"
+    },
+    {
+      "path": "A770-Small-Manager.cmd",
+      "size": 283,
+      "sha256": "51eb30236eecf7578f06f9cca342da89b38474a9d80f6a46b0a8cf1f5a5cecde"
+    },
+    {
+      "path": "A770-Small-Manager.ps1",
+      "size": 98457,
+      "sha256": "7379365d278a3c163f7103ef64ab4dfd613f25a0c39cd0f6673e082d77b4da62"
+    },
+    {
+      "path": "CREDITS.md",
+      "size": 1971,
+      "sha256": "8aa8cca07200de9c8d62bed37acc6ad3bc5f414c05ccd25e97cfd7d3f69b34fc"
+    },
+    {
+      "path": "Install-A770-Small.cmd",
+      "size": 239,
+      "sha256": "d156588d61fe08283c753ba3af6825b3b3bd9707f240dd39bfe499c4ee565a8b"
+    },
+    {
+      "path": "Install-A770-Small.ps1",
+      "size": 21105,
+      "sha256": "273c9cf96ab9c002ebe678bdc9e8947177cb9df1cace380c8a791fc89c78d9d6"
+    },
+    {
+      "path": "LICENSE",
+      "size": 35823,
+      "sha256": "230184f60bae2feaf244f10a8bac053c8ff33a183bcc365b4d8b876d2b7f4809"
+    },
+    {
+      "path": "NOTICE",
+      "size": 1751,
+      "sha256": "82a8de6d9209b904b9da356bb798e95fe9d5dc363dd08fc29f98d4624e6149d6"
+    },
+    {
+      "path": "OptiScaler-NR-A770-启动器.exe",
+      "size": 194048,
+      "sha256": "b91114af3d6b5202b08c33c8fc8e6de5212315d59600d107574fe47919030afd"
+    },
+    {
+      "path": "OptiScaler-NR-Capture.exe",
+      "size": 416768,
+      "sha256": "aa59ce7cfa2362420a5df5d990fecbc18dbe1fc4fabb55a52cb685f92b29f95b"
+    },
+    {
+      "path": "OptiScaler-NR-捕获与视频模式.cmd",
+      "size": 114,
+      "sha256": "7593d9c30bee6c069fcd9145dd15b9664100c37d06ec681efe90d2dcf12b5e9f"
+    },
+    {
+      "path": "README.md",
+      "size": 14447,
+      "sha256": "344017697823d7b07443e1fe51547fb4d669fb157da9c1f73f10d7969dac4ecc"
+    },
+    {
+      "path": "Test-A770-Offline.cmd",
+      "size": 417,
+      "sha256": "2c9acaff029ac1323fe4741430fcd58812763841e3daee5bb8c067d1c0557de8"
+    },
+    {
+      "path": "Uninstall-A770-Small.cmd",
+      "size": 250,
+      "sha256": "76fc68ee8a002a3509180410cac00c9f80b3fb47e4a2adc36636b1ab34797203"
+    },
+    {
+      "path": "docs/BENCHMARKS.md",
+      "size": 1812,
+      "sha256": "7d78a18ee52543665808148c7e1d3b4afc228dee156134eaf31b516b2fdfb1ef"
+    },
+    {
+      "path": "docs/BUILD-AND-PACKAGE.md",
+      "size": 3950,
+      "sha256": "8a17b3eb9417d8e226bf840e6e225e6d12fb2f311c96905c5a0889eb236e7af9"
+    },
+    {
+      "path": "docs/CHANGELOG.md",
+      "size": 22631,
+      "sha256": "9c06ac21efa80205bf3d2292d0ee52d468e7c348cd7626a7ef97832c7e09dd8d"
+    },
+    {
+      "path": "docs/DEPENDENCIES.md",
+      "size": 4210,
+      "sha256": "de35cba05ee143f8a4671de5aa20d1e683ade4103b78370ba0b7528457b7215b"
+    },
+    {
+      "path": "docs/DEVELOPMENT.md",
+      "size": 4161,
+      "sha256": "7e106bb45702fc487cf317c96b3166462ef9a2062d859dce2213e2ebf604c25e"
+    },
+    {
+      "path": "docs/DIRECTORY-STRUCTURE.md",
+      "size": 7952,
+      "sha256": "377ea4fced261bee18b608cd51c1c3316f7326ab7a4b1ff8175f7c580ef1179a"
+    },
+    {
+      "path": "docs/RELEASE-NOTES.md",
+      "size": 22353,
+      "sha256": "f0adc6b2092732227296ad17d0cf070a9ec3e0957b27490d80fc04b1c05fe239"
+    },
+    {
+      "path": "docs/TROUBLESHOOTING.md",
+      "size": 2897,
+      "sha256": "81270dc5d92789580a8ad7562b55b714377b642f85966183c56eb09a1a4fec36"
+    },
+    {
+      "path": "docs/UPSTREAM-LICENSES.md",
+      "size": 4105,
+      "sha256": "5820f29a84ae1dc5dc729ee679f3973478883fd66a75c91b721c9d5ee60cbed7"
+    },
+    {
+      "path": "docs/USER-GUIDE.md",
+      "size": 8789,
+      "sha256": "8b4b961e75a9d43ed46dbf485cb0b0102b261b3ecc48fba6991bb292574fb6c9"
+    },
+    {
+      "path": "docs/WHITEPAPER.md",
+      "size": 13188,
+      "sha256": "dfda01897e49496157f16dbb8c0513fcb4545de6cccd481936fc5da67dc74da5"
+    },
+    {
+      "path": "docs/benchmarks/dist_final_full/checkpoint.txt",
+      "size": 12,
+      "sha256": "5a0416eab1e49ceb4871e636ad9a64c1046a56895a6b980737f988b99e23c5af"
+    },
+    {
+      "path": "docs/benchmarks/dist_final_full/component_status.json",
+      "size": 1113,
+      "sha256": "dbda4b12a79ccc6f0584e1da318e73a104c684755dcc21047a08052c067aa162"
+    },
+    {
+      "path": "docs/benchmarks/dist_final_full/receipt.json",
+      "size": 339,
+      "sha256": "c431ef9547c57e644e0ff335ff2b512089f9950ecce9543a0268ef8e4aba6546"
+    },
+    {
+      "path": "docs/benchmarks/dist_final_small/checkpoint.txt",
+      "size": 12,
+      "sha256": "5a0416eab1e49ceb4871e636ad9a64c1046a56895a6b980737f988b99e23c5af"
+    },
+    {
+      "path": "docs/benchmarks/dist_final_small/component_status.json",
+      "size": 1114,
+      "sha256": "1fc73c4af6b4c7803c8fc8c7977ee0328e982658e239b410ad94babe3b01f3f1"
+    },
+    {
+      "path": "docs/benchmarks/dist_final_small/receipt.json",
+      "size": 339,
+      "sha256": "c431ef9547c57e644e0ff335ff2b512089f9950ecce9543a0268ef8e4aba6546"
+    },
+    {
+      "path": "docs/benchmarks/flagship_v08_full/checkpoint.txt",
+      "size": 12,
+      "sha256": "5a0416eab1e49ceb4871e636ad9a64c1046a56895a6b980737f988b99e23c5af"
+    },
+    {
+      "path": "docs/benchmarks/flagship_v08_full/component_status.json",
+      "size": 1113,
+      "sha256": "dbda4b12a79ccc6f0584e1da318e73a104c684755dcc21047a08052c067aa162"
+    },
+    {
+      "path": "docs/benchmarks/flagship_v08_full/receipt.json",
+      "size": 339,
+      "sha256": "c431ef9547c57e644e0ff335ff2b512089f9950ecce9543a0268ef8e4aba6546"
+    },
+    {
+      "path": "docs/benchmarks/flagship_v08_small/checkpoint.txt",
+      "size": 12,
+      "sha256": "5a0416eab1e49ceb4871e636ad9a64c1046a56895a6b980737f988b99e23c5af"
+    },
+    {
+      "path": "docs/benchmarks/flagship_v08_small/component_status.json",
+      "size": 1114,
+      "sha256": "1fc73c4af6b4c7803c8fc8c7977ee0328e982658e239b410ad94babe3b01f3f1"
+    },
+    {
+      "path": "docs/benchmarks/flagship_v08_small/receipt.json",
+      "size": 339,
+      "sha256": "c431ef9547c57e644e0ff335ff2b512089f9950ecce9543a0268ef8e4aba6546"
+    },
+    {
+      "path": "docs/benchmarks/full_prof_360p/checkpoint.txt",
+      "size": 12,
+      "sha256": "5a0416eab1e49ceb4871e636ad9a64c1046a56895a6b980737f988b99e23c5af"
+    },
+    {
+      "path": "docs/benchmarks/full_prof_360p/component_status.json",
+      "size": 1114,
+      "sha256": "bf08f205e4639ec4d5c22b3c6a122c9961268de876d0375e97d15c503503ba50"
+    },
+    {
+      "path": "docs/benchmarks/full_prof_360p/receipt.json",
+      "size": 340,
+      "sha256": "cb8d25e8e5610ea11e44565d067aad81db34625e351e98778f0f23d5a7ade27c"
+    },
+    {
+      "path": "docs/benchmarks/full_prof_480p/checkpoint.txt",
+      "size": 12,
+      "sha256": "5a0416eab1e49ceb4871e636ad9a64c1046a56895a6b980737f988b99e23c5af"
+    },
+    {
+      "path": "docs/benchmarks/full_prof_480p/component_status.json",
+      "size": 1116,
+      "sha256": "a0b72e459b6fbbe5beccdde7327adf5d25ff5c6d46bceced1910543e43b23c33"
+    },
+    {
+      "path": "docs/benchmarks/full_prof_480p/receipt.json",
+      "size": 340,
+      "sha256": "6f023c481f4ada610509c4674b42714d0bebc1338b4287022a1b1dad7a862da7"
+    },
+    {
+      "path": "docs/benchmarks/full_prof_540p/checkpoint.txt",
+      "size": 12,
+      "sha256": "5a0416eab1e49ceb4871e636ad9a64c1046a56895a6b980737f988b99e23c5af"
+    },
+    {
+      "path": "docs/benchmarks/full_prof_540p/component_status.json",
+      "size": 1116,
+      "sha256": "c15640fdb02c5650e1edfe46cb853311e4c5518774eb54705c1722a9bd809770"
+    },
+    {
+      "path": "docs/benchmarks/full_prof_540p/receipt.json",
+      "size": 340,
+      "sha256": "462d9178e63dbda6d26f974dacbe55050a771a962aff286d9beb1b958912469c"
+    },
+    {
+      "path": "docs/benchmarks/ops_v091_smoke/full/checkpoint.txt",
+      "size": 12,
+      "sha256": "5a0416eab1e49ceb4871e636ad9a64c1046a56895a6b980737f988b99e23c5af"
+    },
+    {
+      "path": "docs/benchmarks/ops_v091_smoke/full/component_status.json",
+      "size": 1113,
+      "sha256": "ccde019c0ca54ee95b41f8bbbe9ee96ae48d8f71b5ff3eeb1f5e0841cf5051bf"
+    },
+    {
+      "path": "docs/benchmarks/ops_v091_smoke/full/receipt.json",
+      "size": 339,
+      "sha256": "aaeb983e78308dc1516fa63d39d154ff7cbf463077d7626303c68e8292f31b4b"
+    },
+    {
+      "path": "docs/benchmarks/ops_v091_smoke/small/checkpoint.txt",
+      "size": 12,
+      "sha256": "5a0416eab1e49ceb4871e636ad9a64c1046a56895a6b980737f988b99e23c5af"
+    },
+    {
+      "path": "docs/benchmarks/ops_v091_smoke/small/component_status.json",
+      "size": 1114,
+      "sha256": "741ca9698ad0939ffcf2d3a9e5ff47bf199a0a95fa7a4220c9d14122715e8673"
+    },
+    {
+      "path": "docs/benchmarks/ops_v091_smoke/small/receipt.json",
+      "size": 339,
+      "sha256": "aaeb983e78308dc1516fa63d39d154ff7cbf463077d7626303c68e8292f31b4b"
+    },
+    {
+      "path": "docs/benchmarks/p2_opt3.json",
+      "size": 22609,
+      "sha256": "7c8e4def39e5bc301465a93fe4faac7b90e63ee7ba90235a1394fa33e82e72af"
+    },
+    {
+      "path": "docs/benchmarks/p2_summary.json",
+      "size": 22139,
+      "sha256": "4ef460185e031fe86db7a9580a7a2d6290fb2fd359891de9edbe2df1989a5385"
+    },
+    {
+      "path": "docs/benchmarks/p4_prof_540p/checkpoint.txt",
+      "size": 12,
+      "sha256": "5a0416eab1e49ceb4871e636ad9a64c1046a56895a6b980737f988b99e23c5af"
+    },
+    {
+      "path": "docs/benchmarks/p4_prof_540p/component_status.json",
+      "size": 1117,
+      "sha256": "4fba393b6dc75fbaea95fccbae7676abfd8c56ef6df445068091fd13ae27ca71"
+    },
+    {
+      "path": "docs/benchmarks/p4_prof_540p/receipt.json",
+      "size": 340,
+      "sha256": "462d9178e63dbda6d26f974dacbe55050a771a962aff286d9beb1b958912469c"
+    },
+    {
+      "path": "docs/benchmarks/p4_prof_720p/checkpoint.txt",
+      "size": 12,
+      "sha256": "5a0416eab1e49ceb4871e636ad9a64c1046a56895a6b980737f988b99e23c5af"
+    },
+    {
+      "path": "docs/benchmarks/p4_prof_720p/component_status.json",
+      "size": 1124,
+      "sha256": "57f2057f63b1e41b0af9d0d8b5952304615799805eda0db9ae14cf3b81958a84"
+    },
+    {
+      "path": "docs/benchmarks/p4_prof_720p/receipt.json",
+      "size": 341,
+      "sha256": "c8e7d173b5ddcc43340f112fffd1cb310f35c7febfc1a5ed7cc05b8e869d3d0d"
+    },
+    {
+      "path": "docs/benchmarks/p4_profile_baseline.json",
+      "size": 77390,
+      "sha256": "1316dd2504f8e62d76d8ae73884bdd3ef2b5e0994e1136a2dbb2a0ad28aab375"
+    },
+    {
+      "path": "docs/benchmarks/p4_profile_opt1.json",
+      "size": 77277,
+      "sha256": "8aafc56968715315b60db99c45bd25262a35679717be2b720b57408ddaf292d6"
+    },
+    {
+      "path": "docs/benchmarks/p4_profile_opt2.json",
+      "size": 77194,
+      "sha256": "4e88dbfbdea66047508cf1ad8a20975f2a23fba22988e2a299d93077a9f7cb27"
+    },
+    {
+      "path": "docs/benchmarks/p4_profile_opt2_clean.json",
+      "size": 77614,
+      "sha256": "ed380ae8c4769aadd5a3778d98d5c85ad5887436608936b12be06b3c95bd624d"
+    },
+    {
+      "path": "docs/benchmarks/p4_profile_opt2_final.json",
+      "size": 77543,
+      "sha256": "d1fd955d0282f439e1461b8b96b11185e6d87c03632e0b8ddda30a19841909a1"
+    },
+    {
+      "path": "docs/benchmarks/p4_profile_opt2_recheck.json",
+      "size": 77163,
+      "sha256": "d973b48c74862300f2ae3f6052dc70ead43b0e4b0839d7757dd27f304b3ffcb9"
+    },
+    {
+      "path": "docs/benchmarks/route_b_baseline.json",
+      "size": 77701,
+      "sha256": "dfceff34fbf60d60fc01791b4c9eb7c66ea6c783ee7add27442969c994412b19"
+    },
+    {
+      "path": "docs/benchmarks/route_b_opt3.json",
+      "size": 77500,
+      "sha256": "be4ecc986fb976673d5ef50d1ea314a7c6aa4a852a8f30da0bc2dabfb10e484f"
+    },
+    {
+      "path": "docs/benchmarks/route_b_opt3_clean.json",
+      "size": 77600,
+      "sha256": "5b677e8cf2b0503000c72a4f7ed19030cf8c81e4805ce3551ad77f043b2af159"
+    },
+    {
+      "path": "docs/benchmarks/small_prof_360p/checkpoint.txt",
+      "size": 12,
+      "sha256": "5a0416eab1e49ceb4871e636ad9a64c1046a56895a6b980737f988b99e23c5af"
+    },
+    {
+      "path": "docs/benchmarks/small_prof_360p/component_status.json",
+      "size": 1115,
+      "sha256": "9b32a260c4e117a132f345e884e9edde4901fc46d302b4e16d2bdeb65c5dcda2"
+    },
+    {
+      "path": "docs/benchmarks/small_prof_360p/receipt.json",
+      "size": 340,
+      "sha256": "cb8d25e8e5610ea11e44565d067aad81db34625e351e98778f0f23d5a7ade27c"
+    },
+    {
+      "path": "docs/benchmarks/small_prof_480p/checkpoint.txt",
+      "size": 12,
+      "sha256": "5a0416eab1e49ceb4871e636ad9a64c1046a56895a6b980737f988b99e23c5af"
+    },
+    {
+      "path": "docs/benchmarks/small_prof_480p/component_status.json",
+      "size": 1117,
+      "sha256": "7f9df933726e01fe0c897d9c979574b2b3d7aae59924d6c9b000145116343da5"
+    },
+    {
+      "path": "docs/benchmarks/small_prof_480p/receipt.json",
+      "size": 340,
+      "sha256": "6f023c481f4ada610509c4674b42714d0bebc1338b4287022a1b1dad7a862da7"
+    },
+    {
+      "path": "docs/benchmarks/small_prof_540p/checkpoint.txt",
+      "size": 12,
+      "sha256": "5a0416eab1e49ceb4871e636ad9a64c1046a56895a6b980737f988b99e23c5af"
+    },
+    {
+      "path": "docs/benchmarks/small_prof_540p/component_status.json",
+      "size": 1117,
+      "sha256": "4fba393b6dc75fbaea95fccbae7676abfd8c56ef6df445068091fd13ae27ca71"
+    },
+    {
+      "path": "docs/benchmarks/small_prof_540p/receipt.json",
+      "size": 340,
+      "sha256": "462d9178e63dbda6d26f974dacbe55050a771a962aff286d9beb1b958912469c"
+    },
+    {
+      "path": "docs/history/milestones/A770-PORT-AND-OPT-DEV-GUIDE.md",
+      "size": 13842,
+      "sha256": "8bdeaa63c99e067c2c2d2d718fb97c8b4a3471ea8694b43126dbf6dc7bcd548a"
+    },
+    {
+      "path": "docs/history/milestones/FINAL-DELIVERY-REPORT.md",
+      "size": 7558,
+      "sha256": "bb9620801b309bab55557aa671839591dc687379d4fcbde37958122f56292c6e"
+    },
+    {
+      "path": "docs/history/milestones/M1-STATUS.md",
+      "size": 4530,
+      "sha256": "01c30bc5706a9b137fcde40c21f8947961aff8e2d162b13ff3fc1b97490e3824"
+    },
+    {
+      "path": "docs/history/milestones/M2-STATUS.md",
+      "size": 2488,
+      "sha256": "63b58d7f992b2b95fff8fb49b2a02591d1b8b2cb50b0fdd587132b31bbcf83ab"
+    },
+    {
+      "path": "docs/history/milestones/M3-STATUS.md",
+      "size": 2733,
+      "sha256": "6233e3fe2543e7a1364266c7c4c06bb2dd62c436c1cffb77460a0f23b2fa83fc"
+    },
+    {
+      "path": "docs/history/milestones/M4A-OPT1-STATUS.md",
+      "size": 3210,
+      "sha256": "38ba56219694be84983eee1d0346842aaf4c7ae79ea6ebcd07297d739cbd2c53"
+    },
+    {
+      "path": "docs/history/milestones/M4A-OPT2-STATUS.md",
+      "size": 4128,
+      "sha256": "7ca72a725fd7561701fd445368c2a1cb0a953c43da4f693a040e54750a4946ce"
+    },
+    {
+      "path": "docs/history/sessions/会话完整记录-精简可读版.md",
+      "size": 381064,
+      "sha256": "ce448a282f79ad7ffa57c3958d6ce110b6951b8ce87b63389fe39e1287c13671"
+    },
+    {
+      "path": "docs/history/sessions/会话提问时间线索引.md",
+      "size": 20410,
+      "sha256": "a569079ca92c5851edc3ddf5a7475603724276c5ab2785e8a9f1989870036390"
+    },
+    {
+      "path": "docs/history/sessions/会话结构化记录.jsonl",
+      "size": 386572,
+      "sha256": "7c1b1559bae5bc134cce0004b3936cfacbc44a4edbe7bdb0f10402c19146b486"
+    },
+    {
+      "path": "docs/history/upstream/UPSTREAM-v0.7.3-MODEL-STATUS.txt",
+      "size": 2094,
+      "sha256": "8a29acecb582ad468c3079b7edb99dc75d79501e810752a9828da330bf134c35"
+    },
+    {
+      "path": "docs/history/upstream/UPSTREAM-v0.7.3-README.txt",
+      "size": 7455,
+      "sha256": "9b771a53e218e106cd6432024e343f3cf3d2301d51b4346a0203b1df60979c9f"
+    },
+    {
+      "path": "nr_input_adapter.hlsl",
+      "size": 67638,
+      "sha256": "9f05162a64543f09a3b334f9c004067ca908fc1b933ee868df5f2015f5d01260"
+    },
+    {
+      "path": "payload/D3D12_Optiscaler/D3D12Core.dll",
+      "size": 3351064,
+      "sha256": "07d286c306f8117321422affd9e6388c12d0fb4be1c7fc689d9e899324feeb24"
+    },
+    {
+      "path": "payload/Licenses/AmdSpoofing-SOURCES.txt",
+      "size": 544,
+      "sha256": "5fc9eb0f2892c8387d15ee386fc49dbd34883972a3e96a300d535916ffa4c5c9"
+    },
+    {
+      "path": "payload/Licenses/DirectX_LICENSE.txt",
+      "size": 13147,
+      "sha256": "5239850894610071566f7ecee0b751fde43c862032d92b99d7d0f596b3433ebd"
+    },
+    {
+      "path": "payload/Licenses/FidelityFX_v1_LICENSE.md",
+      "size": 1142,
+      "sha256": "a335c2bb2bd28184b9a30b6e35b0c7e4aa7826abd1c388fc2aa02405e9d04f03"
+    },
+    {
+      "path": "payload/Licenses/FidelityFX_v2_LICENSE.md",
+      "size": 61784,
+      "sha256": "f0da09d71ad5c82759a179e774535d4a829e5c96c49294167c1152402b2cb400"
+    },
+    {
+      "path": "payload/Licenses/Lmxxf_MIT.txt",
+      "size": 1061,
+      "sha256": "e289f704a22be5bb836eca345831b81e383ff9ffab443ecd1e436347515bf111"
+    },
+    {
+      "path": "payload/Licenses/Mochizuki_MIT.txt",
+      "size": 1091,
+      "sha256": "81eb5968d10a98b1b62a1681e017734a6da3028a2ea645b05c449b924c4cdb7b"
+    },
+    {
+      "path": "payload/Licenses/Mochizuki_SOURCES.md",
+      "size": 23544,
+      "sha256": "15f830cfecc65b336bcf2dc91b55071817b6e64706948970221f3aef346f1a87"
+    },
+    {
+      "path": "payload/Licenses/NVIDIA_DLSS_LICENSE.txt",
+      "size": 26620,
+      "sha256": "d4216e39ebef5f9b50a6712ebb37beeb5379862a67733a9999c651f21592aaf0"
+    },
+    {
+      "path": "payload/Licenses/NotoSansSC_OFL.txt",
+      "size": 4480,
+      "sha256": "7accca2f29220c9ab44e4950799b821f36ebf5bbe6b5fb5342724b32228a8daf"
+    },
+    {
+      "path": "payload/Licenses/ONNXRuntime.txt",
+      "size": 1094,
+      "sha256": "c250d6278f0b47a6439fb7592b08b58a55eb9f535aa49a1db63211c3f982b674"
+    },
+    {
+      "path": "payload/Licenses/ONNXRuntime_MIT.txt",
+      "size": 1094,
+      "sha256": "c250d6278f0b47a6439fb7592b08b58a55eb9f535aa49a1db63211c3f982b674"
+    },
+    {
+      "path": "payload/Licenses/OptiScaler-wiki-profiles.md",
+      "size": 2765,
+      "sha256": "06c82c917400daa2880b5395e8c88431f36941069fc11035fc1d2898b777291c"
+    },
+    {
+      "path": "payload/Licenses/OptiScaler_LICENSE.txt",
+      "size": 35823,
+      "sha256": "230184f60bae2feaf244f10a8bac053c8ff33a183bcc365b4d8b876d2b7f4809"
+    },
+    {
+      "path": "payload/Licenses/PATCH.json",
+      "size": 2142,
+      "sha256": "694c82185223be9a0c56579ffc688dd067ca6ad191c2d568c11a24ef0d7f2e07"
+    },
+    {
+      "path": "payload/Licenses/PPHumanSeg_Apache-2.0.txt",
+      "size": 10354,
+      "sha256": "1b51d4aa4b19074b0f5782fde2ed34f1814fb5cca219c40c84f5f8da6d41bfad"
+    },
+    {
+      "path": "payload/Licenses/RenoDX_ATTRIBUTION.txt",
+      "size": 2976,
+      "sha256": "1d2f2b2f8cf5c9acfe2eaaa2d2c22face87bd19f7df85453079a28e7123ae727"
+    },
+    {
+      "path": "payload/Licenses/RenoDX_MIT.txt",
+      "size": 1094,
+      "sha256": "6de6df45ddfdb4ba99ef770a5d65988f73d0c10cb678550691054455e57dafa0"
+    },
+    {
+      "path": "payload/Licenses/XMX-SOURCES.txt",
+      "size": 728,
+      "sha256": "b8fc697d2d66543dfa1dcb0416b0ecb5ae14c5a53b5db9154c55f35bd226b049"
+    },
+    {
+      "path": "payload/Licenses/XeSS_LICENSE.txt",
+      "size": 4194,
+      "sha256": "784be42c39a4a4d03cf85d88e15e59d75828fca773ce45b8dbfffbd7eaf208df"
+    },
+    {
+      "path": "payload/Licenses/YOLO11_AGPL-3.0.txt",
+      "size": 35184,
+      "sha256": "e0eedba615d5cd1b986afb6c5b3a4b1ae33713e7e9dc74d19daec5e3221f9d2e"
+    },
+    {
+      "path": "payload/Licenses/YuNet_MIT.txt",
+      "size": 1105,
+      "sha256": "0f7785130b92555f4119ec5161b322467722684b2f2f8d548233f9ca5d012fe7"
+    },
+    {
+      "path": "payload/OptiScaler.dll",
+      "size": 28611072,
+      "sha256": "d23909d282653ff8f193d69b1573d18188a7bb3535478445e7e2d9f1a6376c5b"
+    },
+    {
+      "path": "payload/OptiScaler.ini",
+      "size": 1613,
+      "sha256": "495312a55840a17d96162a6e61558cee76ebc67d9888c6549d40e25de0513d69"
+    },
+    {
+      "path": "payload/OptiScaler/D3D12_OptiScaler/D3D12Core.dll",
+      "size": 3351064,
+      "sha256": "07d286c306f8117321422affd9e6388c12d0fb4be1c7fc689d9e899324feeb24"
+    },
+    {
+      "path": "payload/OptiScaler/XeFX.dll",
+      "size": 125608,
+      "sha256": "0c6db9f1cf1eaab8a4cf5147889ad7e84f2001c591db619d0dec29011b8d3e58"
+    },
+    {
+      "path": "payload/OptiScaler/XeFX_Loader.dll",
+      "size": 42664,
+      "sha256": "553dc5eb663cb0bb44ad27c063e9b32f54b0f770fb188adfdab737a90b008fc7"
+    },
+    {
+      "path": "payload/OptiScaler/amd_fidelityfx_denoiser_dx12.dll",
+      "size": 13782280,
+      "sha256": "48f1e5888ba6a0a3d59a98b9751e37c392b0f7b8c223d0082d5c1f40642879d3"
+    },
+    {
+      "path": "payload/OptiScaler/amd_fidelityfx_dx12.dll",
+      "size": 26376,
+      "sha256": "e2d85aa05a9bd9ed8b38935fdf5199372cca6f74c12015143bb6f945ee1608aa"
+    },
+    {
+      "path": "payload/OptiScaler/amd_fidelityfx_framegeneration_dx12.dll",
+      "size": 40085776,
+      "sha256": "02297beedd285e822d3a64f314cf00faf378dcec0edc47ff0c4dd71b3a8c2f18"
+    },
+    {
+      "path": "payload/OptiScaler/amd_fidelityfx_loader_dx12.dll",
+      "size": 26376,
+      "sha256": "e2d85aa05a9bd9ed8b38935fdf5199372cca6f74c12015143bb6f945ee1608aa"
+    },
+    {
+      "path": "payload/OptiScaler/amd_fidelityfx_upscaler_dx12.dll",
+      "size": 45480960,
+      "sha256": "a609f609a3ef29ddff59adfbd27dc417bf68fcd865383b2529987a7eff1081ac"
+    },
+    {
+      "path": "payload/OptiScaler/dlssg_to_fsr3_amd_is_better.dll",
+      "size": 3038208,
+      "sha256": "806020c0444f7841a3a9f661295c16fc482e981e0666d0b9624bf6ccd19c4b5e"
+    },
+    {
+      "path": "payload/OptiScaler/dxcompiler.dll",
+      "size": 19331984,
+      "sha256": "f57549d1df4a22839f57999d75af5473fb8df9f916a8364f1b6a721ad548130f"
+    },
+    {
+      "path": "payload/OptiScaler/dxil.dll",
+      "size": 1495328,
+      "sha256": "21be7fee9bf8c81dc8a3a28757b552fae44f9f72b50f5d9d2f5269bbe9710586"
+    },
+    {
+      "path": "payload/OptiScaler/fakenvapi.dll",
+      "size": 415232,
+      "sha256": "373e73dc06e2d66e90083fde3bc99ef5c1ed0bef98d1f7eda56c8b073269c3f1"
+    },
+    {
+      "path": "payload/OptiScaler/fakenvapi.ini",
+      "size": 466,
+      "sha256": "a4bfa3ec7b4badd93ae5e1ad74a582238082d871f54f38f68e7d9fb6384ce772"
+    },
+    {
+      "path": "payload/OptiScaler/fsr-original.dll",
+      "size": 85684104,
+      "sha256": "c33a287f3048bf02311cae430b6a977500b94ca7b315cd7bff751e6b03e483e3"
+    },
+    {
+      "path": "payload/OptiScaler/igxess.dll",
+      "size": 87350440,
+      "sha256": "9fb2137f744904bd4010d42953578909d8ba55925012ffafc83f3e7c0b5b39a1"
+    },
+    {
+      "path": "payload/OptiScaler/libxell.dll",
+      "size": 411504,
+      "sha256": "61aeeab7fdcfb6d1742f86c14c68c663d759607d01a6132645c857291eaebb86"
+    },
+    {
+      "path": "payload/OptiScaler/libxess.dll",
+      "size": 15275688,
+      "sha256": "d393a7a224ed758959de58160f0f5bb58ef272c3aaff5bc76afda4ab0c16f3cf"
+    },
+    {
+      "path": "payload/OptiScaler/libxess_dx11.dll",
+      "size": 156016,
+      "sha256": "c7cfe86f0c9d94e4fb3696d3cd5035e2bbb6a8b1b0572f8b7395a4cdfd0c625e"
+    },
+    {
+      "path": "payload/OptiScaler/libxess_fg.dll",
+      "size": 22866056,
+      "sha256": "752b1491350a29fb2850fa4d0d14f62d79980e0b3cd067d147bb2469c1ec3182"
+    },
+    {
+      "path": "payload/OptiScaler/nvngx_dlss.dll",
+      "size": 58956912,
+      "sha256": "d00b5b0ab29c3ca101b70c3a5ecb3a01b7ef33766a3383a28a18623083e6123e"
+    },
+    {
+      "path": "payload/d3dcompiler_47.dll",
+      "size": 4493352,
+      "sha256": "b5dc27d5e34bda7f5f778f61ec1e77eebf596cd6322d7b396793182b11db91ec"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/01b9948f768d97e28e3730d1e4621d11d3ef3497f0ce5ba761f904975d60ece9__swin_9_weights.fp16.bin",
+      "size": 361488,
+      "sha256": "01b9948f768d97e28e3730d1e4621d11d3ef3497f0ce5ba761f904975d60ece9"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/041982871e88aa417c5c758bdddebb2c938a8040e528bec1b629508ce8d10cb8__vit_scales.fp32.bin",
+      "size": 128,
+      "sha256": "041982871e88aa417c5c758bdddebb2c938a8040e528bec1b629508ce8d10cb8"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/0423c5f8dcf67c884ce850c96cbc8f68fc46ff3f95394a9562d04236c06a2dcb__split16_b28_weights.fp16.bin",
+      "size": 3672064,
+      "sha256": "0423c5f8dcf67c884ce850c96cbc8f68fc46ff3f95394a9562d04236c06a2dcb"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/048cdacede26823e0c70366f8813d26067de431f148197af6416c686dc1aef8c__swin_7_weights.fp16.bin",
+      "size": 107024,
+      "sha256": "048cdacede26823e0c70366f8813d26067de431f148197af6416c686dc1aef8c"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/05271d5a22885f8428921a9e699a028e52f032a4d0f9c5acb1315d894ba8457e__split16_aux.bin",
+      "size": 262208,
+      "sha256": "05271d5a22885f8428921a9e699a028e52f032a4d0f9c5acb1315d894ba8457e"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/0627866e67c677355714c82638162e2b2e924baeaf6ee93bfe58be17e4764cc1__swin_52_weights_finaltile.fp16.bin",
+      "size": 1312288,
+      "sha256": "0627866e67c677355714c82638162e2b2e924baeaf6ee93bfe58be17e4764cc1"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/06c5cd3de233b6d631666ad812c868001d8775a41fbf7b531c385deb7ff8c28a__swin_51_weights_finaltile.fp16.bin",
+      "size": 1312288,
+      "sha256": "06c5cd3de233b6d631666ad812c868001d8775a41fbf7b531c385deb7ff8c28a"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/06cdd5385dbf6866a37484caa0acf377eeb2f9338eb16c71936c619336fe8f19__split16_aux.bin",
+      "size": 262208,
+      "sha256": "06cdd5385dbf6866a37484caa0acf377eeb2f9338eb16c71936c619336fe8f19"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/07a25ad5b5831ccd0be70048bea50856095848363102d481282de95d402807d4__c32_aux.bin",
+      "size": 16400,
+      "sha256": "07a25ad5b5831ccd0be70048bea50856095848363102d481282de95d402807d4"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/07eb853edea03add723b7b50234bb52802762b24aa59dd1aa417327de073bf46__split16_aux.bin",
+      "size": 262208,
+      "sha256": "07eb853edea03add723b7b50234bb52802762b24aa59dd1aa417327de073bf46"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/0d2143bf219f59c248075ecba58d3d27588cdf02eaea1229b5ae69006758c0ef__c256_aux.bin",
+      "size": 131104,
+      "sha256": "0d2143bf219f59c248075ecba58d3d27588cdf02eaea1229b5ae69006758c0ef"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/0d30b9e14a9cc903a4b8128d53d88c43d5a18725199a1f655440898cd5e2f975__swin_20_weights.fp16.bin",
+      "size": 1312288,
+      "sha256": "0d30b9e14a9cc903a4b8128d53d88c43d5a18725199a1f655440898cd5e2f975"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/0ed9275dcc035be1056d5ec21dc72985ebb7ce0b699b3391c80d708fc473f52f__c64_aux.bin",
+      "size": 32784,
+      "sha256": "0ed9275dcc035be1056d5ec21dc72985ebb7ce0b699b3391c80d708fc473f52f"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/0f9ad9e0033e04ea54ef133adb8f948f426efa0e8d382062b92c7165da18b0b1__split16_b26_weights.fp16.bin",
+      "size": 3672064,
+      "sha256": "0f9ad9e0033e04ea54ef133adb8f948f426efa0e8d382062b92c7165da18b0b1"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/104c52ea707ddd59f76fce2fddc2cf635c2894eb9a795c083060c23f6644b4d3__c256_aux.bin",
+      "size": 131104,
+      "sha256": "104c52ea707ddd59f76fce2fddc2cf635c2894eb9a795c083060c23f6644b4d3"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/174bf5171d6f0f3876a8cbc226cbca97be5c07582445e0e835ce195878261ea5__vit_weights.fp16.bin",
+      "size": 25169920,
+      "sha256": "174bf5171d6f0f3876a8cbc226cbca97be5c07582445e0e835ce195878261ea5"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/17dedf60fe40e9610e408de801ea3d21cee675f57296fe125fd404780041baff__swin_13_weights.fp16.bin",
+      "size": 361488,
+      "sha256": "17dedf60fe40e9610e408de801ea3d21cee675f57296fe125fd404780041baff"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/194805e5f76b54030613f7c48bb36aaa2135474c745afe1f3719ea5dc0a1e28e__c256_aux.bin",
+      "size": 131104,
+      "sha256": "194805e5f76b54030613f7c48bb36aaa2135474c745afe1f3719ea5dc0a1e28e"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/1a10cb2678e6be3f0b451d44d31d4c08e8a359d6d6310d89e0c56a6212bd15be__swin_8_weights.fp16.bin",
+      "size": 107024,
+      "sha256": "1a10cb2678e6be3f0b451d44d31d4c08e8a359d6d6310d89e0c56a6212bd15be"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/1a9de4713de1b004c171227aef4ddaf1e1b095a4b22e3d4da697e686724f61bd__vit_weights.fp16.bin",
+      "size": 25169920,
+      "sha256": "1a9de4713de1b004c171227aef4ddaf1e1b095a4b22e3d4da697e686724f61bd"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/1b1638148428ecbe14035de3030ded5882bb26df07ad9c8fae00f3efe8c2985c__swin_65_weights.fp16.bin",
+      "size": 107024,
+      "sha256": "1b1638148428ecbe14035de3030ded5882bb26df07ad9c8fae00f3efe8c2985c"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/1b55632af29370b8494bde1acc8a1f49a0e210207fb7ba3b3d3ebd3f24562850__c32_aux.bin",
+      "size": 16400,
+      "sha256": "1b55632af29370b8494bde1acc8a1f49a0e210207fb7ba3b3d3ebd3f24562850"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/1caf48e270aae90a538e0d79104739c81f0fbc1bfd3d2749227005b5839d05f6__split16_b43_weights.fp16.bin",
+      "size": 3672064,
+      "sha256": "1caf48e270aae90a538e0d79104739c81f0fbc1bfd3d2749227005b5839d05f6"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/1cefe3bebcb7e32795d1fb8bd8ea6fc9a965e89882f3aec40da5815993831be1__swin_54_weights.fp16.bin",
+      "size": 1312288,
+      "sha256": "1cefe3bebcb7e32795d1fb8bd8ea6fc9a965e89882f3aec40da5815993831be1"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/1d22821e40c1dce5498f4838980c069ba4d6506389725f5516e0450d6d04dc0f__c128_aux.bin",
+      "size": 65552,
+      "sha256": "1d22821e40c1dce5498f4838980c069ba4d6506389725f5516e0450d6d04dc0f"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/1dc2462076eadd13d6205bbbd237b8342b7a56d1856a1caca7fe27e78909fb73__split16_aux.bin",
+      "size": 262208,
+      "sha256": "1dc2462076eadd13d6205bbbd237b8342b7a56d1856a1caca7fe27e78909fb73"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/1ea719225e571eda658c4e79dbe372f162999d834f18aa6b4f20cd227f010170__c32_aux.bin",
+      "size": 16400,
+      "sha256": "1ea719225e571eda658c4e79dbe372f162999d834f18aa6b4f20cd227f010170"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/20068d15a208a73e243d43d9ac6f5208bcff38a8773c80ac6a3072d2abfacfb3__swin_21_weights.fp16.bin",
+      "size": 1312288,
+      "sha256": "20068d15a208a73e243d43d9ac6f5208bcff38a8773c80ac6a3072d2abfacfb3"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/222ac4c6dcfa6ad61883143cc5fe1f6ee6483bcd7716947fd362993d817efda4__swin_55_weights.fp16.bin",
+      "size": 1312288,
+      "sha256": "222ac4c6dcfa6ad61883143cc5fe1f6ee6483bcd7716947fd362993d817efda4"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/24d41a9bf796b2cbc6cab7410510d5f6b500357d25335f6acaa4ad15c14c5ce8__c128_aux.bin",
+      "size": 65552,
+      "sha256": "24d41a9bf796b2cbc6cab7410510d5f6b500357d25335f6acaa4ad15c14c5ce8"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/25d94473a9900df6509f166c4a1733487871bc2b8d26e1de6dc3d8f713a47fdd__c256_aux.bin",
+      "size": 131104,
+      "sha256": "25d94473a9900df6509f166c4a1733487871bc2b8d26e1de6dc3d8f713a47fdd"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/29caa9ba12f101d32fb999124373dab8ceeb62de29561a0222834d20fcf4d14c__split16_b29_weights.fp16.bin",
+      "size": 3672064,
+      "sha256": "29caa9ba12f101d32fb999124373dab8ceeb62de29561a0222834d20fcf4d14c"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/2b85ed3e45c7e434837d6c0ec75f3f725e90737c631a51e0cc8f855772d4992c__split16_b30_weights.fp16.bin",
+      "size": 4720640,
+      "sha256": "2b85ed3e45c7e434837d6c0ec75f3f725e90737c631a51e0cc8f855772d4992c"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/2d67cd2af155da10397130d62728c2ee005f6291cdb7b60f5039d6c81edd1ecb__swin_62_weights.fp16.bin",
+      "size": 107024,
+      "sha256": "2d67cd2af155da10397130d62728c2ee005f6291cdb7b60f5039d6c81edd1ecb"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/2e21fee98f459f7097f9d1e38fb78012bb2310e571c0c721b55821b049c1323a__swin_68_weights.fp16.bin",
+      "size": 33296,
+      "sha256": "2e21fee98f459f7097f9d1e38fb78012bb2310e571c0c721b55821b049c1323a"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/2f518ee2b523d00d81d23bd088cddb763183606951666f28beee46b559afe94b__swin_57_weights.fp16.bin",
+      "size": 361488,
+      "sha256": "2f518ee2b523d00d81d23bd088cddb763183606951666f28beee46b559afe94b"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/30c18a1f01becd53a29b7281783d3e34741f71b9fe453ad291c6b81d97c755fb__swin_51_weights.fp16.bin",
+      "size": 1312288,
+      "sha256": "30c18a1f01becd53a29b7281783d3e34741f71b9fe453ad291c6b81d97c755fb"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/31e07a9a4b619b97765110b9da8365556c5ba7fb5084509e7ca466e74320c4db__c128_aux.bin",
+      "size": 65552,
+      "sha256": "31e07a9a4b619b97765110b9da8365556c5ba7fb5084509e7ca466e74320c4db"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/3505d216280d45a6bfc22d48bcd224be1b5a1faa6e0d0a3ac79554ba8cdc92e3__swin_48_weights.fp16.bin",
+      "size": 1312288,
+      "sha256": "3505d216280d45a6bfc22d48bcd224be1b5a1faa6e0d0a3ac79554ba8cdc92e3"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/359ee0581bb0d4501263603aafd2b6439a064fcb241f478d5803cb1de36dc584__c256_aux.bin",
+      "size": 131104,
+      "sha256": "359ee0581bb0d4501263603aafd2b6439a064fcb241f478d5803cb1de36dc584"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/38fc7b89ac89de9e42933ebd4336b1bbbe6276109a0f8b2c82ce4c12068bea14__c128_aux.bin",
+      "size": 65552,
+      "sha256": "38fc7b89ac89de9e42933ebd4336b1bbbe6276109a0f8b2c82ce4c12068bea14"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/39a293cb46b118bafb152b8ed2cf8b14f93811399217af7cc7955f025de06a65__c32_aux.bin",
+      "size": 16400,
+      "sha256": "39a293cb46b118bafb152b8ed2cf8b14f93811399217af7cc7955f025de06a65"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/39b293927236c2454c496279366f09b28b865a87b946488eb035b48aac046793__swin_19_weights.fp16.bin",
+      "size": 1312288,
+      "sha256": "39b293927236c2454c496279366f09b28b865a87b946488eb035b48aac046793"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/3a908aed27a8a66622ae1389dfeccddbb64e6aaee6e6e62e978c5470cedf3527__ioport_8_ioport_pack.fp16.bin",
+      "size": 123648,
+      "sha256": "3a908aed27a8a66622ae1389dfeccddbb64e6aaee6e6e62e978c5470cedf3527"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/3bfbf351ae514528a09bc135fd65dbb00fed0525f380c579f9ff5b4f95187252__ioport_39_ioport_pack.fp16.bin",
+      "size": 1049600,
+      "sha256": "3bfbf351ae514528a09bc135fd65dbb00fed0525f380c579f9ff5b4f95187252"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/4884f09a79fdfda0639fdcae03202432f0f8046a0abc3d0450ba946f0167b105__c128_aux.bin",
+      "size": 65552,
+      "sha256": "4884f09a79fdfda0639fdcae03202432f0f8046a0abc3d0450ba946f0167b105"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/4b18b03312af464f7d8f8ff9adb0fb68f21511e5cbadb6632fc2a6c8bddabf7c__vit_scales.fp32.bin",
+      "size": 128,
+      "sha256": "4b18b03312af464f7d8f8ff9adb0fb68f21511e5cbadb6632fc2a6c8bddabf7c"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/4bb494f5dba77e86a17ad188f12a086541e2d0629b285e9c93c3d03684a76a46__c256_aux.bin",
+      "size": 131104,
+      "sha256": "4bb494f5dba77e86a17ad188f12a086541e2d0629b285e9c93c3d03684a76a46"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/4d187ec57de0ae11ff0294a0cfbadea632d80a80eb6f604e27a1293548563af3__swin_17_weights.fp16.bin",
+      "size": 1312288,
+      "sha256": "4d187ec57de0ae11ff0294a0cfbadea632d80a80eb6f604e27a1293548563af3"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/4d3fa06376081ed47f2a6ee1290ba6eb74619a2386c79e9c02af235f3cd10b31__swin_18_weights.fp16.bin",
+      "size": 1312288,
+      "sha256": "4d3fa06376081ed47f2a6ee1290ba6eb74619a2386c79e9c02af235f3cd10b31"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/4e3ec5364b1cb9d3f52437f62052162960771088abfd128bc0c79aff154def1a__c256_aux.bin",
+      "size": 131104,
+      "sha256": "4e3ec5364b1cb9d3f52437f62052162960771088abfd128bc0c79aff154def1a"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/58a182bf8f4ee789f4095852e8c64c1efc772d2b6460ca493e2a40f7551c57b5__c128_aux.bin",
+      "size": 65552,
+      "sha256": "58a182bf8f4ee789f4095852e8c64c1efc772d2b6460ca493e2a40f7551c57b5"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/58cded939c65939af08cda3aafc87c984b6b1f294fa102c07f36de6cb6cc6e68__split16_aux.bin",
+      "size": 262208,
+      "sha256": "58cded939c65939af08cda3aafc87c984b6b1f294fa102c07f36de6cb6cc6e68"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/58e293924fa9ff5ae92da8f1b9cddad6fc7fc6d799fbdbebd09444d2e7755b6d__vit_scales.fp32.bin",
+      "size": 128,
+      "sha256": "58e293924fa9ff5ae92da8f1b9cddad6fc7fc6d799fbdbebd09444d2e7755b6d"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/5cadfa6b547ec184534decb9cfa4febe0a1bdb94408ae8f6b1a830cc439ee560__vit_weights.fp16.bin",
+      "size": 25169920,
+      "sha256": "5cadfa6b547ec184534decb9cfa4febe0a1bdb94408ae8f6b1a830cc439ee560"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/5d78a7c54063f6a95d7c955fc12a08d62ab63428fbac9ae061e68450b4ab5faf__split16_aux.bin",
+      "size": 262208,
+      "sha256": "5d78a7c54063f6a95d7c955fc12a08d62ab63428fbac9ae061e68450b4ab5faf"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/5e45198f95dda0c416dce0398417ebb4ab003fc8203aee34eb1837c5023cf9f8__swin_12_weights.fp16.bin",
+      "size": 361488,
+      "sha256": "5e45198f95dda0c416dce0398417ebb4ab003fc8203aee34eb1837c5023cf9f8"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/5f8d191b291f335ed5f14e0d2c284e814da60797ce74f92b67f58386c124a9d8__swin_52_weights.fp16.bin",
+      "size": 1312288,
+      "sha256": "5f8d191b291f335ed5f14e0d2c284e814da60797ce74f92b67f58386c124a9d8"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/60d675f9361742215762bb206211ee67fbbe0083bbb2e77b1f60f8c7bf0cdeb0__split16_b44_weights.fp16.bin",
+      "size": 3672064,
+      "sha256": "60d675f9361742215762bb206211ee67fbbe0083bbb2e77b1f60f8c7bf0cdeb0"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/644102dc8cc17c9c0e433b50076a59a98da331907329ce32c925175049200c31__c64_aux.bin",
+      "size": 32784,
+      "sha256": "644102dc8cc17c9c0e433b50076a59a98da331907329ce32c925175049200c31"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/64436b026a53af7f8c3b189bc2dfe6a8f3948f2e54f1f8d6d56f32f3ee1d5df3__swin_55_weights_finaltile.fp16.bin",
+      "size": 1312288,
+      "sha256": "64436b026a53af7f8c3b189bc2dfe6a8f3948f2e54f1f8d6d56f32f3ee1d5df3"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/64d075a6b81da5d997531dbb62e1efdb83bd2e982497bbb5f5aa0dc3ff4127e6__swin_59_weights.fp16.bin",
+      "size": 361488,
+      "sha256": "64d075a6b81da5d997531dbb62e1efdb83bd2e982497bbb5f5aa0dc3ff4127e6"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/64f5b984bc0f1b041bc5465c15ee42659a161e6787c9d34dfdbc900109f47f5c__split16_b41_weights.fp16.bin",
+      "size": 3672064,
+      "sha256": "64f5b984bc0f1b041bc5465c15ee42659a161e6787c9d34dfdbc900109f47f5c"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/670ec2d77752d7887dc094316c3a7d8456c51616ea37873d6eb7072487a83006__swin_54_weights_finaltile.fp16.bin",
+      "size": 1312288,
+      "sha256": "670ec2d77752d7887dc094316c3a7d8456c51616ea37873d6eb7072487a83006"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/67a0b60990809bb4bedde435a6fe82e9f24d89416ce87d9b26db63b75b0b23fa__c64_aux.bin",
+      "size": 32784,
+      "sha256": "67a0b60990809bb4bedde435a6fe82e9f24d89416ce87d9b26db63b75b0b23fa"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/6a94779dcd36f96254a99e2c78b91c5c584d68c54e6a4f353aaa1b47be9f63de__c32_aux.bin",
+      "size": 16400,
+      "sha256": "6a94779dcd36f96254a99e2c78b91c5c584d68c54e6a4f353aaa1b47be9f63de"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/6b6d1b4b93f855a4f32fc061e25b04d90a767810551eb3e34cdc63a415bdedff__vit_weights.fp16.bin",
+      "size": 25169920,
+      "sha256": "6b6d1b4b93f855a4f32fc061e25b04d90a767810551eb3e34cdc63a415bdedff"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/6d4031fb05465c01d75b76648646bd19c94597c06616d208170bf9a752474289__swin_3_weights.fp16.bin",
+      "size": 33296,
+      "sha256": "6d4031fb05465c01d75b76648646bd19c94597c06616d208170bf9a752474289"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/6d9e9c3ab473381568b14b7f7754b83c8de39135363d5dc784fe7347e88ccec1__swin_1_weights.fp16.bin",
+      "size": 33296,
+      "sha256": "6d9e9c3ab473381568b14b7f7754b83c8de39135363d5dc784fe7347e88ccec1"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/705b1ca03290efb0594d005c9aec45fd194bc41ebb5262ea0d8c932cc150e622__swin_60_weights.fp16.bin",
+      "size": 361488,
+      "sha256": "705b1ca03290efb0594d005c9aec45fd194bc41ebb5262ea0d8c932cc150e622"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/7468be9cbd3355d6ee0c255a8498bcf0fa24400c4c7c021fa2b215f181bbef77__split16_b46_weights.fp16.bin",
+      "size": 3672064,
+      "sha256": "7468be9cbd3355d6ee0c255a8498bcf0fa24400c4c7c021fa2b215f181bbef77"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/747b2698552e408cb0c03cc2a62e53044fab056004eb447dd58236e00e7bed5e__swin_49_weights_finaltile.fp16.bin",
+      "size": 1312288,
+      "sha256": "747b2698552e408cb0c03cc2a62e53044fab056004eb447dd58236e00e7bed5e"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/75b99252eae2cfc5514d4c51e10f9c9de34fd7f4789c95fd732c3b329adaa44a__split16_aux.bin",
+      "size": 262208,
+      "sha256": "75b99252eae2cfc5514d4c51e10f9c9de34fd7f4789c95fd732c3b329adaa44a"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/776e4287f0b3cc5ed2a9979f1afc0635d5b224910499c57bd919daec4d56ab74__split16_aux.bin",
+      "size": 262208,
+      "sha256": "776e4287f0b3cc5ed2a9979f1afc0635d5b224910499c57bd919daec4d56ab74"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/7a67e7fe6b65857d86f8cf3fb39d9d1f65fe9b85c02f17255fa7c2561cd17a70__swin_69_weights.fp16.bin",
+      "size": 33296,
+      "sha256": "7a67e7fe6b65857d86f8cf3fb39d9d1f65fe9b85c02f17255fa7c2561cd17a70"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/7abe40e3c5743f47a29a8c33d85741dd5d9caef1f702ab250797a0437f4be968__vit_scales.fp32.bin",
+      "size": 128,
+      "sha256": "7abe40e3c5743f47a29a8c33d85741dd5d9caef1f702ab250797a0437f4be968"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/7bec31dc42481ed6cddd6c816e37d2a9a5570e371bf32334cb50d8bbd19f8078__c256_aux.bin",
+      "size": 131104,
+      "sha256": "7bec31dc42481ed6cddd6c816e37d2a9a5570e371bf32334cb50d8bbd19f8078"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/7c3770c05617dced3f6a5a499338959847305ceb4adf0531e240f671c277ceac__c256_aux.bin",
+      "size": 131104,
+      "sha256": "7c3770c05617dced3f6a5a499338959847305ceb4adf0531e240f671c277ceac"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/820069ece45b5b772996194d84a3addb6db2c65207934b0b645d86daabd8198e__swin_17_weights_finaltile.fp16.bin",
+      "size": 1312288,
+      "sha256": "820069ece45b5b772996194d84a3addb6db2c65207934b0b645d86daabd8198e"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/838ab20cf11ac97663fd2650a321e28daab18b7bfca0ea13d4ead9942993f538__swin_53_weights.fp16.bin",
+      "size": 1312288,
+      "sha256": "838ab20cf11ac97663fd2650a321e28daab18b7bfca0ea13d4ead9942993f538"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/83bd75c5d860f75634abf578dae27014d993e9fd8271ca66e53999caa82740ae__swin_56_weights.fp16.bin",
+      "size": 361488,
+      "sha256": "83bd75c5d860f75634abf578dae27014d993e9fd8271ca66e53999caa82740ae"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/841624c35538794590bf352a30659b87d8ae42521a7e13405fcb6a9d4e2babe1__ioport_aux.f32.bin",
+      "size": 16400,
+      "sha256": "841624c35538794590bf352a30659b87d8ae42521a7e13405fcb6a9d4e2babe1"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/84e44a399e8a886e9cfe39ff87e3726ee6cfeccc4ecf264ab249b35f9bc693ca__c256_aux.bin",
+      "size": 131104,
+      "sha256": "84e44a399e8a886e9cfe39ff87e3726ee6cfeccc4ecf264ab249b35f9bc693ca"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/86ccfc853647040c47306d6e44193f836678e0db65cc8387a58f0726a489477d__c256_aux.bin",
+      "size": 131104,
+      "sha256": "86ccfc853647040c47306d6e44193f836678e0db65cc8387a58f0726a489477d"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/875fe2c40ea2c1f9ddd56fb613bd6699b596d4a35dc05fbf9a9375154ed9c5e0__vit_scales.fp32.bin",
+      "size": 128,
+      "sha256": "875fe2c40ea2c1f9ddd56fb613bd6699b596d4a35dc05fbf9a9375154ed9c5e0"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/884347e2ed787faafebec2627fa18ce09315f7f488f77e5cc96a1fc0af7fc5a8__c64_aux.bin",
+      "size": 32784,
+      "sha256": "884347e2ed787faafebec2627fa18ce09315f7f488f77e5cc96a1fc0af7fc5a8"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/889b1aedcc7ccef03bf004967ea1d44007c67571a07dd14fdd71936e61e23ab8__c128_aux.bin",
+      "size": 65552,
+      "sha256": "889b1aedcc7ccef03bf004967ea1d44007c67571a07dd14fdd71936e61e23ab8"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/8a3a74a090a929f209147e656b5a70ce2c2a1a8dde9b51e8e4e41dacfc1c1186__swin_16_weights.fp16.bin",
+      "size": 1312288,
+      "sha256": "8a3a74a090a929f209147e656b5a70ce2c2a1a8dde9b51e8e4e41dacfc1c1186"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/93591a91167cde272590aa1a7dcfd4adca4e065df935ebd3f2bc9c60cf222a13__swin_50_weights.fp16.bin",
+      "size": 1312288,
+      "sha256": "93591a91167cde272590aa1a7dcfd4adca4e065df935ebd3f2bc9c60cf222a13"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/95ec92551fae890ff5aec8a0f800de7950fe453699ba6e14a5beea0166912ece__swin_50_weights_finaltile.fp16.bin",
+      "size": 1312288,
+      "sha256": "95ec92551fae890ff5aec8a0f800de7950fe453699ba6e14a5beea0166912ece"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/9774151d553e859507bf27b5f6ad4d1598985fa525c46facca4279e1dd73e5ad__c32_aux.bin",
+      "size": 16400,
+      "sha256": "9774151d553e859507bf27b5f6ad4d1598985fa525c46facca4279e1dd73e5ad"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/9b67de46d7029ce8aa75e86abebfa6d7f60d55903b395bdecdda9885e57d6f50__c128_aux.bin",
+      "size": 65552,
+      "sha256": "9b67de46d7029ce8aa75e86abebfa6d7f60d55903b395bdecdda9885e57d6f50"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/9bfcaf686426369958d6c94f6debf9ecc2501f17e9cdb919a48bdb7686da7e01__c128_aux.bin",
+      "size": 65552,
+      "sha256": "9bfcaf686426369958d6c94f6debf9ecc2501f17e9cdb919a48bdb7686da7e01"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/9d7c08270a4cf7337dd6aa583b135b13c1b65fc9e5cdf0a4cbd0a900bb0741af__ioport_62_ioport_pack.fp16.bin",
+      "size": 124032,
+      "sha256": "9d7c08270a4cf7337dd6aa583b135b13c1b65fc9e5cdf0a4cbd0a900bb0741af"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/9f629d26d6be1eca04e9b9019b795f992c7bb8b5097166f5a7743d3570a50060__ioport_22_ioport_pack.fp16.bin",
+      "size": 1574400,
+      "sha256": "9f629d26d6be1eca04e9b9019b795f992c7bb8b5097166f5a7743d3570a50060"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/9f92032ee16460dfcb7b49e8021e70819acdcae6a8fc1cf0929f8a9f3473ecd4__vit_scales.fp32.bin",
+      "size": 128,
+      "sha256": "9f92032ee16460dfcb7b49e8021e70819acdcae6a8fc1cf0929f8a9f3473ecd4"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/a297e43ca3b87eb1133f1cd68ecf2cce43b37c000bfc66e7b96982bc3bbdd998__swin_19_weights_finaltile.fp16.bin",
+      "size": 1312288,
+      "sha256": "a297e43ca3b87eb1133f1cd68ecf2cce43b37c000bfc66e7b96982bc3bbdd998"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/a33880eeee05dfd16a40655c8efd39d7f7a8f4b0113e2daf38b26f5f9ae5a3d3__swin_16_weights_finaltile.fp16.bin",
+      "size": 1312288,
+      "sha256": "a33880eeee05dfd16a40655c8efd39d7f7a8f4b0113e2daf38b26f5f9ae5a3d3"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/a3e93f4b3cc0032b076f446a2bc3a4556163c9e251ea392c618c067df615da8a__split16_b45_weights.fp16.bin",
+      "size": 3672064,
+      "sha256": "a3e93f4b3cc0032b076f446a2bc3a4556163c9e251ea392c618c067df615da8a"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/a5e8a86a379fb68c6702bdb410a1c208597af3d99e21f43f79571046c770e908__ioport_70_ioport_pack.fp16.bin",
+      "size": 35456,
+      "sha256": "a5e8a86a379fb68c6702bdb410a1c208597af3d99e21f43f79571046c770e908"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/a7d1760315df0ece3902718544ec429845a85db6d01bc8e134b684ec45a41e8f__c256_aux.bin",
+      "size": 131104,
+      "sha256": "a7d1760315df0ece3902718544ec429845a85db6d01bc8e134b684ec45a41e8f"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/a8378c778342bbfaec05e5beeec99e73eccc5454d4c9fbb67458f39b7ae360b7__swin_48_weights_finaltile.fp16.bin",
+      "size": 1312288,
+      "sha256": "a8378c778342bbfaec05e5beeec99e73eccc5454d4c9fbb67458f39b7ae360b7"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/a855c3e31971d4d1c798229893ff7a5feb820e7bf47b9f539687e61835a27c12__swin_15_weights_finaltile.fp16.bin",
+      "size": 1312288,
+      "sha256": "a855c3e31971d4d1c798229893ff7a5feb820e7bf47b9f539687e61835a27c12"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/a889907e520d2d7e67f257e78aecc98ef828de37e8b6f9bc94b852d1c80331c2__c128_aux.bin",
+      "size": 65552,
+      "sha256": "a889907e520d2d7e67f257e78aecc98ef828de37e8b6f9bc94b852d1c80331c2"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/aa6c63a6d5dca1363852a141f1837acac96260bbbb8d98e9d90d0c5859d62b74__ioport_4_ioport_pack.fp16.bin",
+      "size": 37632,
+      "sha256": "aa6c63a6d5dca1363852a141f1837acac96260bbbb8d98e9d90d0c5859d62b74"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/ac45b23a6cf08eef374c318c838442f6001c5a4c93e5ee33f8f70a2f432c7755__split16_b24_weights.fp16.bin",
+      "size": 3672064,
+      "sha256": "ac45b23a6cf08eef374c318c838442f6001c5a4c93e5ee33f8f70a2f432c7755"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/b0b8e401f8df97842c05be07bbb2e20953c8510549f3290d93ad7a2959b0f0dd__ioport_blend_scale.fp16.bin",
+      "size": 4,
+      "sha256": "b0b8e401f8df97842c05be07bbb2e20953c8510549f3290d93ad7a2959b0f0dd"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/b30141025f0c8c311790c73c63ea5663f2d0a86f6209a84d8034c49b0501e195__split16_aux.bin",
+      "size": 262208,
+      "sha256": "b30141025f0c8c311790c73c63ea5663f2d0a86f6209a84d8034c49b0501e195"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/b33c357c2f73c75f300c74b033962c490eda01adcf5ec8b00c61158aed095ac0__swin_58_weights.fp16.bin",
+      "size": 361488,
+      "sha256": "b33c357c2f73c75f300c74b033962c490eda01adcf5ec8b00c61158aed095ac0"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/b38beba0acd3a9b9a615481fc7898f28fbe36acaf682691e01e8e6a53b88194d__c32_aux.bin",
+      "size": 16400,
+      "sha256": "b38beba0acd3a9b9a615481fc7898f28fbe36acaf682691e01e8e6a53b88194d"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/b517440329223e2eb7357240d9dceff89fa72418edfd417843db56a069c42508__c128_aux.bin",
+      "size": 65552,
+      "sha256": "b517440329223e2eb7357240d9dceff89fa72418edfd417843db56a069c42508"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/b68e7abe52f80759107fc5a8ad8291ca05bf2b6f3e7cffddf2c9b4b50a28704d__c256_aux.bin",
+      "size": 131104,
+      "sha256": "b68e7abe52f80759107fc5a8ad8291ca05bf2b6f3e7cffddf2c9b4b50a28704d"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/b750338c0a3c080a596e088e1041dfcb0d67d4cc345d2c6c775b4912288f16e5__split16_aux.bin",
+      "size": 262208,
+      "sha256": "b750338c0a3c080a596e088e1041dfcb0d67d4cc345d2c6c775b4912288f16e5"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/b8639716e0da69988fbcb6e886e664828eb20b77b3132b67856dd365c52ac6f6__ioport_aux.f32.bin",
+      "size": 16400,
+      "sha256": "b8639716e0da69988fbcb6e886e664828eb20b77b3132b67856dd365c52ac6f6"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/b8dc248008e5f4e6c6a1188c4586e4f51c59417746a26e5fffe55156d248a06b__swin_49_weights.fp16.bin",
+      "size": 1312288,
+      "sha256": "b8dc248008e5f4e6c6a1188c4586e4f51c59417746a26e5fffe55156d248a06b"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/b9e4e26719fa6f6789f51872c0049d96412a2b33bbad163787785cdb61c475b3__swin_61_weights.fp16.bin",
+      "size": 361488,
+      "sha256": "b9e4e26719fa6f6789f51872c0049d96412a2b33bbad163787785cdb61c475b3"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/bf434fda6d08a1dae888f0283b60c9a29146ecb7de3c813c45643c6d5801d99f__split16_b42_weights.fp16.bin",
+      "size": 3672064,
+      "sha256": "bf434fda6d08a1dae888f0283b60c9a29146ecb7de3c813c45643c6d5801d99f"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/c25d7f1dea020e693cc0d3d77d80491e352ee182f1a12db8973a5e1b62d04343__split16_b40_weights.fp16.bin",
+      "size": 3672064,
+      "sha256": "c25d7f1dea020e693cc0d3d77d80491e352ee182f1a12db8973a5e1b62d04343"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/c265ec657a960716a960c52a0e7a091ed83c6b8f7695fda49c82dd79f851e8ea__c256_aux.bin",
+      "size": 131104,
+      "sha256": "c265ec657a960716a960c52a0e7a091ed83c6b8f7695fda49c82dd79f851e8ea"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/c2fa3132edc7c26f30a5a2574736ff2e7f1a9b643df8be9a371b4d87b87f8ee7__vit_scales.fp32.bin",
+      "size": 128,
+      "sha256": "c2fa3132edc7c26f30a5a2574736ff2e7f1a9b643df8be9a371b4d87b87f8ee7"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/c4ad97f01ad9650f54f9df02dad8e8d27faa9d37112170a1c12a7e778f6108f4__split16_b27_weights.fp16.bin",
+      "size": 3672064,
+      "sha256": "c4ad97f01ad9650f54f9df02dad8e8d27faa9d37112170a1c12a7e778f6108f4"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/c4b612d4278ff7576a397bc03fc02b1d5a0a62c0580943b9736b220f552309ab__swin_64_weights.fp16.bin",
+      "size": 107024,
+      "sha256": "c4b612d4278ff7576a397bc03fc02b1d5a0a62c0580943b9736b220f552309ab"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/c75e21f028e29cc8c7c9c135f6ddb4f96a5df224c26d14742d3fd7285d1240b1__swin_20_weights_finaltile.fp16.bin",
+      "size": 1312288,
+      "sha256": "c75e21f028e29cc8c7c9c135f6ddb4f96a5df224c26d14742d3fd7285d1240b1"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/ca05454198fe26a5dc12845ee6b476d942a31d5a805999c2a00239b5a1c9b63b__swin_67_weights.fp16.bin",
+      "size": 33296,
+      "sha256": "ca05454198fe26a5dc12845ee6b476d942a31d5a805999c2a00239b5a1c9b63b"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/ca1f9d3b943a863afad525a5e008f722608ee2723ee49cd8b176ee3a36d6fdc5__c256_aux.bin",
+      "size": 131104,
+      "sha256": "ca1f9d3b943a863afad525a5e008f722608ee2723ee49cd8b176ee3a36d6fdc5"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/cc3fc7d41502fa665ee31ab09f0cd2bf6fa63d5139f9286b5d6391a588e22e11__swin_10_weights.fp16.bin",
+      "size": 361488,
+      "sha256": "cc3fc7d41502fa665ee31ab09f0cd2bf6fa63d5139f9286b5d6391a588e22e11"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/cc775611b351769238ae8e6547204376ec185657a5de8f1a9f48b8ec27c46428__c64_aux.bin",
+      "size": 32784,
+      "sha256": "cc775611b351769238ae8e6547204376ec185657a5de8f1a9f48b8ec27c46428"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/cfead300bb47c3e148e99df5861c92d9ba74e06ffc475e5311e793aef034ffdc__ioport_48_ioport_pack.fp16.bin",
+      "size": 1575680,
+      "sha256": "cfead300bb47c3e148e99df5861c92d9ba74e06ffc475e5311e793aef034ffdc"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/d04bbd6399088d9f0cbea6d450df77af613aa5481ec5cdb791e53b7b936bfaf6__c64_aux.bin",
+      "size": 32784,
+      "sha256": "d04bbd6399088d9f0cbea6d450df77af613aa5481ec5cdb791e53b7b936bfaf6"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/d24c922b5c40026e880adf462502ff316ab90875015fd179d8cc7b0943d0ee39__c128_aux.bin",
+      "size": 65552,
+      "sha256": "d24c922b5c40026e880adf462502ff316ab90875015fd179d8cc7b0943d0ee39"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/d39452ce712184cdfd48dfd3b8e9b0ac9cfebaa50e412c5ce2567eb2e184fa3b__c64_aux.bin",
+      "size": 32784,
+      "sha256": "d39452ce712184cdfd48dfd3b8e9b0ac9cfebaa50e412c5ce2567eb2e184fa3b"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/d6824581b39dc21ea48becc927cea9302d0a3cf28e0bbe6c60ec76183ddccf51__ioport_56_ioport_pack.fp16.bin",
+      "size": 427776,
+      "sha256": "d6824581b39dc21ea48becc927cea9302d0a3cf28e0bbe6c60ec76183ddccf51"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/d753abeee6fbb50a63c4a12e27f50582cf1baa57306c7a31d14dcee32ea7385a__split16_aux.bin",
+      "size": 262208,
+      "sha256": "d753abeee6fbb50a63c4a12e27f50582cf1baa57306c7a31d14dcee32ea7385a"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/d9434112580b50db645936e1609064fb186bc6d4959ca0e1877e1639454425c9__swin_11_weights.fp16.bin",
+      "size": 361488,
+      "sha256": "d9434112580b50db645936e1609064fb186bc6d4959ca0e1877e1639454425c9"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/da96567c769e54f59ee980f1291fe53a34350808f5dadd786bce743f0e542d24__swin_22_weights.fp16.bin",
+      "size": 1312032,
+      "sha256": "da96567c769e54f59ee980f1291fe53a34350808f5dadd786bce743f0e542d24"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/dad1d7b5428c25e9d38f5951c116cd560de71ad0304690c5c3c712fc9f9c9ef9__swin_5_weights.fp16.bin",
+      "size": 107024,
+      "sha256": "dad1d7b5428c25e9d38f5951c116cd560de71ad0304690c5c3c712fc9f9c9ef9"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/daef1601c6ba51e439a54edb89b853e4780a3d60b6ad532d3809341ac3af626c__swin_66_weights.fp16.bin",
+      "size": 33296,
+      "sha256": "daef1601c6ba51e439a54edb89b853e4780a3d60b6ad532d3809341ac3af626c"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/dbee4be83cd7a0253d07cc995e83987263d3219630bcc10b418efa787aa04ccf__c256_aux.bin",
+      "size": 131104,
+      "sha256": "dbee4be83cd7a0253d07cc995e83987263d3219630bcc10b418efa787aa04ccf"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/dc46bfff4feb998bcbc318f8ab601c2e5ee9e4a9d50693c5c7518b60abfdb7b9__split16_b23_weights.fp16.bin",
+      "size": 3672064,
+      "sha256": "dc46bfff4feb998bcbc318f8ab601c2e5ee9e4a9d50693c5c7518b60abfdb7b9"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/dc4edb145462e98bf92c190362a3f2263683d7943d9f9bf195b28a66d9bd436a__ioport_14_ioport_pack.fp16.bin",
+      "size": 427008,
+      "sha256": "dc4edb145462e98bf92c190362a3f2263683d7943d9f9bf195b28a66d9bd436a"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/dec6c7f9ee54f12678c4114696f4fbd590c45289ee7038a6d5e8bb415f5eb56e__swin_18_weights_finaltile.fp16.bin",
+      "size": 1312288,
+      "sha256": "dec6c7f9ee54f12678c4114696f4fbd590c45289ee7038a6d5e8bb415f5eb56e"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/df8100f65b1ee727b1a308ef873d24e0e29c14631d3b5b9d5a889ac68d0c334c__swin_15_weights.fp16.bin",
+      "size": 1312288,
+      "sha256": "df8100f65b1ee727b1a308ef873d24e0e29c14631d3b5b9d5a889ac68d0c334c"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/df94a4a1b394e948a8f3a3495aedf2ba3bd6b321382a26f2d2bcea74c0d467df__split16_b47_weights.fp16.bin",
+      "size": 3672064,
+      "sha256": "df94a4a1b394e948a8f3a3495aedf2ba3bd6b321382a26f2d2bcea74c0d467df"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/dfd6c571a3d6f234e47995b5aaee57613a1644a3ceac6b93b4569402c1cccc05__swin_21_weights_finaltile.fp16.bin",
+      "size": 1312288,
+      "sha256": "dfd6c571a3d6f234e47995b5aaee57613a1644a3ceac6b93b4569402c1cccc05"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/e1ea053b96290eeb95533fd81708843a1960eb00d03bdcf0be5b4ea004ee17dd__vit_weights.fp16.bin",
+      "size": 25169920,
+      "sha256": "e1ea053b96290eeb95533fd81708843a1960eb00d03bdcf0be5b4ea004ee17dd"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/e2d2532a3f5a4ad1befbd5e4636b6a1157d0b6b359fd9df25b83ad424d199cc1__split16_aux.bin",
+      "size": 262208,
+      "sha256": "e2d2532a3f5a4ad1befbd5e4636b6a1157d0b6b359fd9df25b83ad424d199cc1"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/e3e0c75e41ca73ecbead78009f4d2836d5f6e6320f4569d53a7371ae01392622__split16_aux.bin",
+      "size": 262208,
+      "sha256": "e3e0c75e41ca73ecbead78009f4d2836d5f6e6320f4569d53a7371ae01392622"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/e5b38f1e6e328a21f13e29b03ccbd719de90c0f98da9b68c0b6a3bf749bcec7d__vit_weights.fp16.bin",
+      "size": 25169920,
+      "sha256": "e5b38f1e6e328a21f13e29b03ccbd719de90c0f98da9b68c0b6a3bf749bcec7d"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/e8923e377adcf134751ba66e2e334b0821c719f64c541d71e6be31343e495be4__swin_14_weights.fp16.bin",
+      "size": 361232,
+      "sha256": "e8923e377adcf134751ba66e2e334b0821c719f64c541d71e6be31343e495be4"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/eabe399ee9341e8ae79c29cb4cc442fc892f44d0cadbf4a9733274377495b736__ioport_66_ioport_pack.fp16.bin",
+      "size": 37952,
+      "sha256": "eabe399ee9341e8ae79c29cb4cc442fc892f44d0cadbf4a9733274377495b736"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/eb3bb20ea11894c142c491c3336cb3ec8ce3e67c792e63e71534ac6053f12639__c64_aux.bin",
+      "size": 32784,
+      "sha256": "eb3bb20ea11894c142c491c3336cb3ec8ce3e67c792e63e71534ac6053f12639"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/ed24d658255036d3782197a5c9f71eb6e0f0b032462f67f795a3e4aadccadbba__split16_aux.bin",
+      "size": 262208,
+      "sha256": "ed24d658255036d3782197a5c9f71eb6e0f0b032462f67f795a3e4aadccadbba"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/ee0447d5d6d078762b6422ccabc72731dffd8c9e5eec73c82985b15ba0a10a8b__split16_aux.bin",
+      "size": 262208,
+      "sha256": "ee0447d5d6d078762b6422ccabc72731dffd8c9e5eec73c82985b15ba0a10a8b"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/f0295897f3840aef37dae0dfbc208917937446ce529a997399e6042e8481d560__swin_63_weights.fp16.bin",
+      "size": 107024,
+      "sha256": "f0295897f3840aef37dae0dfbc208917937446ce529a997399e6042e8481d560"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/f28fa44b7f5f945dca685705b67d0263d2206248100b4516abfa0fd6e641ece2__vit_scales.fp32.bin",
+      "size": 128,
+      "sha256": "f28fa44b7f5f945dca685705b67d0263d2206248100b4516abfa0fd6e641ece2"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/f47a638ebe4cb97550a4c62c0a2669814ff0df41d407d15729e5c472a46499e0__split16_b25_weights.fp16.bin",
+      "size": 3672064,
+      "sha256": "f47a638ebe4cb97550a4c62c0a2669814ff0df41d407d15729e5c472a46499e0"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/f48e687bafd7dd4be82dc82237a7a90c2ecf539b2d5b217192e5d4b8397ad856__swin_6_weights.fp16.bin",
+      "size": 107024,
+      "sha256": "f48e687bafd7dd4be82dc82237a7a90c2ecf539b2d5b217192e5d4b8397ad856"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/f65c6517f2ac3a819dde69b6f17f02d6a10d941952fe359c37bf5101196af16c__swin_2_weights.fp16.bin",
+      "size": 33296,
+      "sha256": "f65c6517f2ac3a819dde69b6f17f02d6a10d941952fe359c37bf5101196af16c"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/f80326c3b1f4dffde3293adf61b2c91a20d9910bcd2ee8960dcf3d52ce015202__vit_weights.fp16.bin",
+      "size": 25169920,
+      "sha256": "f80326c3b1f4dffde3293adf61b2c91a20d9910bcd2ee8960dcf3d52ce015202"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/f9f0d1c31d313c95d58ed145cd3084780fbc2966a2552091f89aaa6c15d41c03__split16_aux.bin",
+      "size": 262208,
+      "sha256": "f9f0d1c31d313c95d58ed145cd3084780fbc2966a2552091f89aaa6c15d41c03"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/f9fd532846ce826487e810429e8e97f85158affa87c8e7308a5231971fe3ced7__vit_weights.fp16.bin",
+      "size": 25169920,
+      "sha256": "f9fd532846ce826487e810429e8e97f85158affa87c8e7308a5231971fe3ced7"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/fda354f1ed999d88948e18fb83e0fe44a674a3f17705a26d4f52fe6770c4402a__swin_4_weights.fp16.bin",
+      "size": 33296,
+      "sha256": "fda354f1ed999d88948e18fb83e0fe44a674a3f17705a26d4f52fe6770c4402a"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/fdfc2b4366de48cbc2a53712618c37b7dd69419d732563531b4cb67b09a3fc83__c32_aux.bin",
+      "size": 16400,
+      "sha256": "fdfc2b4366de48cbc2a53712618c37b7dd69419d732563531b4cb67b09a3fc83"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/fe4583c410cc2ce735ea4bd90b27b599ba4829119332e712d6503b6cf0b6cdf5__swin_53_weights_finaltile.fp16.bin",
+      "size": 1312288,
+      "sha256": "fe4583c410cc2ce735ea4bd90b27b599ba4829119332e712d6503b6cf0b6cdf5"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/cold/ffe13e48d3cf4eb5241d3deb21f119cae888a1ab6af3212b7e1dda7adf816049__ioport_0_ioport_pack.fp16.bin",
+      "size": 34656,
+      "sha256": "ffe13e48d3cf4eb5241d3deb21f119cae888a1ab6af3212b7e1dda7adf816049"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/01a2de7677c4d83c3d05925d002d4235d4fc8a9796d24fb28d31688b710bf9e5__f04-dc5f1634de7e-a770.spv",
+      "size": 34528,
+      "sha256": "01a2de7677c4d83c3d05925d002d4235d4fc8a9796d24fb28d31688b710bf9e5"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/03c09a0e9f4e7e90428593412bd55be4247e02e400e4af69d5966399b65ffee9__f18-12569d767adf-a770.spv",
+      "size": 28388,
+      "sha256": "03c09a0e9f4e7e90428593412bd55be4247e02e400e4af69d5966399b65ffee9"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/076903739f5b82c561aa8cfd2df708cc361ef6df00b3b1b9d7391f4430db80f1__f13-bc629c9b8e24-a770.spv",
+      "size": 9248,
+      "sha256": "076903739f5b82c561aa8cfd2df708cc361ef6df00b3b1b9d7391f4430db80f1"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/0c5a9365094e45b7073d521c5363071603ae97af1a11ca7f6274c448dd232f6a__f10-228dee8a437d-a770.spv",
+      "size": 57856,
+      "sha256": "0c5a9365094e45b7073d521c5363071603ae97af1a11ca7f6274c448dd232f6a"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/0de78f3f8407db1a526f765a422eaed5a1c81196f365fafa33c7b3b17077ac7b__f10-l2-q8.spv",
+      "size": 42996,
+      "sha256": "0de78f3f8407db1a526f765a422eaed5a1c81196f365fafa33c7b3b17077ac7b"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/0e139b0b214b28de84e89bac3b414a9492ba748e3741b86e874d57ffac9e4ca6__f13-e8747d59afef-a770.spv",
+      "size": 12588,
+      "sha256": "0e139b0b214b28de84e89bac3b414a9492ba748e3741b86e874d57ffac9e4ca6"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/1550b0db0bb720294ad3f474a2181527ea97e78bb417cdcb47dcd70baf31f7c3__f15-q8-axis.spv",
+      "size": 33240,
+      "sha256": "1550b0db0bb720294ad3f474a2181527ea97e78bb417cdcb47dcd70baf31f7c3"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/1686a782b45c2d1fdfd76a432f1666df373daeb06dffd0c0bed1265c06f3bff3__production-f04-958c9719869c.spv",
+      "size": 28816,
+      "sha256": "1686a782b45c2d1fdfd76a432f1666df373daeb06dffd0c0bed1265c06f3bff3"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/187bb7e722b42a8d4bca3b7f75a53ea751f7ce18385ebf62e13d1ded07fab8da__f03-06844a2eaca3-a770.spv",
+      "size": 17428,
+      "sha256": "187bb7e722b42a8d4bca3b7f75a53ea751f7ce18385ebf62e13d1ded07fab8da"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/1d9003468817837f9fd80330fa12f7b63892c88b56ed66f7bad6179d1990bb92__production-f18-ffde3c3d2379.spv",
+      "size": 15820,
+      "sha256": "1d9003468817837f9fd80330fa12f7b63892c88b56ed66f7bad6179d1990bb92"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/24e73fd426bb4b4a137deb9f23385922bc2dcc36398655aaadf0a8b3eff50c6b__flags-f18-eb82244a26dc.spv",
+      "size": 16968,
+      "sha256": "24e73fd426bb4b4a137deb9f23385922bc2dcc36398655aaadf0a8b3eff50c6b"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/251fc3812c6dac7065d71956d7673ab66b15778291f95f1ff72181b95cb67184__production-f18-af74ba2043c4.spv",
+      "size": 15916,
+      "sha256": "251fc3812c6dac7065d71956d7673ab66b15778291f95f1ff72181b95cb67184"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/2a56f5c5b3edfe7e0dd11ab39c3cf72ad1cd24e22159526665d1d219542b6bfc__f09-l1-n32-a770.spv",
+      "size": 16368,
+      "sha256": "2a56f5c5b3edfe7e0dd11ab39c3cf72ad1cd24e22159526665d1d219542b6bfc"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/2ea95a1d678bb2af065f2b402e824717a86e3df445866ddf08479acf98f0ad27__f05-3c26fc5338aa-a770.spv",
+      "size": 37340,
+      "sha256": "2ea95a1d678bb2af065f2b402e824717a86e3df445866ddf08479acf98f0ad27"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/2ff362800c1c984439551259b54185b942b8a4f8133c6d5c5e073fbffbbb83e1__production-f04-dc5f1634de7e.spv",
+      "size": 27932,
+      "sha256": "2ff362800c1c984439551259b54185b942b8a4f8133c6d5c5e073fbffbbb83e1"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/340096e089167ffc5a6b2566e5590ac450003a1c9e3143688924487cc4b51cf1__production-f14-72e2df7c7b1e.spv",
+      "size": 24360,
+      "sha256": "340096e089167ffc5a6b2566e5590ac450003a1c9e3143688924487cc4b51cf1"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/3959cd8b245616f898542a2298e5c26eda8799e1ac7d6d38b8afb629a726360e__flags-f18-c27fa8c9e2e1.spv",
+      "size": 16352,
+      "sha256": "3959cd8b245616f898542a2298e5c26eda8799e1ac7d6d38b8afb629a726360e"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/3da3568698bb203fd39286bbd9d8ccf1c5c1274e491c3c803567fb6a121e244c__production-f07-e45c8204c243.spv",
+      "size": 46480,
+      "sha256": "3da3568698bb203fd39286bbd9d8ccf1c5c1274e491c3c803567fb6a121e244c"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/4049e3e7a39d755a65716c418f28174220c552b2669afec8f8b6a4e411b44968__production-f07-af2304e5c6e5.spv",
+      "size": 32896,
+      "sha256": "4049e3e7a39d755a65716c418f28174220c552b2669afec8f8b6a4e411b44968"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/5043e3cf989783f9f7b6d80c0a9ff8ca5417add5bcbaf3802845c5f7cc15f3e7__production-f18-12569d767adf.spv",
+      "size": 32000,
+      "sha256": "5043e3cf989783f9f7b6d80c0a9ff8ca5417add5bcbaf3802845c5f7cc15f3e7"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/5465a87ee1619c0666a9318fdac60669dbd6207018e762a68c13c09774e1a055__production-f13-e8747d59afef.spv",
+      "size": 11508,
+      "sha256": "5465a87ee1619c0666a9318fdac60669dbd6207018e762a68c13c09774e1a055"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/588463e05a6496868d964453ca2f81638fc9d7be5ed8f50a79b0a8ce839b1a93__f18-eb82244a26dc-a770.spv",
+      "size": 19468,
+      "sha256": "588463e05a6496868d964453ca2f81638fc9d7be5ed8f50a79b0a8ce839b1a93"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/5b14b9a3c4e94dc4fdb4c84e43a475a8aacd463998ce40a8322e3b54d21e1c41__f21-b49ee2a8ef02.spv",
+      "size": 19456,
+      "sha256": "5b14b9a3c4e94dc4fdb4c84e43a475a8aacd463998ce40a8322e3b54d21e1c41"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/5c40b71312da57c41e0ff12247df0257d939cf3ba5ab497ecfa667f34f5c4b40__f19-7f1ad115cb46-a770.spv",
+      "size": 48428,
+      "sha256": "5c40b71312da57c41e0ff12247df0257d939cf3ba5ab497ecfa667f34f5c4b40"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/5f1a6a5ce0432bba87d56a76b9984c8d3f937d8f1a1ad5aa4eae733b04d9d360__production-f04-8aa2595a969b.spv",
+      "size": 28724,
+      "sha256": "5f1a6a5ce0432bba87d56a76b9984c8d3f937d8f1a1ad5aa4eae733b04d9d360"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/601e9c467492690d9f713256924805585931634f7660ddf4d46f0d90c833c7af__f05-236aad961967-a770.spv",
+      "size": 37052,
+      "sha256": "601e9c467492690d9f713256924805585931634f7660ddf4d46f0d90c833c7af"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/61f793f17d062b51fee0f24ed43649e57196d45178ec62904bf5dc816ce54c9d__f06-7c839f246426-a770.spv",
+      "size": 18668,
+      "sha256": "61f793f17d062b51fee0f24ed43649e57196d45178ec62904bf5dc816ce54c9d"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/62d4495bf7bf98be8e7c0d25d9c66d09067b0bb553ef09f1216c8807cbb52c44__production-f05-77c63dc928ba.spv",
+      "size": 54136,
+      "sha256": "62d4495bf7bf98be8e7c0d25d9c66d09067b0bb553ef09f1216c8807cbb52c44"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/66e9599fdec1d0b8ff29c9fe346a90a1f5a11e586589616366e3e94f039c60e7__production-f15-q8-axis.spv",
+      "size": 32892,
+      "sha256": "66e9599fdec1d0b8ff29c9fe346a90a1f5a11e586589616366e3e94f039c60e7"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/670035039768f2dc66b7df227a63c587618f9724ad5fe3e2bf288eada7d334ac__f18-af74ba2043c4-a770.spv",
+      "size": 18332,
+      "sha256": "670035039768f2dc66b7df227a63c587618f9724ad5fe3e2bf288eada7d334ac"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/6b551aae4ca710e29d2d1209641b4f8b89149a974561ca1858d98d2d914cc97f__f20-215aca679aaa-a770.spv",
+      "size": 51700,
+      "sha256": "6b551aae4ca710e29d2d1209641b4f8b89149a974561ca1858d98d2d914cc97f"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/6db2fd2d9dd62b554860e81653178b0ad7b78a3cde42dcb121dd192c288f2b31__f01-c12c0f9d6e04-a770.spv",
+      "size": 76052,
+      "sha256": "6db2fd2d9dd62b554860e81653178b0ad7b78a3cde42dcb121dd192c288f2b31"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/70931180581a04d3b3582ee10e2acef90a367fe6c6adf9ece30cd0fad85936de__f12-7407f93cd518-a770.spv",
+      "size": 10440,
+      "sha256": "70931180581a04d3b3582ee10e2acef90a367fe6c6adf9ece30cd0fad85936de"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/71263f26e145b2c2083c419de3d22964ca41edf1e490a58ac9c2d2b3ca1ccd3e__f02-4c034a532ce6-a770.spv",
+      "size": 48600,
+      "sha256": "71263f26e145b2c2083c419de3d22964ca41edf1e490a58ac9c2d2b3ca1ccd3e"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/71bcf976ccf2380f9f7b20d795ee5dd870db16114f22392e24a92fdd4c671817__f07-da0ee2d2f81b-a770.spv",
+      "size": 31528,
+      "sha256": "71bcf976ccf2380f9f7b20d795ee5dd870db16114f22392e24a92fdd4c671817"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/7604aceb9329a74a2f80fc4c51549abea9ee2856706387cdcb9f3f93b6d6608c__f12-d9f2ac3eb45e-a770.spv",
+      "size": 14212,
+      "sha256": "7604aceb9329a74a2f80fc4c51549abea9ee2856706387cdcb9f3f93b6d6608c"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/7a1319889095424aff2ac25d6916c529beea016ad5b138d9c5f90584b7a12e9d__production-f10-l2-q8.spv",
+      "size": 42496,
+      "sha256": "7a1319889095424aff2ac25d6916c529beea016ad5b138d9c5f90584b7a12e9d"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/7bc5435a30b36854e3b5a8d0ed025da6c57ae6725856deb5b7ff2fe1a9636938__flags-f19-7f1ad115cb46.spv",
+      "size": 137176,
+      "sha256": "7bc5435a30b36854e3b5a8d0ed025da6c57ae6725856deb5b7ff2fe1a9636938"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/7c872679f86f369cc167046ffe63d7c792bf2841e0cf870eaf67aafc32e20836__c64-attention-wo-a770.spv",
+      "size": 47380,
+      "sha256": "7c872679f86f369cc167046ffe63d7c792bf2841e0cf870eaf67aafc32e20836"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/80aa00e976ba5c3348661dc0bdc5ae24a62d494888c61a067817f07fbbb814e2__f18-572009f4c09f-a770.spv",
+      "size": 22084,
+      "sha256": "80aa00e976ba5c3348661dc0bdc5ae24a62d494888c61a067817f07fbbb814e2"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/8b5d14001f48f716f4156da7b4e68f79afeccad094cccfafa0307687d0700cf4__f18-c690b9aa292b-a770.spv",
+      "size": 15852,
+      "sha256": "8b5d14001f48f716f4156da7b4e68f79afeccad094cccfafa0307687d0700cf4"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/8c96a02361201acb3fe7f39ac79809a5c2b1389a15690902a88ac17f9d0e9e98__production-f20-215aca679aaa.spv",
+      "size": 70384,
+      "sha256": "8c96a02361201acb3fe7f39ac79809a5c2b1389a15690902a88ac17f9d0e9e98"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/8d7d03250f7f7f779bcde2971a7c2bd7b7753e59b059150a9ec7dc4f84109e53__production-f09-p2-m16-reuse.spv",
+      "size": 25256,
+      "sha256": "8d7d03250f7f7f779bcde2971a7c2bd7b7753e59b059150a9ec7dc4f84109e53"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/8ecfe45fb78f8354946490e678a918fdbcdefb160b685aa9dee7cc1108e952b9__f08-32291c7ea61b-a770.spv",
+      "size": 29344,
+      "sha256": "8ecfe45fb78f8354946490e678a918fdbcdefb160b685aa9dee7cc1108e952b9"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/9626078e239ef9ff9f26b98414b967c4025053ac083cdc5ab83ad040628548ba__f04-8aa2595a969b-a770.spv",
+      "size": 35304,
+      "sha256": "9626078e239ef9ff9f26b98414b967c4025053ac083cdc5ab83ad040628548ba"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/985e01c092dfa250808ceac1fd6f413874a7eade5c45ceb007cb289b616cf2a2__flags-f18-c690b9aa292b.spv",
+      "size": 13352,
+      "sha256": "985e01c092dfa250808ceac1fd6f413874a7eade5c45ceb007cb289b616cf2a2"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/9d38dd3ef25f38701e0e3e4c065f7273c6c02d69f6e5ed051d6b84e1cfcca028__f06-8f592cf9576f-a770.spv",
+      "size": 16720,
+      "sha256": "9d38dd3ef25f38701e0e3e4c065f7273c6c02d69f6e5ed051d6b84e1cfcca028"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/a4a7f623d6ac207c9053cc9156134643ebd7d6f972a9976eead79473cc650dd6__f17-8f3be14045d6-a770.spv",
+      "size": 16212,
+      "sha256": "a4a7f623d6ac207c9053cc9156134643ebd7d6f972a9976eead79473cc650dd6"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/a4fc47d904ff2d39df6896676838c64c2c32211589ab311ac7eb4646a053cc02__flags-f17-8f3be14045d6.spv",
+      "size": 15256,
+      "sha256": "a4fc47d904ff2d39df6896676838c64c2c32211589ab311ac7eb4646a053cc02"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/a5aeb6a56f864efbe3946ccb8ac70e4f911d392bb6c396af912ddde0339eebd8__f09-a5aeb6a56f86.spv",
+      "size": 11708,
+      "sha256": "a5aeb6a56f864efbe3946ccb8ac70e4f911d392bb6c396af912ddde0339eebd8"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/aae2555f3d082340f479d29a19d8bcd5df8befce3fdf38c37f68de217d10c815__flags-f13-bc629c9b8e24.spv",
+      "size": 20960,
+      "sha256": "aae2555f3d082340f479d29a19d8bcd5df8befce3fdf38c37f68de217d10c815"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/ac0a245bcb78376a04792906853dcb537b02e96d12e32f77242fa7e12772e1ca__production-f05-3c26fc5338aa.spv",
+      "size": 66016,
+      "sha256": "ac0a245bcb78376a04792906853dcb537b02e96d12e32f77242fa7e12772e1ca"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/b66083128848b5df8d8cb16cd74e41a8f5d1ecad5979520ec68c47bca94e25d4__f11-cc70e2d68b85-a770.spv",
+      "size": 14816,
+      "sha256": "b66083128848b5df8d8cb16cd74e41a8f5d1ecad5979520ec68c47bca94e25d4"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/bab705fa40c959e5fba979e4e15cdfff7f22ed00741a3695c95f11344af18486__flags-production-f20-215aca679aaa.spv",
+      "size": 70160,
+      "sha256": "bab705fa40c959e5fba979e4e15cdfff7f22ed00741a3695c95f11344af18486"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/bd93203048180682b3fa924246be92d97d913b640a857376ae83d468de1bcba6__production-f18-47b20f2fe57d.spv",
+      "size": 16164,
+      "sha256": "bd93203048180682b3fa924246be92d97d913b640a857376ae83d468de1bcba6"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/bf46c3361e37fa25191bd269cacb1dc1f98b456b1bd24d6b6bcc4dea6bffdc40__f18-47b20f2fe57d-a770.spv",
+      "size": 18744,
+      "sha256": "bf46c3361e37fa25191bd269cacb1dc1f98b456b1bd24d6b6bcc4dea6bffdc40"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/c0b4cd5139d7f63e22581cfbef5c474cf7e553c600b6c9a670b2302c14acc8b3__f04-958c9719869c-a770.spv",
+      "size": 35412,
+      "sha256": "c0b4cd5139d7f63e22581cfbef5c474cf7e553c600b6c9a670b2302c14acc8b3"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/c44676236a8eabdfa5d3ad1a278a908574b17ec878b532e3cc9cc90974ec58f8__f15-c9971af497d2-a770.spv",
+      "size": 42772,
+      "sha256": "c44676236a8eabdfa5d3ad1a278a908574b17ec878b532e3cc9cc90974ec58f8"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/c95421ac46303f67a0fc556d41d186758090fb10454221e6219d079db1e3480f__f05-77c63dc928ba-a770.spv",
+      "size": 37144,
+      "sha256": "c95421ac46303f67a0fc556d41d186758090fb10454221e6219d079db1e3480f"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/cfb63292b52fd2ff899c5536c015d722a01a367ad1a073a4c5bf963f4ecf05aa__f07-e45c8204c243-a770.spv",
+      "size": 34136,
+      "sha256": "cfb63292b52fd2ff899c5536c015d722a01a367ad1a073a4c5bf963f4ecf05aa"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/d2364a42f8155bebb9435070d609f81b7c719960f74b76cf826685bca05b5d59__production-f06-7c839f246426.spv",
+      "size": 16220,
+      "sha256": "d2364a42f8155bebb9435070d609f81b7c719960f74b76cf826685bca05b5d59"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/d5ae08576faa920979fcc1d5fd3ca483e0124c4ef2e325a290637338603d2f73__f18-542231a6d6f7-a770.spv",
+      "size": 28568,
+      "sha256": "d5ae08576faa920979fcc1d5fd3ca483e0124c4ef2e325a290637338603d2f73"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/d9de637be4e6df4390a8d6c25af0ec20228dba1a4d75e9e6d6a16056888ebdc8__production-f18-572009f4c09f.spv",
+      "size": 22952,
+      "sha256": "d9de637be4e6df4390a8d6c25af0ec20228dba1a4d75e9e6d6a16056888ebdc8"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/e273ee6440b8724deeaaf67781075ee1c33a75354ed22f4775ccd84e00217c41__production-f18-542231a6d6f7.spv",
+      "size": 32044,
+      "sha256": "e273ee6440b8724deeaaf67781075ee1c33a75354ed22f4775ccd84e00217c41"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/e3316538946e89c31fd3d9c47ec0771cb42fa57d1a94a2aed30c136c3ed42688__flags-f03-06844a2eaca3.spv",
+      "size": 17856,
+      "sha256": "e3316538946e89c31fd3d9c47ec0771cb42fa57d1a94a2aed30c136c3ed42688"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/e7053bce2932c589ca366b722276ea028005e15ee3b065113112d2d4dd8461f7__f18-ffde3c3d2379-a770.spv",
+      "size": 18504,
+      "sha256": "e7053bce2932c589ca366b722276ea028005e15ee3b065113112d2d4dd8461f7"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/ea7f13ce0bd29bbe7b36f85c9977481742f8ea27618698e435c34cfab4df503c__f09-p2-m16-reuse.spv",
+      "size": 25424,
+      "sha256": "ea7f13ce0bd29bbe7b36f85c9977481742f8ea27618698e435c34cfab4df503c"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/eb39bd4d8830828cfb2b455236f16438c2c5805f9887f37db175859d6f60dc40__f18-c27fa8c9e2e1-a770.spv",
+      "size": 19044,
+      "sha256": "eb39bd4d8830828cfb2b455236f16438c2c5805f9887f37db175859d6f60dc40"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/eccc7bc21a0ed9a50729856d363679dba909b75b773958efe5f109854914b62b__production-f06-8f592cf9576f.spv",
+      "size": 13872,
+      "sha256": "eccc7bc21a0ed9a50729856d363679dba909b75b773958efe5f109854914b62b"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/f07ac39a7aaf2ec864998bfe6152bae3a4153e360a3a3790742a3663ec18c055__f14-72e2df7c7b1e-a770.spv",
+      "size": 15636,
+      "sha256": "f07ac39a7aaf2ec864998bfe6152bae3a4153e360a3a3790742a3663ec18c055"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/f0f97fdb02e7fa12f6b184023d1f2ae47388e86bcc2fd92fd931d9c9636ef41c__production-f05-236aad961967.spv",
+      "size": 87268,
+      "sha256": "f0f97fdb02e7fa12f6b184023d1f2ae47388e86bcc2fd92fd931d9c9636ef41c"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/fa2a85fca9527c12368a6749240a7290b0a5153f0213539074ce79c8367544bb__f16-55e04be51248-a770.spv",
+      "size": 9248,
+      "sha256": "fa2a85fca9527c12368a6749240a7290b0a5153f0213539074ce79c8367544bb"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/fbda9dc659c956020630924d35c4e8c65400fdd5b70eea4ee93634c820877753__f07-af2304e5c6e5-a770.spv",
+      "size": 30904,
+      "sha256": "fbda9dc659c956020630924d35c4e8c65400fdd5b70eea4ee93634c820877753"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/history-f01.spv",
+      "size": 76756,
+      "sha256": "5690f58d887342f5321e37b743f4d9e658a99b933595783e393965072d9cd39a"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/history-f21.spv",
+      "size": 20448,
+      "sha256": "f417ecfe88c641230842c193bacdedfd4fe97fd0ebca5099644ef06dd2544d68"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/port_network_bridge_gather.spv",
+      "size": 3828,
+      "sha256": "57172d059b7894b2bbc7179288eef9758b382e63eaaa5cf395ddde058281e510"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/port_network_bridge_low_gather.spv",
+      "size": 11028,
+      "sha256": "51396246655d56a30bcc34f4926b734d0a812562a1daed3e2c486d2f501e7b4b"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/port_network_bridge_low_scatter.spv",
+      "size": 10620,
+      "sha256": "5da4f6a1a46e56baf3e49973fc69cdc679c89a1178714afb71120cabc67df85d"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/port_network_bridge_low_scatter32.spv",
+      "size": 10396,
+      "sha256": "c0d90748763496dd84a5d6145a9b506b588a57f70ee19dc819b9fd33ba6d5ded"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/port_network_bridge_scatter.spv",
+      "size": 5292,
+      "sha256": "4a782aaa36b54d529555e57bd27a7780c3fa10760acaa5bae113343e400d9fa7"
+    },
+    {
+      "path": "payload/nr-intel/full/assets/spv/port_network_bridge_scatter32.spv",
+      "size": 2176,
+      "sha256": "5a40a073da790c371c39f052f1f83848401c8b2afd60a47b39001125b73a8582"
+    },
+    {
+      "path": "payload/nr-intel/full/manifest/port_network_manifest.json",
+      "size": 65687,
+      "sha256": "f97c076dc8ed3515b60be3b41bf1eeee4669ad5ac4c61fa524819f47503f4b43"
+    },
+    {
+      "path": "payload/nr-intel/full/manifest/port_network_runtime.txt",
+      "size": 151199,
+      "sha256": "d4e14cb287b53b485239dd2764a1f971cc089c9267241d11596e12e91c963a6d"
+    },
+    {
+      "path": "payload/nr-intel/full/nrvk_bridge.dll",
+      "size": 646144,
+      "sha256": "0ec173d66c170d5c5270467f8788f2416e15a569b75f47010465168c1f8839c8"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/cold/02b772f4804fb015aa57f0e94b59c9eae94a512a52874d7c0b81037f4469f22a__c64_aux.bin",
+      "size": 32784,
+      "sha256": "02b772f4804fb015aa57f0e94b59c9eae94a512a52874d7c0b81037f4469f22a"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/cold/04e8aa568ee1e962dce19ec7ddb72cad6dad01eba48ea9498b1900f6c04848b5__vit_scales.fp32.bin",
+      "size": 128,
+      "sha256": "04e8aa568ee1e962dce19ec7ddb72cad6dad01eba48ea9498b1900f6c04848b5"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/cold/19f539ec9add7724ff4f108aea787a2f1f7a9103115ef3c52b66544af1b408cc__vit_weights.fp16.bin",
+      "size": 25169920,
+      "sha256": "19f539ec9add7724ff4f108aea787a2f1f7a9103115ef3c52b66544af1b408cc"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/cold/1b55ec59d7a74876eb0ac1107ee7a95ad6838c1f9ff88ed685c7ab37aa24f15f__swin_25_weights.fp16.bin",
+      "size": 361488,
+      "sha256": "1b55ec59d7a74876eb0ac1107ee7a95ad6838c1f9ff88ed685c7ab37aa24f15f"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/cold/1dd6c0d4d3cff57d44310b9e5124aea004688c76b0f81b03a0debe7741780cfd__ioport_2_ioport_pack.fp16.bin",
+      "size": 37632,
+      "sha256": "1dd6c0d4d3cff57d44310b9e5124aea004688c76b0f81b03a0debe7741780cfd"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/cold/1edde10841edf39f1a9b30b5a1deb74bcdbfbfbf77954a2a359b3f681f0a4580__c256_aux.bin",
+      "size": 131104,
+      "sha256": "1edde10841edf39f1a9b30b5a1deb74bcdbfbfbf77954a2a359b3f681f0a4580"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/cold/213c645fdeba73fc6c257e5fc15f05a20352670d36da96d8f0d42b4005957619__vit_scales.fp32.bin",
+      "size": 128,
+      "sha256": "213c645fdeba73fc6c257e5fc15f05a20352670d36da96d8f0d42b4005957619"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/cold/226f5425b1af62e616f2903bcd8032325f561e2241a28e2cac523b7e7c8b6aa7__vit_weights.fp16.bin",
+      "size": 25169920,
+      "sha256": "226f5425b1af62e616f2903bcd8032325f561e2241a28e2cac523b7e7c8b6aa7"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/cold/22ce4b938e07ca052c833948bb40d21eadc9dfe20aca701f0d62b772df71bd7a__vit_scales.fp32.bin",
+      "size": 128,
+      "sha256": "22ce4b938e07ca052c833948bb40d21eadc9dfe20aca701f0d62b772df71bd7a"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/cold/275ff09182e4dbceb17b55745624860452c27720ef749b2ed09e486f2c9d4e75__swin_4_weights.fp16.bin",
+      "size": 107024,
+      "sha256": "275ff09182e4dbceb17b55745624860452c27720ef749b2ed09e486f2c9d4e75"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/cold/2957b65ac7e344db53704973634cb0efd3cc7c141eb40349a7c020597acc23b1__vit_scales.fp32.bin",
+      "size": 128,
+      "sha256": "2957b65ac7e344db53704973634cb0efd3cc7c141eb40349a7c020597acc23b1"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/cold/2bd73e8c9c03db8a70e2d75d8f0e4be8d5b279f848b90aeaf0e54007321cc9e6__swin_1_weights.fp16.bin",
+      "size": 33296,
+      "sha256": "2bd73e8c9c03db8a70e2d75d8f0e4be8d5b279f848b90aeaf0e54007321cc9e6"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/cold/2d06f6d00cc2e8450d8bdf689a60a308be14cbc31a7a220c7a7e52090d6f98e4__split16_b10_weights.fp16.bin",
+      "size": 4720640,
+      "sha256": "2d06f6d00cc2e8450d8bdf689a60a308be14cbc31a7a220c7a7e52090d6f98e4"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/cold/2e9b98382f85cf7f63293642e90bb41107710d692d9778a563baf0cc62432323__c64_aux.bin",
+      "size": 32784,
+      "sha256": "2e9b98382f85cf7f63293642e90bb41107710d692d9778a563baf0cc62432323"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/cold/3118d586e825df9c8a2251b3bce606755949c47a10605c709b37870f9b941650__c64_aux.bin",
+      "size": 32784,
+      "sha256": "3118d586e825df9c8a2251b3bce606755949c47a10605c709b37870f9b941650"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/cold/340f1dab76ce55f0b89e4826ed91981518d491a2a643469c8b4af67a52df24bb__swin_28_weights.fp16.bin",
+      "size": 33296,
+      "sha256": "340f1dab76ce55f0b89e4826ed91981518d491a2a643469c8b4af67a52df24bb"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/cold/35b32940985141099dc1d5637da31375979cf8f6f8bea6003cb11f58e30b06f8__c256_aux.bin",
+      "size": 131104,
+      "sha256": "35b32940985141099dc1d5637da31375979cf8f6f8bea6003cb11f58e30b06f8"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/cold/36d5b850cbb1f4c67c33c6f33c5585b00c36017474e2bfd780146e734a5cb669__swin_2_weights.fp16.bin",
+      "size": 33296,
+      "sha256": "36d5b850cbb1f4c67c33c6f33c5585b00c36017474e2bfd780146e734a5cb669"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/cold/372f374e3be8309588e60b050c7dd885c044e148ce625ff744c7abd1b85bdfe4__ioport_blend_scale.fp16.bin",
+      "size": 4,
+      "sha256": "372f374e3be8309588e60b050c7dd885c044e148ce625ff744c7abd1b85bdfe4"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/cold/3a7a8166845ce0b66ab1533f1357b023906aea6113b2a3b9f0b697a2e4188d3e__c128_aux.bin",
+      "size": 65552,
+      "sha256": "3a7a8166845ce0b66ab1533f1357b023906aea6113b2a3b9f0b697a2e4188d3e"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/cold/3c1a23d60fa7e295067d68ad6d28dca7e78ad016abc99bc79cfddd7ac1ddaaac__c32_aux.bin",
+      "size": 16400,
+      "sha256": "3c1a23d60fa7e295067d68ad6d28dca7e78ad016abc99bc79cfddd7ac1ddaaac"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/cold/3d3359b1984926e2e91e5f5be0682007d59b673d5799dd91bdb5e3edf323015d__swin_23_weights_finaltile.fp16.bin",
+      "size": 1312288,
+      "sha256": "3d3359b1984926e2e91e5f5be0682007d59b673d5799dd91bdb5e3edf323015d"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/cold/407ea8d524e98135595be2f13414582eecd1084733437e756ca3b0171a9cd5f5__ioport_4_ioport_pack.fp16.bin",
+      "size": 123648,
+      "sha256": "407ea8d524e98135595be2f13414582eecd1084733437e756ca3b0171a9cd5f5"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/cold/46e5817dc7454e11eadf13b11119d3ef5c751d87c10effead8847dd2785980d9__split16_b21_weights.fp16.bin",
+      "size": 3672064,
+      "sha256": "46e5817dc7454e11eadf13b11119d3ef5c751d87c10effead8847dd2785980d9"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/cold/48e44692974349cbce23ad0db38e96b3abc0ecbfde9cfe42d824cf6042ec920d__vit_scales.fp32.bin",
+      "size": 128,
+      "sha256": "48e44692974349cbce23ad0db38e96b3abc0ecbfde9cfe42d824cf6042ec920d"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/cold/496083b5a79c7bf1bcd90e7febadd4cdb6b5efeba198441d4cca80dd6101e4f4__swin_8_weights.fp16.bin",
+      "size": 1312032,
+      "sha256": "496083b5a79c7bf1bcd90e7febadd4cdb6b5efeba198441d4cca80dd6101e4f4"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/cold/54d858d31591209f82662f4f03de65d96e4a816849a4d1f7e560c246e1778c82__vit_weights.fp16.bin",
+      "size": 25169920,
+      "sha256": "54d858d31591209f82662f4f03de65d96e4a816849a4d1f7e560c246e1778c82"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/cold/57b90e9a1231f584b0112121e585d3de6ec0f58a292c3f28c05702d2ee0f2ab2__swin_5_weights.fp16.bin",
+      "size": 361488,
+      "sha256": "57b90e9a1231f584b0112121e585d3de6ec0f58a292c3f28c05702d2ee0f2ab2"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/cold/598ac01475fc04ba24aa6338dbcd17be9582b367bdf9e590bd8cfadcf363d152__split16_b20_weights.fp16.bin",
+      "size": 3672064,
+      "sha256": "598ac01475fc04ba24aa6338dbcd17be9582b367bdf9e590bd8cfadcf363d152"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/cold/60f56a512bd8e13616f7206d6bf3cf5292fcd8fbc28a1b8268c7ef1dfc4cbadb__c32_aux.bin",
+      "size": 16400,
+      "sha256": "60f56a512bd8e13616f7206d6bf3cf5292fcd8fbc28a1b8268c7ef1dfc4cbadb"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/cold/659588ba5c2afc037d0b931988fa53e104c29c7c74540e41bf4da5559f9eaf23__split16_aux.bin",
+      "size": 262208,
+      "sha256": "659588ba5c2afc037d0b931988fa53e104c29c7c74540e41bf4da5559f9eaf23"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/cold/664608c910b7b02976833230fb2e9c34a68b2adb60795bc72a871bbd74f317b1__vit_scales.fp32.bin",
+      "size": 128,
+      "sha256": "664608c910b7b02976833230fb2e9c34a68b2adb60795bc72a871bbd74f317b1"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/cold/6f77e14698ea2594c38edad847a87d1ba9cda1e4bd10b6037ff5978a4564b150__vit_weights.fp16.bin",
+      "size": 25169920,
+      "sha256": "6f77e14698ea2594c38edad847a87d1ba9cda1e4bd10b6037ff5978a4564b150"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/cold/77897841e75b328361864052b36f2116244a6e739d0f6737b04a26da8bc0a1e0__ioport_30_ioport_pack.fp16.bin",
+      "size": 35456,
+      "sha256": "77897841e75b328361864052b36f2116244a6e739d0f6737b04a26da8bc0a1e0"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/cold/7e78f38806fa6a273ebd77344bea9daa1eb301323fcc4e9f7a16a2376594f979__ioport_aux.f32.bin",
+      "size": 16400,
+      "sha256": "7e78f38806fa6a273ebd77344bea9daa1eb301323fcc4e9f7a16a2376594f979"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/cold/87dfcac74daf9fc855b5c60ec81665e21d4e18198fcab450fa74f07b089c9b8d__vit_scales.fp32.bin",
+      "size": 128,
+      "sha256": "87dfcac74daf9fc855b5c60ec81665e21d4e18198fcab450fa74f07b089c9b8d"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/cold/88fb2031819759c8735df21f1711d59721a29b767b97e99a08f2f1d06601101b__split16_aux.bin",
+      "size": 262208,
+      "sha256": "88fb2031819759c8735df21f1711d59721a29b767b97e99a08f2f1d06601101b"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/cold/8ca0fe148d48c6c9542a1bb0a4de27692357bb4b68ce1872a3792ad251fffbf4__c32_aux.bin",
+      "size": 16400,
+      "sha256": "8ca0fe148d48c6c9542a1bb0a4de27692357bb4b68ce1872a3792ad251fffbf4"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/cold/97cce231508c57cfae7c6ad8db5b38c8d6eaf19334afa89ffe9846bcec5ea888__swin_7_weights_finaltile.fp16.bin",
+      "size": 1312288,
+      "sha256": "97cce231508c57cfae7c6ad8db5b38c8d6eaf19334afa89ffe9846bcec5ea888"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/cold/9cc9b8d747ad819d8176867fda06e3e1d55e8e0be6f45b5d0a9ab62df25a7161__ioport_24_ioport_pack.fp16.bin",
+      "size": 427776,
+      "sha256": "9cc9b8d747ad819d8176867fda06e3e1d55e8e0be6f45b5d0a9ab62df25a7161"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/cold/a565f98743a84e57273edddca3614f22147beb70fd945e75c09688c7d9968b9e__split16_aux.bin",
+      "size": 262208,
+      "sha256": "a565f98743a84e57273edddca3614f22147beb70fd945e75c09688c7d9968b9e"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/cold/ab81f87092aaa0301d241703504659400c2fcd5dac728252d84126fdfb540c2b__ioport_0_ioport_pack.fp16.bin",
+      "size": 34656,
+      "sha256": "ab81f87092aaa0301d241703504659400c2fcd5dac728252d84126fdfb540c2b"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/cold/acaa4ccaf8b87e43043a3114274a5f77c87d58de75ee90aa30c49aff58e5a138__ioport_8_ioport_pack.fp16.bin",
+      "size": 1574400,
+      "sha256": "acaa4ccaf8b87e43043a3114274a5f77c87d58de75ee90aa30c49aff58e5a138"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/cold/b1efc9ede752f35ee90f9fa68336dbf42a4140004618248a09892b06a36c5e4c__swin_3_weights.fp16.bin",
+      "size": 107024,
+      "sha256": "b1efc9ede752f35ee90f9fa68336dbf42a4140004618248a09892b06a36c5e4c"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/cold/bc66304d0fa8716d3fdbc3560bac0644e1cf487ef926d72454a6f5973911779a__c32_aux.bin",
+      "size": 16400,
+      "sha256": "bc66304d0fa8716d3fdbc3560bac0644e1cf487ef926d72454a6f5973911779a"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/cold/bdc5ffa1b16c7395680cc20575bf337372efce245e03cdf41746433697c8d71e__swin_24_weights.fp16.bin",
+      "size": 361488,
+      "sha256": "bdc5ffa1b16c7395680cc20575bf337372efce245e03cdf41746433697c8d71e"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/cold/c229ede898362eacfa05065897c8de27269667a388610b2b15d4a87d9bcae0a8__c128_aux.bin",
+      "size": 65552,
+      "sha256": "c229ede898362eacfa05065897c8de27269667a388610b2b15d4a87d9bcae0a8"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/cold/c63c41ba4ac55273d006191f92a04c67c6b6b68032efa91d89edefaab04e9c2c__swin_6_weights.fp16.bin",
+      "size": 361232,
+      "sha256": "c63c41ba4ac55273d006191f92a04c67c6b6b68032efa91d89edefaab04e9c2c"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/cold/c9bf9180aa14040b1bbd7a64ab6d020f7bd99f4c42cd151257525ac329303551__c64_aux.bin",
+      "size": 32784,
+      "sha256": "c9bf9180aa14040b1bbd7a64ab6d020f7bd99f4c42cd151257525ac329303551"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/cold/cb41883e21a734c22acc8da90476424ccb3b8716436c85509e9b9a255b7fff04__c256_aux.bin",
+      "size": 131104,
+      "sha256": "cb41883e21a734c22acc8da90476424ccb3b8716436c85509e9b9a255b7fff04"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/cold/cf93144771c3944a3dfc014c94528bac294dbdd8eb2f316dfbd8ae87149116c1__swin_22_weights_finaltile.fp16.bin",
+      "size": 1312288,
+      "sha256": "cf93144771c3944a3dfc014c94528bac294dbdd8eb2f316dfbd8ae87149116c1"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/cold/d09bd6f5f180694baf75b7dc07d5482c54f8dff5de83678ff77386b43a219bd8__split16_b9_weights.fp16.bin",
+      "size": 3672064,
+      "sha256": "d09bd6f5f180694baf75b7dc07d5482c54f8dff5de83678ff77386b43a219bd8"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/cold/d2e4783272684e4550cda958eab2006a59bf1426e207423b5136f23c214eb356__vit_weights.fp16.bin",
+      "size": 25169920,
+      "sha256": "d2e4783272684e4550cda958eab2006a59bf1426e207423b5136f23c214eb356"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/cold/d36918bd4115c3e83caad156f9cdf7c44b2a4f42c105b599ccc093c6509ea23a__ioport_19_ioport_pack.fp16.bin",
+      "size": 1049600,
+      "sha256": "d36918bd4115c3e83caad156f9cdf7c44b2a4f42c105b599ccc093c6509ea23a"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/cold/d9c7d49d66a9cd95c6df5f934c5d30d3a7bd69dc60f7462bdfe882b847b39780__ioport_26_ioport_pack.fp16.bin",
+      "size": 124032,
+      "sha256": "d9c7d49d66a9cd95c6df5f934c5d30d3a7bd69dc60f7462bdfe882b847b39780"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/cold/dbec384d013bb7e5c8aa3b44c481b86b739e7a00b9ea2287d182eb1d356b8a96__c128_aux.bin",
+      "size": 65552,
+      "sha256": "dbec384d013bb7e5c8aa3b44c481b86b739e7a00b9ea2287d182eb1d356b8a96"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/cold/dc99ba2f9aafe7b9a78db52f849ee2e6fbd54a1ba4d8bafb655843f0745f4ff5__vit_weights.fp16.bin",
+      "size": 25169920,
+      "sha256": "dc99ba2f9aafe7b9a78db52f849ee2e6fbd54a1ba4d8bafb655843f0745f4ff5"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/cold/dc9dfe1ccbdfc85bf4d7ecaea3e62bd90c5bde8f1cd0630129f4a1d4717af220__vit_weights.fp16.bin",
+      "size": 25169920,
+      "sha256": "dc9dfe1ccbdfc85bf4d7ecaea3e62bd90c5bde8f1cd0630129f4a1d4717af220"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/cold/dcbf1f67be85b9674ca89231aa11ba1955a550292fa78ca4ce21407d1f797383__ioport_aux.f32.bin",
+      "size": 16400,
+      "sha256": "dcbf1f67be85b9674ca89231aa11ba1955a550292fa78ca4ce21407d1f797383"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/cold/e45f8943f4781bda065e0462d1dc98abe8fcb99ecfa2bcd1d0a14d0f28bdd85a__swin_27_weights.fp16.bin",
+      "size": 107024,
+      "sha256": "e45f8943f4781bda065e0462d1dc98abe8fcb99ecfa2bcd1d0a14d0f28bdd85a"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/cold/e4b704dc5772570304e1b211f3f0a4cea100c9213c41c2fc33b5bb74d3c7f1a0__c128_aux.bin",
+      "size": 65552,
+      "sha256": "e4b704dc5772570304e1b211f3f0a4cea100c9213c41c2fc33b5bb74d3c7f1a0"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/cold/ea5eb42b99a15f85a28c378017220accd46afada4506443e9060d18b3ac7e7ad__swin_29_weights.fp16.bin",
+      "size": 33296,
+      "sha256": "ea5eb42b99a15f85a28c378017220accd46afada4506443e9060d18b3ac7e7ad"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/cold/ead6a6de036e65dbd95d44dbb324a5ae1d5e03d62dfd6b61c62562243349d045__ioport_28_ioport_pack.fp16.bin",
+      "size": 37952,
+      "sha256": "ead6a6de036e65dbd95d44dbb324a5ae1d5e03d62dfd6b61c62562243349d045"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/cold/eb1c87dca3978bb2b34476bbd19ff95c0b307ee61d969ff023f62379a5926765__vit_weights.fp16.bin",
+      "size": 25169920,
+      "sha256": "eb1c87dca3978bb2b34476bbd19ff95c0b307ee61d969ff023f62379a5926765"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/cold/ebc9b69f3dccd46b595fb0612be868ea69dd88cfdc0deb42c62de00037fc5a75__vit_scales.fp32.bin",
+      "size": 128,
+      "sha256": "ebc9b69f3dccd46b595fb0612be868ea69dd88cfdc0deb42c62de00037fc5a75"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/cold/eece68140b290c961420a83952d6d2774042fca393fec40345d55efb8d0c9e38__swin_26_weights.fp16.bin",
+      "size": 107024,
+      "sha256": "eece68140b290c961420a83952d6d2774042fca393fec40345d55efb8d0c9e38"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/cold/f0b9d5c560ba6b3426b1d8566a0103dec65d7d2dc2fffdb9212b545c1c64264d__ioport_6_ioport_pack.fp16.bin",
+      "size": 427008,
+      "sha256": "f0b9d5c560ba6b3426b1d8566a0103dec65d7d2dc2fffdb9212b545c1c64264d"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/cold/f2af8508f30c2e0ae7e43ab0f7d1cef1307088eccd798431509876d37232cf41__split16_aux.bin",
+      "size": 262208,
+      "sha256": "f2af8508f30c2e0ae7e43ab0f7d1cef1307088eccd798431509876d37232cf41"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/cold/f8084c8b9611c8fd8ad8b557cec2b9d583d7115096f16d8a810915d98e3d352e__c256_aux.bin",
+      "size": 131104,
+      "sha256": "f8084c8b9611c8fd8ad8b557cec2b9d583d7115096f16d8a810915d98e3d352e"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/cold/fe6615fcd6f264ff394ae4f24d8cd57d9e0c299424902a710c50268cdbf463b1__ioport_22_ioport_pack.fp16.bin",
+      "size": 1575680,
+      "sha256": "fe6615fcd6f264ff394ae4f24d8cd57d9e0c299424902a710c50268cdbf463b1"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/01a2de7677c4d83c3d05925d002d4235d4fc8a9796d24fb28d31688b710bf9e5__small-next-f04-c256-plain-a770.spv",
+      "size": 34528,
+      "sha256": "01a2de7677c4d83c3d05925d002d4235d4fc8a9796d24fb28d31688b710bf9e5"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/03c09a0e9f4e7e90428593412bd55be4247e02e400e4af69d5966399b65ffee9__small-next-c3x-body128-plain-a770.spv",
+      "size": 28388,
+      "sha256": "03c09a0e9f4e7e90428593412bd55be4247e02e400e4af69d5966399b65ffee9"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/076903739f5b82c561aa8cfd2df708cc361ef6df00b3b1b9d7391f4430db80f1__small-sv-vit-contract-m64-a770.spv",
+      "size": 9248,
+      "sha256": "076903739f5b82c561aa8cfd2df708cc361ef6df00b3b1b9d7391f4430db80f1"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/0bce6823c384d1ec97ac885812016a39c23c8d44e7cb65b8a77b76113960ca27__small-next-c3x-pre64-plain-a770.spv",
+      "size": 17744,
+      "sha256": "0bce6823c384d1ec97ac885812016a39c23c8d44e7cb65b8a77b76113960ca27"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/0c5a9365094e45b7073d521c5363071603ae97af1a11ca7f6274c448dd232f6a__small-sv-l2-standard-a770.spv",
+      "size": 57856,
+      "sha256": "0c5a9365094e45b7073d521c5363071603ae97af1a11ca7f6274c448dd232f6a"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/0de78f3f8407db1a526f765a422eaed5a1c81196f365fafa33c7b3b17077ac7b__small-sv-l2-q8.spv",
+      "size": 42996,
+      "sha256": "0de78f3f8407db1a526f765a422eaed5a1c81196f365fafa33c7b3b17077ac7b"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/0e139b0b214b28de84e89bac3b414a9492ba748e3741b86e874d57ffac9e4ca6__small-sv-vit-expand-a770.spv",
+      "size": 12588,
+      "sha256": "0e139b0b214b28de84e89bac3b414a9492ba748e3741b86e874d57ffac9e4ca6"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/1550b0db0bb720294ad3f474a2181527ea97e78bb417cdcb47dcd70baf31f7c3__small-sv-vit-attention-q8.spv",
+      "size": 33240,
+      "sha256": "1550b0db0bb720294ad3f474a2181527ea97e78bb417cdcb47dcd70baf31f7c3"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/1686a782b45c2d1fdfd76a432f1666df373daeb06dffd0c0bed1265c06f3bff3__small-next-f04-c128-production.spv",
+      "size": 28816,
+      "sha256": "1686a782b45c2d1fdfd76a432f1666df373daeb06dffd0c0bed1265c06f3bff3"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/187bb7e722b42a8d4bca3b7f75a53ea751f7ce18385ebf62e13d1ded07fab8da__small-next-f03-plain-a770.spv",
+      "size": 17428,
+      "sha256": "187bb7e722b42a8d4bca3b7f75a53ea751f7ce18385ebf62e13d1ded07fab8da"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/1d9003468817837f9fd80330fa12f7b63892c88b56ed66f7bad6179d1990bb92__small-next-c3x-d2-c128-production.spv",
+      "size": 15820,
+      "sha256": "1d9003468817837f9fd80330fa12f7b63892c88b56ed66f7bad6179d1990bb92"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/24e73fd426bb4b4a137deb9f23385922bc2dcc36398655aaadf0a8b3eff50c6b__small-next-c3x-pre128-flags.spv",
+      "size": 16968,
+      "sha256": "24e73fd426bb4b4a137deb9f23385922bc2dcc36398655aaadf0a8b3eff50c6b"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/251fc3812c6dac7065d71956d7673ab66b15778291f95f1ff72181b95cb67184__small-next-c3x-d2-c64-production.spv",
+      "size": 15916,
+      "sha256": "251fc3812c6dac7065d71956d7673ab66b15778291f95f1ff72181b95cb67184"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/2a56f5c5b3edfe7e0dd11ab39c3cf72ad1cd24e22159526665d1d219542b6bfc__small-sv-l1-n32-a770.spv",
+      "size": 16368,
+      "sha256": "2a56f5c5b3edfe7e0dd11ab39c3cf72ad1cd24e22159526665d1d219542b6bfc"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/2ea95a1d678bb2af065f2b402e824717a86e3df445866ddf08479acf98f0ad27__small-next-f05-c128-plain-a770.spv",
+      "size": 37340,
+      "sha256": "2ea95a1d678bb2af065f2b402e824717a86e3df445866ddf08479acf98f0ad27"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/2ff362800c1c984439551259b54185b942b8a4f8133c6d5c5e073fbffbbb83e1__small-next-f04-c256-production.spv",
+      "size": 27932,
+      "sha256": "2ff362800c1c984439551259b54185b942b8a4f8133c6d5c5e073fbffbbb83e1"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/340096e089167ffc5a6b2566e5590ac450003a1c9e3143688924487cc4b51cf1__small-sv-production-vit-qkv.spv",
+      "size": 24360,
+      "sha256": "340096e089167ffc5a6b2566e5590ac450003a1c9e3143688924487cc4b51cf1"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/3ba2662a17f6dd80f8025316e3fd5faf72ddc2b928c5bc8247cdb09372a92389__small-next-f19-small-f2-plain-a770.spv",
+      "size": 51704,
+      "sha256": "3ba2662a17f6dd80f8025316e3fd5faf72ddc2b928c5bc8247cdb09372a92389"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/4049e3e7a39d755a65716c418f28174220c552b2669afec8f8b6a4e411b44968__small-next-f07-c128-production.spv",
+      "size": 32896,
+      "sha256": "4049e3e7a39d755a65716c418f28174220c552b2669afec8f8b6a4e411b44968"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/5043e3cf989783f9f7b6d80c0a9ff8ca5417add5bcbaf3802845c5f7cc15f3e7__small-next-c3x-body128-production.spv",
+      "size": 32000,
+      "sha256": "5043e3cf989783f9f7b6d80c0a9ff8ca5417add5bcbaf3802845c5f7cc15f3e7"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/5465a87ee1619c0666a9318fdac60669dbd6207018e762a68c13c09774e1a055__small-sv-production-vit-expand.spv",
+      "size": 11508,
+      "sha256": "5465a87ee1619c0666a9318fdac60669dbd6207018e762a68c13c09774e1a055"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/588463e05a6496868d964453ca2f81638fc9d7be5ed8f50a79b0a8ce839b1a93__small-next-c3x-pre128-plain-a770.spv",
+      "size": 19468,
+      "sha256": "588463e05a6496868d964453ca2f81638fc9d7be5ed8f50a79b0a8ce839b1a93"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/5b14b9a3c4e94dc4fdb4c84e43a475a8aacd463998ce40a8322e3b54d21e1c41__small-next-f21-plain.spv",
+      "size": 19456,
+      "sha256": "5b14b9a3c4e94dc4fdb4c84e43a475a8aacd463998ce40a8322e3b54d21e1c41"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/5f1a6a5ce0432bba87d56a76b9984c8d3f937d8f1a1ad5aa4eae733b04d9d360__small-next-f04-c64-production.spv",
+      "size": 28724,
+      "sha256": "5f1a6a5ce0432bba87d56a76b9984c8d3f937d8f1a1ad5aa4eae733b04d9d360"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/601e9c467492690d9f713256924805585931634f7660ddf4d46f0d90c833c7af__small-next-f05-c256-plain-a770.spv",
+      "size": 37052,
+      "sha256": "601e9c467492690d9f713256924805585931634f7660ddf4d46f0d90c833c7af"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/61f793f17d062b51fee0f24ed43649e57196d45178ec62904bf5dc816ce54c9d__small-next-f06-c128-plain-a770.spv",
+      "size": 18668,
+      "sha256": "61f793f17d062b51fee0f24ed43649e57196d45178ec62904bf5dc816ce54c9d"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/62d4495bf7bf98be8e7c0d25d9c66d09067b0bb553ef09f1216c8807cbb52c44__small-next-f05-c64-production.spv",
+      "size": 54136,
+      "sha256": "62d4495bf7bf98be8e7c0d25d9c66d09067b0bb553ef09f1216c8807cbb52c44"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/65bdb919a73b5f431ce6eb06560fe28d1670f7ab43ad03cbd1083df4b793c265__small-next-f07-c256-plain-a770.spv",
+      "size": 31484,
+      "sha256": "65bdb919a73b5f431ce6eb06560fe28d1670f7ab43ad03cbd1083df4b793c265"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/66e9599fdec1d0b8ff29c9fe346a90a1f5a11e586589616366e3e94f039c60e7__small-sv-production-vit-attention-q8.spv",
+      "size": 32892,
+      "sha256": "66e9599fdec1d0b8ff29c9fe346a90a1f5a11e586589616366e3e94f039c60e7"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/670035039768f2dc66b7df227a63c587618f9724ad5fe3e2bf288eada7d334ac__small-next-c3x-d2-c64-plain-a770.spv",
+      "size": 18332,
+      "sha256": "670035039768f2dc66b7df227a63c587618f9724ad5fe3e2bf288eada7d334ac"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/6b551aae4ca710e29d2d1209641b4f8b89149a974561ca1858d98d2d914cc97f__small-next-f20-plain-a770.spv",
+      "size": 51700,
+      "sha256": "6b551aae4ca710e29d2d1209641b4f8b89149a974561ca1858d98d2d914cc97f"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/6db2fd2d9dd62b554860e81653178b0ad7b78a3cde42dcb121dd192c288f2b31__small-next-f01-plain-a770.spv",
+      "size": 76052,
+      "sha256": "6db2fd2d9dd62b554860e81653178b0ad7b78a3cde42dcb121dd192c288f2b31"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/70931180581a04d3b3582ee10e2acef90a367fe6c6adf9ece30cd0fad85936de__small-sv-l4-head-a770.spv",
+      "size": 10440,
+      "sha256": "70931180581a04d3b3582ee10e2acef90a367fe6c6adf9ece30cd0fad85936de"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/71263f26e145b2c2083c419de3d22964ca41edf1e490a58ac9c2d2b3ca1ccd3e__small-next-f02-plain-a770.spv",
+      "size": 48600,
+      "sha256": "71263f26e145b2c2083c419de3d22964ca41edf1e490a58ac9c2d2b3ca1ccd3e"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/7604aceb9329a74a2f80fc4c51549abea9ee2856706387cdcb9f3f93b6d6608c__small-sv-l3-pool-a770.spv",
+      "size": 14212,
+      "sha256": "7604aceb9329a74a2f80fc4c51549abea9ee2856706387cdcb9f3f93b6d6608c"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/7a1319889095424aff2ac25d6916c529beea016ad5b138d9c5f90584b7a12e9d__small-sv-production-l2-q8.spv",
+      "size": 42496,
+      "sha256": "7a1319889095424aff2ac25d6916c529beea016ad5b138d9c5f90584b7a12e9d"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/7c872679f86f369cc167046ffe63d7c792bf2841e0cf870eaf67aafc32e20836__small-next-f05-c64-fused-plain-a770.spv",
+      "size": 47380,
+      "sha256": "7c872679f86f369cc167046ffe63d7c792bf2841e0cf870eaf67aafc32e20836"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/7feb40c105dd0692ea041c466c68090945974f86b4da2dcfa208ddf0ab4f180f__small-next-f07-c64-plain-a770.spv",
+      "size": 34176,
+      "sha256": "7feb40c105dd0692ea041c466c68090945974f86b4da2dcfa208ddf0ab4f180f"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/80aa00e976ba5c3348661dc0bdc5ae24a62d494888c61a067817f07fbbb814e2__small-next-c3x-body256-plain-a770.spv",
+      "size": 22084,
+      "sha256": "80aa00e976ba5c3348661dc0bdc5ae24a62d494888c61a067817f07fbbb814e2"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/8c96a02361201acb3fe7f39ac79809a5c2b1389a15690902a88ac17f9d0e9e98__small-next-f20-production.spv",
+      "size": 70384,
+      "sha256": "8c96a02361201acb3fe7f39ac79809a5c2b1389a15690902a88ac17f9d0e9e98"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/8d7d03250f7f7f779bcde2971a7c2bd7b7753e59b059150a9ec7dc4f84109e53__small-sv-production-l0-p2.spv",
+      "size": 25256,
+      "sha256": "8d7d03250f7f7f779bcde2971a7c2bd7b7753e59b059150a9ec7dc4f84109e53"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/8ecfe45fb78f8354946490e678a918fdbcdefb160b685aa9dee7cc1108e952b9__small-sv-l0-p2-a770.spv",
+      "size": 29344,
+      "sha256": "8ecfe45fb78f8354946490e678a918fdbcdefb160b685aa9dee7cc1108e952b9"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/9626078e239ef9ff9f26b98414b967c4025053ac083cdc5ab83ad040628548ba__small-next-f04-c64-plain-a770.spv",
+      "size": 35304,
+      "sha256": "9626078e239ef9ff9f26b98414b967c4025053ac083cdc5ab83ad040628548ba"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/98a0b05c8958c4f0ec04da2bf3fc78722815cc6df5385c74236acd26d26ca1ee__small-next-f19-small-f2-flags.spv",
+      "size": 141864,
+      "sha256": "98a0b05c8958c4f0ec04da2bf3fc78722815cc6df5385c74236acd26d26ca1ee"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/9d38dd3ef25f38701e0e3e4c065f7273c6c02d69f6e5ed051d6b84e1cfcca028__small-next-f06-c256-plain-a770.spv",
+      "size": 16720,
+      "sha256": "9d38dd3ef25f38701e0e3e4c065f7273c6c02d69f6e5ed051d6b84e1cfcca028"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/a4a7f623d6ac207c9053cc9156134643ebd7d6f972a9976eead79473cc650dd6__small-next-f17-plain-a770.spv",
+      "size": 16212,
+      "sha256": "a4a7f623d6ac207c9053cc9156134643ebd7d6f972a9976eead79473cc650dd6"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/a4fc47d904ff2d39df6896676838c64c2c32211589ab311ac7eb4646a053cc02__small-next-f17-flags.spv",
+      "size": 15256,
+      "sha256": "a4fc47d904ff2d39df6896676838c64c2c32211589ab311ac7eb4646a053cc02"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/aae2555f3d082340f479d29a19d8bcd5df8befce3fdf38c37f68de217d10c815__small-sv-flags-vit-contract-m64.spv",
+      "size": 20960,
+      "sha256": "aae2555f3d082340f479d29a19d8bcd5df8befce3fdf38c37f68de217d10c815"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/ac0a245bcb78376a04792906853dcb537b02e96d12e32f77242fa7e12772e1ca__small-next-f05-c128-production.spv",
+      "size": 66016,
+      "sha256": "ac0a245bcb78376a04792906853dcb537b02e96d12e32f77242fa7e12772e1ca"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/b6142547b82db121c0a87e67b63dc1e1549dc2b7fee43068d3c422a3c17812da__small-next-c3x-pre64-flags.spv",
+      "size": 15228,
+      "sha256": "b6142547b82db121c0a87e67b63dc1e1549dc2b7fee43068d3c422a3c17812da"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/b66083128848b5df8d8cb16cd74e41a8f5d1ecad5979520ec68c47bca94e25d4__small-sv-l3-a770.spv",
+      "size": 14816,
+      "sha256": "b66083128848b5df8d8cb16cd74e41a8f5d1ecad5979520ec68c47bca94e25d4"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/bab705fa40c959e5fba979e4e15cdfff7f22ed00741a3695c95f11344af18486__small-next-f20-flags.spv",
+      "size": 70160,
+      "sha256": "bab705fa40c959e5fba979e4e15cdfff7f22ed00741a3695c95f11344af18486"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/bd93203048180682b3fa924246be92d97d913b640a857376ae83d468de1bcba6__small-next-c3x-d2-c256-production.spv",
+      "size": 16164,
+      "sha256": "bd93203048180682b3fa924246be92d97d913b640a857376ae83d468de1bcba6"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/bf46c3361e37fa25191bd269cacb1dc1f98b456b1bd24d6b6bcc4dea6bffdc40__small-next-c3x-d2-c256-plain-a770.spv",
+      "size": 18744,
+      "sha256": "bf46c3361e37fa25191bd269cacb1dc1f98b456b1bd24d6b6bcc4dea6bffdc40"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/c0b4cd5139d7f63e22581cfbef5c474cf7e553c600b6c9a670b2302c14acc8b3__small-next-f04-c128-plain-a770.spv",
+      "size": 35412,
+      "sha256": "c0b4cd5139d7f63e22581cfbef5c474cf7e553c600b6c9a670b2302c14acc8b3"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/c44676236a8eabdfa5d3ad1a278a908574b17ec878b532e3cc9cc90974ec58f8__small-sv-vit-attention-a770.spv",
+      "size": 42772,
+      "sha256": "c44676236a8eabdfa5d3ad1a278a908574b17ec878b532e3cc9cc90974ec58f8"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/c95421ac46303f67a0fc556d41d186758090fb10454221e6219d079db1e3480f__small-next-f05-c64-plain-a770.spv",
+      "size": 37144,
+      "sha256": "c95421ac46303f67a0fc556d41d186758090fb10454221e6219d079db1e3480f"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/d2364a42f8155bebb9435070d609f81b7c719960f74b76cf826685bca05b5d59__small-next-f06-c128-production.spv",
+      "size": 16220,
+      "sha256": "d2364a42f8155bebb9435070d609f81b7c719960f74b76cf826685bca05b5d59"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/d5ae08576faa920979fcc1d5fd3ca483e0124c4ef2e325a290637338603d2f73__small-next-c3x-body64-plain-a770.spv",
+      "size": 28568,
+      "sha256": "d5ae08576faa920979fcc1d5fd3ca483e0124c4ef2e325a290637338603d2f73"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/d8f905d65720fa1a08a728a73656f57342fed49053b0dba12757d221dc127536__small-next-c3x-pre256-plain-a770.spv",
+      "size": 19704,
+      "sha256": "d8f905d65720fa1a08a728a73656f57342fed49053b0dba12757d221dc127536"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/d9de637be4e6df4390a8d6c25af0ec20228dba1a4d75e9e6d6a16056888ebdc8__small-next-c3x-body256-production.spv",
+      "size": 22952,
+      "sha256": "d9de637be4e6df4390a8d6c25af0ec20228dba1a4d75e9e6d6a16056888ebdc8"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/e273ee6440b8724deeaaf67781075ee1c33a75354ed22f4775ccd84e00217c41__small-next-c3x-body64-production.spv",
+      "size": 32044,
+      "sha256": "e273ee6440b8724deeaaf67781075ee1c33a75354ed22f4775ccd84e00217c41"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/e3316538946e89c31fd3d9c47ec0771cb42fa57d1a94a2aed30c136c3ed42688__small-next-f03-flags.spv",
+      "size": 17856,
+      "sha256": "e3316538946e89c31fd3d9c47ec0771cb42fa57d1a94a2aed30c136c3ed42688"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/e7053bce2932c589ca366b722276ea028005e15ee3b065113112d2d4dd8461f7__small-next-c3x-d2-c128-plain-a770.spv",
+      "size": 18504,
+      "sha256": "e7053bce2932c589ca366b722276ea028005e15ee3b065113112d2d4dd8461f7"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/eb0a47c1447d5f69c7dbd8f0af2267d0fd7894f9353942e42258d70a0c0c5896__small-next-f07-c64-production.spv",
+      "size": 47060,
+      "sha256": "eb0a47c1447d5f69c7dbd8f0af2267d0fd7894f9353942e42258d70a0c0c5896"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/eccc7bc21a0ed9a50729856d363679dba909b75b773958efe5f109854914b62b__small-next-f06-c256-production.spv",
+      "size": 13872,
+      "sha256": "eccc7bc21a0ed9a50729856d363679dba909b75b773958efe5f109854914b62b"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/edfd30ea471d325e1759cd821bc29f393a089d4c8b79a38db990e58de49cdac0__small-next-c3x-pre256-flags.spv",
+      "size": 17012,
+      "sha256": "edfd30ea471d325e1759cd821bc29f393a089d4c8b79a38db990e58de49cdac0"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/f07ac39a7aaf2ec864998bfe6152bae3a4153e360a3a3790742a3663ec18c055__small-sv-vit-qkv-a770.spv",
+      "size": 15636,
+      "sha256": "f07ac39a7aaf2ec864998bfe6152bae3a4153e360a3a3790742a3663ec18c055"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/f0f97fdb02e7fa12f6b184023d1f2ae47388e86bcc2fd92fd931d9c9636ef41c__small-next-f05-c256-production.spv",
+      "size": 87268,
+      "sha256": "f0f97fdb02e7fa12f6b184023d1f2ae47388e86bcc2fd92fd931d9c9636ef41c"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/fa2a85fca9527c12368a6749240a7290b0a5153f0213539074ce79c8367544bb__small-sv-vit-projection-n32-a770.spv",
+      "size": 9248,
+      "sha256": "fa2a85fca9527c12368a6749240a7290b0a5153f0213539074ce79c8367544bb"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/fbda9dc659c956020630924d35c4e8c65400fdd5b70eea4ee93634c820877753__small-next-f07-c128-plain-a770.spv",
+      "size": 30904,
+      "sha256": "fbda9dc659c956020630924d35c4e8c65400fdd5b70eea4ee93634c820877753"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/history-f01.spv",
+      "size": 76756,
+      "sha256": "5690f58d887342f5321e37b743f4d9e658a99b933595783e393965072d9cd39a"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/history-f21.spv",
+      "size": 20448,
+      "sha256": "f417ecfe88c641230842c193bacdedfd4fe97fd0ebca5099644ef06dd2544d68"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/port_network_bridge_gather.spv",
+      "size": 3828,
+      "sha256": "57172d059b7894b2bbc7179288eef9758b382e63eaaa5cf395ddde058281e510"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/port_network_bridge_low_gather.spv",
+      "size": 11028,
+      "sha256": "51396246655d56a30bcc34f4926b734d0a812562a1daed3e2c486d2f501e7b4b"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/port_network_bridge_low_scatter.spv",
+      "size": 10620,
+      "sha256": "5da4f6a1a46e56baf3e49973fc69cdc679c89a1178714afb71120cabc67df85d"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/port_network_bridge_low_scatter32.spv",
+      "size": 10396,
+      "sha256": "c0d90748763496dd84a5d6145a9b506b588a57f70ee19dc819b9fd33ba6d5ded"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/port_network_bridge_scatter.spv",
+      "size": 5292,
+      "sha256": "4a782aaa36b54d529555e57bd27a7780c3fa10760acaa5bae113343e400d9fa7"
+    },
+    {
+      "path": "payload/nr-intel/small/assets/spv/port_network_bridge_scatter32.spv",
+      "size": 2176,
+      "sha256": "5a40a073da790c371c39f052f1f83848401c8b2afd60a47b39001125b73a8582"
+    },
+    {
+      "path": "payload/nr-intel/small/manifest/port_network_manifest.json",
+      "size": 40813,
+      "sha256": "ad8f96b0dbd436c4161787326e253a3c8cda32fc3959e7f97eb4e3843f7323bb"
+    },
+    {
+      "path": "payload/nr-intel/small/manifest/port_network_runtime.txt",
+      "size": 70670,
+      "sha256": "c78308499dfdafe8e9e45bb9085783d41569b66a894cc2d15a52f81e836654f0"
+    },
+    {
+      "path": "payload/nr-intel/small/nrvk_bridge.dll",
+      "size": 631296,
+      "sha256": "7b73be3cdfc0ae85beb211b479f4091f911f13986b0ce086a7f56dd5993ed962"
+    },
+    {
+      "path": "payload/nr_hdr_proxy.hlsl",
+      "size": 67638,
+      "sha256": "9f05162a64543f09a3b334f9c004067ca908fc1b933ee868df5f2015f5d01260"
+    },
+    {
+      "path": "payload/nrvk_bridge.dll",
+      "size": 631296,
+      "sha256": "7b73be3cdfc0ae85beb211b479f4091f911f13986b0ce086a7f56dd5993ed962"
+    },
+    {
+      "path": "payload/plugins/AmdSpoofing.asi",
+      "size": 285696,
+      "sha256": "3edba77b3e7a9bc650765d492ef72b9515b6cd540f9092b962e934bc7fff7a92"
+    },
+    {
+      "path": "preflight/NrOfflineCheck.exe",
+      "size": 76288,
+      "sha256": "dfae0f2c1798eeda223bb92f25c9832fdabc284f3bc44ecfbfe162b1c40aca3e"
+    },
+    {
+      "path": "preflight/port_queue_backend_component_color.bin",
+      "size": 1638400,
+      "sha256": "b67bb7304a83c8ed3c83dea33de5585ca72f9ca220dfbec705bb208ff632152c"
+    },
+    {
+      "path": "preflight/port_queue_backend_component_depth.bin",
+      "size": 409600,
+      "sha256": "1aff6d1f7af45af506067cb400c1b57719ec9b4b066518f0f0e78695cca9c15a"
+    },
+    {
+      "path": "preflight/port_queue_backend_component_motion.bin",
+      "size": 819200,
+      "sha256": "a27e70b8bc74e6755a28f3dd3b04b301534faecd056f88a345c50471435bb0fd"
+    },
+    {
+      "path": "src/backend/diffs/BACKEND-DIFF-INDEX.md",
+      "size": 764,
+      "sha256": "dc4754e291d2f0bbc4856c04f28f1ba16ba3d7265aaf617f4753fd7b5677e8c5"
+    },
+    {
+      "path": "src/backend/diffs/full-nrb_vulkan_processor.cpp.diff",
+      "size": 1005,
+      "sha256": "ac4eba1e17e0690784c60fbd8c6fa2793ab4e0dcff06aad8d5f04be96b4faeef"
+    },
+    {
+      "path": "src/backend/diffs/full-port_network_bridge_backend.cpp.diff",
+      "size": 12385,
+      "sha256": "d5a9b2cc291cc05988a09d62b4a232e72d409fea2962f178f4f9be622204383c"
+    },
+    {
+      "path": "src/backend/diffs/small-nrb_vulkan_processor.cpp.diff",
+      "size": 1007,
+      "sha256": "cbd40f5292ef9a0b9884fff0bcfcbb4956345b98ddaff51449c98ddb27b4b97f"
+    },
+    {
+      "path": "src/backend/diffs/small-port_network_bridge_backend.cpp.diff",
+      "size": 12268,
+      "sha256": "a851a514d6f9389ca4b121d707f8200d55a4d070867abb6091c2638caf1973ac"
+    },
+    {
+      "path": "src/backend/diffs/small-shape-splitvit.inc.diff",
+      "size": 5011,
+      "sha256": "bb4f9a37f41681e4724f98e15b94c403c2d8350b46b1f4413d14cc0103b6380a"
+    },
+    {
+      "path": "src/backend/diffs/small-small_spatial_routes.inc.diff",
+      "size": 2889,
+      "sha256": "f63d146077a35b322ab532900ca8e0ffa939418379587cb299e65bedc6beabf8"
+    },
+    {
+      "path": "src/backend/full-a770/a770_shaders/c3x-pre256-sx0/kernel.comp",
+      "size": 5709,
+      "sha256": "2597dc2ba807a4d699c9b6c28f9f341606bad28b2a255e64f0f83ee50dd6b16c"
+    },
+    {
+      "path": "src/backend/full-a770/a770_shaders/c3x-pre256-sx0/nb05_swin_c256_common.glsl",
+      "size": 3545,
+      "sha256": "fd641689681339f350a3aaa3d539c083019149108639cf0937772908a8ac2f6a"
+    },
+    {
+      "path": "src/backend/full-a770/a770_shaders/c3x-pre64-sx0/kernel.comp",
+      "size": 4769,
+      "sha256": "51efe358535def528496164db3f393f7a0b59cccd7f3f1cfce61c2815e0e53f9"
+    },
+    {
+      "path": "src/backend/full-a770/a770_shaders/c3x-pre64-sx0/nb05_swin_c64_common.glsl",
+      "size": 3597,
+      "sha256": "924ba6f06ebfeb5c4361dcda1bd9ad05a0e740cac5d8656b34d1b5652c8f2fd3"
+    },
+    {
+      "path": "src/backend/full-a770/a770_shaders/f07-c256-sx0/c256_common.glsl",
+      "size": 3545,
+      "sha256": "fd641689681339f350a3aaa3d539c083019149108639cf0937772908a8ac2f6a"
+    },
+    {
+      "path": "src/backend/full-a770/a770_shaders/f07-c256-sx0/kernel.comp",
+      "size": 9575,
+      "sha256": "ef2cff94e70c767f2ccf4b7f9c3671fab706d88d15a7d22d4c066f033646e426"
+    },
+    {
+      "path": "src/backend/full-a770/a770_shaders/f07-c64-sx0/c64_ffn_opt_common.glsl",
+      "size": 3597,
+      "sha256": "924ba6f06ebfeb5c4361dcda1bd9ad05a0e740cac5d8656b34d1b5652c8f2fd3"
+    },
+    {
+      "path": "src/backend/full-a770/a770_shaders/f07-c64-sx0/kernel.comp",
+      "size": 8918,
+      "sha256": "003e02aa7738718576780c9e01d8f63e24813d5e684234b466f252cd79dc4a9b"
+    },
+    {
+      "path": "src/backend/full-a770/a770_shaders/f19-full-f2-sx0/kernel.comp",
+      "size": 21153,
+      "sha256": "4f43da01454340ddb36e65fa0053759ef373e16603e7af01903ec0815de15a82"
+    },
+    {
+      "path": "src/backend/full-a770/modified-cpp/nr_bridge.h",
+      "size": 6189,
+      "sha256": "fa00d0d034588a24d66a3d7e3684d65a40ba6e8341ba90a1ec05207af6bec4a2"
+    },
+    {
+      "path": "src/backend/full-a770/modified-cpp/nrb_vulkan_processor.cpp",
+      "size": 103848,
+      "sha256": "1cf35a5b7d070083da02626e64af3fecfd80abb4f378743cb9d93a8831e57ff6"
+    },
+    {
+      "path": "src/backend/full-a770/modified-cpp/port_network_bridge_backend.cpp",
+      "size": 57167,
+      "sha256": "88751b0b6abb7b9f239e0cc0a9eed92d3ae4ff198eee058e40e45a8ea133bbb2"
+    },
+    {
+      "path": "src/backend/full-a770/rebuild_full.py",
+      "size": 9484,
+      "sha256": "42983b230c52e6810627eab71d77c906b8ec275c498e4f5fb8907ffd436ec65c"
+    },
+    {
+      "path": "src/backend/full-a770/shader-spec.json",
+      "size": 8454,
+      "sha256": "9dccccf2335d145250899dd6dfea650e9d95b2355bc467e4fcc063f13b0478f3"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/c3x-body128-plain/kernel.comp",
+      "size": 8092,
+      "sha256": "e4a82e9521d2308238f4e7466c37e66e304a387a765084650085129a1b8b5ef2"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/c3x-body128-plain/nb05_swin_c128_common.glsl",
+      "size": 3479,
+      "sha256": "c8ecf148ad7c5d1752f598962acb83110505f1310d914f6a82542b958fd87ae2"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/c3x-body256-plain/kernel.comp",
+      "size": 5795,
+      "sha256": "0576dfd8ff8f775db5965f0ee39716f627c1438add32ebc2520cdfa1b5f00dd1"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/c3x-body256-plain/nb05_swin_c256_common.glsl",
+      "size": 3545,
+      "sha256": "fd641689681339f350a3aaa3d539c083019149108639cf0937772908a8ac2f6a"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/c3x-body64-plain/kernel.comp",
+      "size": 8069,
+      "sha256": "7ad85750763dbb52e563b182f36595bfd5a433a4d2dba16c91b0325b708ac14e"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/c3x-body64-plain/nb05_swin_c64_common.glsl",
+      "size": 3597,
+      "sha256": "924ba6f06ebfeb5c4361dcda1bd9ad05a0e740cac5d8656b34d1b5652c8f2fd3"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/c3x-d2-c128-plain/b3_03_swin_c128_d2_common.glsl",
+      "size": 3479,
+      "sha256": "c8ecf148ad7c5d1752f598962acb83110505f1310d914f6a82542b958fd87ae2"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/c3x-d2-c128-plain/kernel.comp",
+      "size": 4363,
+      "sha256": "c10ed50313a44397de2b7f84355e46cae35bee4f8656fdf17b26ea006795ede7"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/c3x-d2-c256-plain/b3_03_swin_c256_d2_common.glsl",
+      "size": 3545,
+      "sha256": "fd641689681339f350a3aaa3d539c083019149108639cf0937772908a8ac2f6a"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/c3x-d2-c256-plain/kernel.comp",
+      "size": 4358,
+      "sha256": "d7a438eca9923feaea66b5b7e5f30d10913ee9ae1367028b3d1b5336ff0721b6"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/c3x-d2-c64-plain/b3_03_swin_c64_d2_common.glsl",
+      "size": 3597,
+      "sha256": "924ba6f06ebfeb5c4361dcda1bd9ad05a0e740cac5d8656b34d1b5652c8f2fd3"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/c3x-d2-c64-plain/kernel.comp",
+      "size": 4159,
+      "sha256": "7824489bfcc07846dc3d35b04a875d856a4d6e2f45e367b755db57f9abef30d9"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/c3x-pre128-plain/kernel.comp",
+      "size": 5821,
+      "sha256": "900d4a360f733c1683e2cba165549e5fd569e4de6e432e6cb0bdf75134e1a451"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/c3x-pre128-plain/nb05_swin_c128_common.glsl",
+      "size": 3479,
+      "sha256": "c8ecf148ad7c5d1752f598962acb83110505f1310d914f6a82542b958fd87ae2"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/c3x-pre256-plain/kernel.comp",
+      "size": 5889,
+      "sha256": "310e605b60fa4b8819a7a186ade90db810cc7d26f54ad26f75813ee5da7d6558"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/c3x-pre256-plain/nb05_swin_c256_common.glsl",
+      "size": 3545,
+      "sha256": "fd641689681339f350a3aaa3d539c083019149108639cf0937772908a8ac2f6a"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/c3x-pre64-plain/kernel.comp",
+      "size": 5184,
+      "sha256": "af51454b1778febd4542c28835593d456b53c775cf94d8db597bf3c26e1daf8c"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/c3x-pre64-plain/nb05_swin_c64_common.glsl",
+      "size": 3597,
+      "sha256": "924ba6f06ebfeb5c4361dcda1bd9ad05a0e740cac5d8656b34d1b5652c8f2fd3"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/f01-plain/kernel.comp",
+      "size": 27957,
+      "sha256": "3d1677a38d33298a352f5519fb873f513c36e6230134bc00d87e04d637ce73e9"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/f02-plain/kernel.comp",
+      "size": 19621,
+      "sha256": "2c0ffdbae884c6895b4dc7338a41dfe97c12cbc0d544dd43854a1190b9cc921b"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/f03-plain/ioport_common.glsl",
+      "size": 2109,
+      "sha256": "f9b972637f4c6549f5412abaf12b4702def58aaab6002d7b73552acc31f9d135"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/f03-plain/kernel.comp",
+      "size": 4076,
+      "sha256": "7b6efa3265bef592fdd243c319415a0331b39287ae033525c6c96d80ba3908e1"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/f04-c128-plain/kernel.comp",
+      "size": 13060,
+      "sha256": "56e0fa9b209a6737163201f3df0a6657cd93a731640bf34fcd21a4d69218ddbe"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/f04-c128-plain/nb05_swin_c128_common.glsl",
+      "size": 3479,
+      "sha256": "c8ecf148ad7c5d1752f598962acb83110505f1310d914f6a82542b958fd87ae2"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/f04-c256-plain/kernel.comp",
+      "size": 13009,
+      "sha256": "fab9a1a68d9d5420b74919d5fe270d1ab0dccf2db89110a5730f8def7cf7dc71"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/f04-c256-plain/nb05_swin_c256_common.glsl",
+      "size": 3545,
+      "sha256": "fd641689681339f350a3aaa3d539c083019149108639cf0937772908a8ac2f6a"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/f04-c64-plain/kernel.comp",
+      "size": 13245,
+      "sha256": "405d1a8f27dd409c2a5d8b7a0117736a43f4f1f59be3f7f9c35ffea7539b1306"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/f04-c64-plain/nb05_swin_c64_common.glsl",
+      "size": 3597,
+      "sha256": "924ba6f06ebfeb5c4361dcda1bd9ad05a0e740cac5d8656b34d1b5652c8f2fd3"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/f05-c128-plain/kernel.comp",
+      "size": 13856,
+      "sha256": "a584cea92ceb970ec717ef9473034a5c27a6867f41ffc6fea91c15533e26fb46"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/f05-c128-plain/nb03_swin_c128_common.glsl",
+      "size": 3617,
+      "sha256": "a1621bdd4ae7278dc97960d4ea336a1e5ecac9861bf6e65c2461b548fabd3862"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/f05-c256-plain/b3_06_swin_c256_common.glsl",
+      "size": 3545,
+      "sha256": "fd641689681339f350a3aaa3d539c083019149108639cf0937772908a8ac2f6a"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/f05-c256-plain/kernel.comp",
+      "size": 13822,
+      "sha256": "a1703b24c1442ad5d58dde46c56a82bf7f9e33426de12ac6e06a5ba1f445ddd9"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/f05-c64-fused-plain/b3_10_c64_common.glsl",
+      "size": 3597,
+      "sha256": "924ba6f06ebfeb5c4361dcda1bd9ad05a0e740cac5d8656b34d1b5652c8f2fd3"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/f05-c64-fused-plain/kernel.comp",
+      "size": 17297,
+      "sha256": "71ae453505f2e7b84ec30a764efac74180fd2c3df58d5e7975822d36aab161b9"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/f05-c64-plain/b3_10_c64_common.glsl",
+      "size": 3597,
+      "sha256": "924ba6f06ebfeb5c4361dcda1bd9ad05a0e740cac5d8656b34d1b5652c8f2fd3"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/f05-c64-plain/kernel.comp",
+      "size": 13717,
+      "sha256": "991ee0dd9e9dc150e852216804ba68755cecca42602f69798a94bb9a0c307e52"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/f06-c128-plain/c64_c128_common.glsl",
+      "size": 3479,
+      "sha256": "c8ecf148ad7c5d1752f598962acb83110505f1310d914f6a82542b958fd87ae2"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/f06-c128-plain/kernel.comp",
+      "size": 4563,
+      "sha256": "450321da03cfb723f3bd5fb297dce460ad6a5e6487fb3af625b5bb75ed108d1f"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/f06-c256-plain/c256_common.glsl",
+      "size": 3545,
+      "sha256": "fd641689681339f350a3aaa3d539c083019149108639cf0937772908a8ac2f6a"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/f06-c256-plain/kernel.comp",
+      "size": 3894,
+      "sha256": "63bb84cc0009613cd9e84d0ee0f3be0c94f3801dc2652de889737639d38e0360"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/f07-c128-plain/c64_c128_common.glsl",
+      "size": 3479,
+      "sha256": "c8ecf148ad7c5d1752f598962acb83110505f1310d914f6a82542b958fd87ae2"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/f07-c128-plain/kernel.comp",
+      "size": 9327,
+      "sha256": "169e04bd755f1453b11b0dfe8c971e200f285622c5acb06823c050eb3edde9db"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/f07-c256-plain/c256_common.glsl",
+      "size": 3545,
+      "sha256": "fd641689681339f350a3aaa3d539c083019149108639cf0937772908a8ac2f6a"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/f07-c256-plain/kernel.comp",
+      "size": 9528,
+      "sha256": "92ff15e1f872151d239974781ff304b7455a7ef55f1216b8565081922f7590ba"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/f07-c64-plain/c64_ffn_opt_common.glsl",
+      "size": 3597,
+      "sha256": "924ba6f06ebfeb5c4361dcda1bd9ad05a0e740cac5d8656b34d1b5652c8f2fd3"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/f07-c64-plain/kernel.comp",
+      "size": 8926,
+      "sha256": "bb5d84b263ffdaec66cf45e7af012c125076238c19cb6bc3de3786268a30464a"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/f17-plain/kernel.comp",
+      "size": 3497,
+      "sha256": "ca3083b2d19eeadab9f36b103e282994003fde1943d3769241d91368b9b6e912"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/f17-plain/t3_b39_common.glsl",
+      "size": 3076,
+      "sha256": "bbf71a9a41013975c68a95352594eab3c139ec07a816be4c7c7b57f8bab0c946"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/f19-small-f2-plain/kernel.comp",
+      "size": 21624,
+      "sha256": "ea2fc025cb14d255c77565aede977a89a58a478cccfff2bcc2589e17792fce22"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/f20-plain/kernel.comp",
+      "size": 22040,
+      "sha256": "603afc20f435da1688e6781b5251bcdd0742a82e587e255a48255e9f2c5e538c"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/small-sv-l0-p2/kernel.comp",
+      "size": 8664,
+      "sha256": "57167dfa93f93c14b47bc4d2e50171ab44a0ec01ac3481e93b35c3fc82b19b80"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/small-sv-l0-p2/split16_ffwd_exec_opt_common.glsl",
+      "size": 4400,
+      "sha256": "f195a5f60963612e10c41c189f5086c8cae4d9d5fbfd5c306b381fa81f96ccae"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/small-sv-l1-n32/kernel.comp",
+      "size": 3635,
+      "sha256": "20f18415c4c8742ae9805b117cbe61afdf14750727904d4f43be2472e357be36"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/small-sv-l1-n32/split16_common.glsl",
+      "size": 4225,
+      "sha256": "81ec45d2dc32616f865c87462a9a2b175235f69b33dc7978e8cfa23a7c986186"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/small-sv-l2-standard/kernel.comp",
+      "size": 12555,
+      "sha256": "baafff492396151942ff45b36e6a437eb0d006117acf1e2f7a205560f8bcc37c"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/small-sv-l2-standard/split16_common.glsl",
+      "size": 4839,
+      "sha256": "6766f92732bb2e85e4eeef734aa371423bd8ea2bb318ec5605e85ee999e457a3"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/small-sv-l3-pool/kernel.comp",
+      "size": 3764,
+      "sha256": "9165d71b86bcfe786c6a26f2fbf62cdad4e7d9f82d42abbeee5618dc528a19d1"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/small-sv-l3-pool/split16_common.glsl",
+      "size": 4225,
+      "sha256": "81ec45d2dc32616f865c87462a9a2b175235f69b33dc7978e8cfa23a7c986186"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/small-sv-l3/kernel.comp",
+      "size": 3383,
+      "sha256": "36b732dfd026649f8f8341f0e0bd7d4f46b0227db17b3e85aa52a557fce08a45"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/small-sv-l3/split16_common.glsl",
+      "size": 4225,
+      "sha256": "81ec45d2dc32616f865c87462a9a2b175235f69b33dc7978e8cfa23a7c986186"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/small-sv-l4-head/kernel.comp",
+      "size": 2590,
+      "sha256": "594837ccb4a64ef66f68dd8882bc39e0403694495f3bd7e6b70a57b136428ef4"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/small-sv-l4-head/split16_common.glsl",
+      "size": 4225,
+      "sha256": "81ec45d2dc32616f865c87462a9a2b175235f69b33dc7978e8cfa23a7c986186"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/small-sv-vit-attention/kernel.comp",
+      "size": 8903,
+      "sha256": "824c3be7bf63fe732d5c73cbaabe067476e4ab1b10d676ebb4da0ecddb9a3785"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/small-sv-vit-attention/vit_common.glsl",
+      "size": 3220,
+      "sha256": "15c832e2e797ad6583c210b791587bf8a61efc4c124d2fcd1de3fe5050521346"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/small-sv-vit-contract-m64/kernel.comp",
+      "size": 330,
+      "sha256": "446f8696cb7e1f94e83236f0ff4fd9382c2c33670041a7591707473992e3647a"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/small-sv-vit-contract-m64/vit_common.glsl",
+      "size": 2421,
+      "sha256": "9716fcedf60a73b56f6a2fbda2cc8bfd72dc87dd639175fbb2bc8deeefb1060c"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/small-sv-vit-contract-m64/vit_nb04_mpair.glsl",
+      "size": 3205,
+      "sha256": "957fa6fa133cacad408f0340051d270fdc6f17ebd474c92ce38b77d6d17a90da"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/small-sv-vit-expand/kernel.comp",
+      "size": 334,
+      "sha256": "826a3d831a2a78b1a2623a2c24641ddef1f1eeaee0cca817ad4c4ef6a533c3f2"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/small-sv-vit-expand/vit_common.glsl",
+      "size": 2421,
+      "sha256": "9716fcedf60a73b56f6a2fbda2cc8bfd72dc87dd639175fbb2bc8deeefb1060c"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/small-sv-vit-expand/vit_nb04_mpair_s32.glsl",
+      "size": 4303,
+      "sha256": "0117640cc29227e2068b18355721c1c8fe38b3427ff73db2760a03e0928a53b8"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/small-sv-vit-projection-n32/kernel.comp",
+      "size": 330,
+      "sha256": "706363cf8a446bb864661b280e11520efde4237cc728aa9b39b0ac76b8743026"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/small-sv-vit-projection-n32/vit_common.glsl",
+      "size": 2421,
+      "sha256": "9716fcedf60a73b56f6a2fbda2cc8bfd72dc87dd639175fbb2bc8deeefb1060c"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/small-sv-vit-projection-n32/vit_nb04_mpair.glsl",
+      "size": 3205,
+      "sha256": "957fa6fa133cacad408f0340051d270fdc6f17ebd474c92ce38b77d6d17a90da"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/small-sv-vit-qkv/b3_04_vit_common.glsl",
+      "size": 2421,
+      "sha256": "9716fcedf60a73b56f6a2fbda2cc8bfd72dc87dd639175fbb2bc8deeefb1060c"
+    },
+    {
+      "path": "src/backend/small-a770/a770_shaders/small-sv-vit-qkv/kernel.comp",
+      "size": 4899,
+      "sha256": "0f42a2b81a912b0a9312e4a7e54ab9b88c79185272caba39b6456f8ab317d2d8"
+    },
+    {
+      "path": "src/backend/small-a770/build-config.json",
+      "size": 339,
+      "sha256": "1bff43762ba4137ad88f8b07338bdee6a9c838c499cf139d46c23375421b0b1f"
+    },
+    {
+      "path": "src/backend/small-a770/build_dist_small.py",
+      "size": 10403,
+      "sha256": "a05f40bf71060df4b26e1c11a4026a1058b33462140f6f5181a90a34b0051a51"
+    },
+    {
+      "path": "src/backend/small-a770/check_output.py",
+      "size": 4629,
+      "sha256": "5f7d09db7e85fac542d91bf5d45bc22fe1cb071f95ed1a8855c84d410d7b0713"
+    },
+    {
+      "path": "src/backend/small-a770/check_shader_contract.py",
+      "size": 5566,
+      "sha256": "10d271c47c933c8eb2383ae867a0be751861b30008187fb3411eb093daa763af"
+    },
+    {
+      "path": "src/backend/small-a770/env_config.py",
+      "size": 5463,
+      "sha256": "59607315bd58191ccb3318188abfb7d3e7e0afb305ef299ac3256376796a2cb2"
+    },
+    {
+      "path": "src/backend/small-a770/modified-cpp/nr_bridge.h",
+      "size": 6189,
+      "sha256": "fa00d0d034588a24d66a3d7e3684d65a40ba6e8341ba90a1ec05207af6bec4a2"
+    },
+    {
+      "path": "src/backend/small-a770/modified-cpp/nrb_vulkan_processor.cpp",
+      "size": 103848,
+      "sha256": "1cf35a5b7d070083da02626e64af3fecfd80abb4f378743cb9d93a8831e57ff6"
+    },
+    {
+      "path": "src/backend/small-a770/modified-cpp/port_network_bridge_backend.cpp",
+      "size": 57303,
+      "sha256": "0a3626664e572834d262d58c3003d8cc3a80365c9dec2a3686c6f46909400b0a"
+    },
+    {
+      "path": "src/backend/small-a770/modified-cpp/shape-splitvit.inc",
+      "size": 4151,
+      "sha256": "dff7dde84ec615d3d869df1a44114c41d6661d662a25376e0389aa3bfb2480f6"
+    },
+    {
+      "path": "src/backend/small-a770/modified-cpp/small_spatial_routes.inc",
+      "size": 8101,
+      "sha256": "07133fbf406a68ff59f636392e21e21a0db4d1f910d7d31547dea08be0ea0416"
+    },
+    {
+      "path": "src/backend/small-a770/profile_a770.py",
+      "size": 9284,
+      "sha256": "c6740c2aebb55fae0310dff4033e6157cc3fb6aacbc6fa8815613b0404204bc7"
+    },
+    {
+      "path": "src/backend/small-a770/rebuild_small.py",
+      "size": 10220,
+      "sha256": "abd2297984c0ee3221789f1b758e300c0581c96f2bf1cafd5c3a256200b4db2b"
+    },
+    {
+      "path": "src/backend/small-a770/shader-spec.json",
+      "size": 6772,
+      "sha256": "583c02be6d0b95392cf90f9f2ba443d4d53ade903b526889b91ca1d134a000d0"
+    },
+    {
+      "path": "src/backend/small-a770/verify_phase2.py",
+      "size": 12233,
+      "sha256": "3b3fa6c0dda43487ff2dea3d48014b8dd8b7caf79fdfd157302bf0711c24a6d3"
+    },
+    {
+      "path": "src/capture/capture_live.ini",
+      "size": 366,
+      "sha256": "4c90aea750c2260355df0cc5f83583ae46d2cfd947d06f557bed5fc4656ddb27"
+    },
+    {
+      "path": "src/capture/nr_capture_app.cpp",
+      "size": 71033,
+      "sha256": "d899785a79b5f2cd4e9ccbca662defc2a503dd91aec1cb8d914a196885bbb5f0"
+    },
+    {
+      "path": "src/host/MODIFIED-FILES-INDEX.md",
+      "size": 6309,
+      "sha256": "ed189eba32dabe025ccef9d7513d91bd78acf3a205b1f9cecb609a762458951f"
+    },
+    {
+      "path": "src/host/diffs/intel-overlay/IntelBackend.cpp.diff",
+      "size": 46084,
+      "sha256": "838120a804477c3be71273e54862d11566f353c5428e96a902e5bd4b01e1a8cc"
+    },
+    {
+      "path": "src/host/diffs/intel-overlay/nr_input_adapter.hlsl.diff",
+      "size": 40166,
+      "sha256": "6237c027fa3230075149488cc66aa17eebdd2f5e907b3e0ffd27eba48075b459"
+    },
+    {
+      "path": "src/host/diffs/intel-overlay/nr_intel_composite.h.diff",
+      "size": 10920,
+      "sha256": "740dc99bda2080d493c1cc69001f4c948340e2bfc806d26799d79e10165a0dc9"
+    },
+    {
+      "path": "src/host/diffs/tracked/Config.cpp.diff",
+      "size": 22091,
+      "sha256": "c5611d59543f64bff33d56f443f1eafe97b3cbd4901ab7f6eb0b05be4a8d9309"
+    },
+    {
+      "path": "src/host/diffs/tracked/Config.h.diff",
+      "size": 7224,
+      "sha256": "0ce9bdebd6cc3b970094c19f503febc0485584c97932abdc9a662b9263c31a7c"
+    },
+    {
+      "path": "src/host/diffs/tracked/ConfigKeys.h.diff",
+      "size": 8428,
+      "sha256": "406abe9c5250e802b31f8e7d75364d3345cd181df0fa79d43d709a303d5c8f5e"
+    },
+    {
+      "path": "src/host/diffs/tracked/OptiScaler.vcxproj.diff",
+      "size": 2379,
+      "sha256": "d807f5ea7f988912586b53de8fdb23439b83b551ecf654d934999896c674df35"
+    },
+    {
+      "path": "src/host/diffs/tracked/dllmain.cpp.diff",
+      "size": 952,
+      "sha256": "e88344f534773856327579e24c5709dae3d7f8409667e409d3004562d88061f2"
+    },
+    {
+      "path": "src/host/diffs/tracked/dlssnr/DlssNrFeature_Dx12.h.diff",
+      "size": 1707,
+      "sha256": "4600cb6cfeeb9126206e5ecb180301f01fc9aad121a273a6c32466e76da60b3d"
+    },
+    {
+      "path": "src/host/diffs/tracked/dlssnr/DlssNr_Menu.cpp.diff",
+      "size": 92727,
+      "sha256": "0954ae2b8b04b7c34837735888b1da8f6e13f45f78b014ebd6b06c20d55f92ef"
+    },
+    {
+      "path": "src/host/diffs/tracked/dlssnr/DlssNr_PipelineUi.h.diff",
+      "size": 1011,
+      "sha256": "a0966e965aa3f00be4f0a5267b78cec4a2ae178c29ab5fe2c6cf19cc421e1168"
+    },
+    {
+      "path": "src/host/diffs/tracked/dlssnr/amd/AmdBridge.cpp.diff",
+      "size": 22703,
+      "sha256": "4f6121bf7fdd4d05cf0c4c8b00e9335d70a456574966645f8edd8bb317b4c57e"
+    },
+    {
+      "path": "src/host/diffs/tracked/dlssnr/amd/AmdBridge.h.diff",
+      "size": 1360,
+      "sha256": "ef949a6d7844db42ab33e1267e36941a2b0605fa2465dc639ba968ea3237d6f4"
+    },
+    {
+      "path": "src/host/diffs/tracked/dlssnr/amd/AmdPreSr.h.diff",
+      "size": 5474,
+      "sha256": "1d16dbebcfb1b48fae3b92f8dddc7766a37562283c75011238dec473a6eca22a"
+    },
+    {
+      "path": "src/host/diffs/tracked/dlssnr/backend/InstallStatus.h.diff",
+      "size": 1277,
+      "sha256": "54777df5965ff1c1a89cb3b2f0a3cdcda45637d54da08c21ecfeec5e60d3cf5d"
+    },
+    {
+      "path": "src/host/diffs/tracked/dlssnr/backend/Kind.h.diff",
+      "size": 3735,
+      "sha256": "6c608c30d4165d10121e0b08cc8421363a7d7e2eda4cb65b4154afc8a34be7dd"
+    },
+    {
+      "path": "src/host/diffs/tracked/dlssnr/backend/Selector.cpp.diff",
+      "size": 2952,
+      "sha256": "a4aa6d61015ecf58bae7398e13669feb85a36aa9fd92632f1e025b60f039bd21"
+    },
+    {
+      "path": "src/host/diffs/tracked/dlssnr/backend/Selector.h.diff",
+      "size": 674,
+      "sha256": "3caa39c408d5c64bfb58e900a0bfe82e428db9a3463d5a4075491e7df2ea698f"
+    },
+    {
+      "path": "src/host/diffs/tracked/dlssnr/submission/CommandListProxy.h.diff",
+      "size": 837,
+      "sha256": "3840f5fd3078047b0b104c807fc9022ca9869004bd9b227c291638a537970cd8"
+    },
+    {
+      "path": "src/host/diffs/tracked/dlssnr/submission/LogicalList.h.diff",
+      "size": 5803,
+      "sha256": "f127ff2d2a19090e1b5588ec5478ad0016a27204d68de7ee329629646a7aa2fd"
+    },
+    {
+      "path": "src/host/diffs/tracked/dlssnr/submission/SubmissionTls.h.diff",
+      "size": 1173,
+      "sha256": "0ffa5df7b1283821dac3101e1780ae29230a99f81bec17ef66210aaadb98a1b9"
+    },
+    {
+      "path": "src/host/diffs/tracked/hooks/D3D11_Hooks.cpp.diff",
+      "size": 2839,
+      "sha256": "dce2553b7cd7ae615bdda34099036ad2b70756e97b51d871e1640aa0f1629eb5"
+    },
+    {
+      "path": "src/host/diffs/tracked/hooks/DxgiFactory_Hooks.cpp.diff",
+      "size": 3382,
+      "sha256": "4656eef9b1cf66cb20f9d2cee53d0490f25d79de21774d1be389b222d3cee604"
+    },
+    {
+      "path": "src/host/diffs/tracked/hooks/DxgiFactory_WrappedCalls.cpp.diff",
+      "size": 1694,
+      "sha256": "a324b216c26c04b6253492217fd4f181934469dac80bccb298524dc4b0c3b44e"
+    },
+    {
+      "path": "src/host/diffs/tracked/hooks/DxgiSwapchainSizing.h.diff",
+      "size": 3751,
+      "sha256": "04262f0bba6469c813fcd228cf14420d5f542619896c713950225e29be28c60e"
+    },
+    {
+      "path": "src/host/diffs/tracked/hooks/LibraryLoad_Hooks.cpp.diff",
+      "size": 1891,
+      "sha256": "041a32b6506d949134b9b5e84bd97d1414d6f04c2da78d978d4dbf11c5a5de74"
+    },
+    {
+      "path": "src/host/diffs/tracked/inputs/FG/Streamline_Inputs.cpp.diff",
+      "size": 1311,
+      "sha256": "b93a9f3f3f56c5e92afce1febb4041a381e3d6c818de642064ea43ddc3722789"
+    },
+    {
+      "path": "src/host/diffs/tracked/inputs/NVNGX_DLSS_Dx11.cpp.diff",
+      "size": 931,
+      "sha256": "7d2ffc6b4ab3f9e0a77dcbcb79524461307709d7d99a60be21601c19ec736d0d"
+    },
+    {
+      "path": "src/host/diffs/tracked/inputs/NVNGX_DLSS_Dx12.cpp.diff",
+      "size": 4328,
+      "sha256": "9b36c5046d08667caa26e034959bd7ec0e246a729ff9fb668fa8bebe779e565f"
+    },
+    {
+      "path": "src/host/diffs/tracked/menu/MenuFont.h.diff",
+      "size": 2561,
+      "sha256": "83c9593ed2230bfa0f857469abc41f6846ccf9ebf3ac2f7b677fa61a5b1c95b5"
+    },
+    {
+      "path": "src/host/diffs/tracked/menu/input/input_system_hid.cpp.diff",
+      "size": 3001,
+      "sha256": "875f70ab078b384d2b2a66b4a5e54a4834a848709304186c60b31d98a7381832"
+    },
+    {
+      "path": "src/host/diffs/tracked/menu/menu_common.cpp.diff",
+      "size": 4394,
+      "sha256": "68f8ebac5d15a7fa1537e9a956baae9902c0da0ba592fb90fc98270da9b0870b"
+    },
+    {
+      "path": "src/host/diffs/tracked/misc/GameConfigs.cpp.diff",
+      "size": 722,
+      "sha256": "1d916192a79bec1e7d202eefe0b8b59e5e0c43f122d881257007eeb8869ac6bd"
+    },
+    {
+      "path": "src/host/diffs/tracked/misc/GameConfigs.h.diff",
+      "size": 921,
+      "sha256": "1107cab72d6ab9e092ed5e0f22caf34bbeff820b00517bb38cd5da016cc46336"
+    },
+    {
+      "path": "src/host/diffs/tracked/shaders/dlssnr/DlssNr_Dx12.cpp.diff",
+      "size": 2910,
+      "sha256": "85f5f01cfa4ee0480d73795e9e9a7aef7110b3720ffdb443358e6765a3bce664"
+    },
+    {
+      "path": "src/host/diffs/tracked/upscalers/IFeature_Dx11wDx12.cpp.diff",
+      "size": 1946,
+      "sha256": "fd71b3633c580b09207958fff783dab9acaf3991b06bde813cbfd549f345fe58"
+    },
+    {
+      "path": "src/host/diffs/tracked/upscalers/IFeature_VkwDx12.cpp.diff",
+      "size": 1837,
+      "sha256": "cc5bdd13496b2a1d5f2db3e9c66e5c1997c91866630aac1575ee465abdf006fb"
+    },
+    {
+      "path": "src/host/diffs/tracked/wrapped/wrapped_swapchain.cpp.diff",
+      "size": 1796,
+      "sha256": "169eb8c31dd9fe1c6874b5af2f4a60bc1cd16a81838a851afd360f879c595e35"
+    },
+    {
+      "path": "src/host/diffs/upstream-tracked-all.diff",
+      "size": 222722,
+      "sha256": "198246dd51383562fdd56d44e597cffe311e6cda17ae46f4d13ca1e25409f1b1"
+    },
+    {
+      "path": "src/host/modified-files/Config.cpp",
+      "size": 242770,
+      "sha256": "6858bcc7df766fe6695ab37deb5277156331fa870bd7df673bcc09e8cc7c70a3"
+    },
+    {
+      "path": "src/host/modified-files/Config.h",
+      "size": 89424,
+      "sha256": "62c4c5875db32b848f2f183cd10b5537d6da01c800dbb2322ebb068b48c9ea1a"
+    },
+    {
+      "path": "src/host/modified-files/ConfigKeys.h",
+      "size": 43966,
+      "sha256": "0b19d0e4ae37b5dc002dcd8a1f447cd52c56c5c6e31746ee4c6d17fd4b675664"
+    },
+    {
+      "path": "src/host/modified-files/OptiScaler.vcxproj",
+      "size": 69857,
+      "sha256": "d42efd50cc92188009600f0b335b6426f601faff2b33f8d172ed0dda3b0a66cc"
+    },
+    {
+      "path": "src/host/modified-files/dllmain.cpp",
+      "size": 73265,
+      "sha256": "95235a9a58159ace28dd3f8cab5760884292c8cdd39c4f680c6c2ef2d1f084ce"
+    },
+    {
+      "path": "src/host/modified-files/dlssnr/DlssNrFeature_Dx12.h",
+      "size": 7407,
+      "sha256": "ab7006e2ff017d32ac5beafdef3466d31a861f079c0d970e97d6240ce472798a"
+    },
+    {
+      "path": "src/host/modified-files/dlssnr/DlssNr_Menu.cpp",
+      "size": 298676,
+      "sha256": "9dbdf68fb69fe0e1e8779faf870fde9e5155d5ee7c7b1a2ae5bfa4d590cd92d9"
+    },
+    {
+      "path": "src/host/modified-files/dlssnr/DlssNr_PipelineUi.h",
+      "size": 5845,
+      "sha256": "793eb5b13a1f6a4a87bca427481d0ab2b0cf19d81bed982747e610dae23ef16e"
+    },
+    {
+      "path": "src/host/modified-files/dlssnr/amd/AmdBridge.cpp",
+      "size": 65235,
+      "sha256": "c35b5f914a2a7b2428015d185962d28e398d24aa4a497ab5bd968323ecd1a6e9"
+    },
+    {
+      "path": "src/host/modified-files/dlssnr/amd/AmdBridge.h",
+      "size": 2585,
+      "sha256": "a1f50dbfb1774c5c5dace3c0846072cdd69d8c8b6564522171bdb62cd3e1a348"
+    },
+    {
+      "path": "src/host/modified-files/dlssnr/amd/AmdPreSr.h",
+      "size": 9986,
+      "sha256": "91a29dcb08b7decce005b1fc2555a025384304d434c212e00b40800dc1b75713"
+    },
+    {
+      "path": "src/host/modified-files/dlssnr/backend/InstallStatus.h",
+      "size": 5961,
+      "sha256": "c5227727761b9320f3b52ce6b554765f1cacbd22a986268eb08575217be9cd39"
+    },
+    {
+      "path": "src/host/modified-files/dlssnr/backend/IntelBackend.cpp",
+      "size": 72329,
+      "sha256": "37e8c6cf15df42d5e818fd1b579d27f763b496faadb1d3a9cdf8418d66a28d21"
+    },
+    {
+      "path": "src/host/modified-files/dlssnr/backend/IntelBackend.h",
+      "size": 1088,
+      "sha256": "e1457e400817243daef0b546c557d3f18952e2e5c10e63b2f0c8d0b2b018a741"
+    },
+    {
+      "path": "src/host/modified-files/dlssnr/backend/Kind.h",
+      "size": 2490,
+      "sha256": "522e8e4f751f37d54527a557858d5ef8fcb7daa8f45ae54a6fd2da121ad12c9b"
+    },
+    {
+      "path": "src/host/modified-files/dlssnr/backend/Selector.cpp",
+      "size": 4289,
+      "sha256": "a6cabea8778ec426a590a13e082b58a0ac5e293c12c753e20d046c8fc5ad2f22"
+    },
+    {
+      "path": "src/host/modified-files/dlssnr/backend/Selector.h",
+      "size": 908,
+      "sha256": "50b6dc71f6bb49f619ee7a7bf83cea34224c5ac35b967eb82ba8a8f1ebee997c"
+    },
+    {
+      "path": "src/host/modified-files/dlssnr/backend/intel/nr_bridge.h",
+      "size": 6189,
+      "sha256": "fa00d0d034588a24d66a3d7e3684d65a40ba6e8341ba90a1ec05207af6bec4a2"
+    },
+    {
+      "path": "src/host/modified-files/dlssnr/backend/intel/nr_hdr_proxy.cpp",
+      "size": 36692,
+      "sha256": "ae876866a0bd3177743216a1d27efbeff454276baf5c9366cae529565e611440"
+    },
+    {
+      "path": "src/host/modified-files/dlssnr/backend/intel/nr_hdr_proxy.h",
+      "size": 8479,
+      "sha256": "15d0adbdf10d24f84386c296d9e0f1a615b4fa5145ab62ae5119bd27f96d9482"
+    },
+    {
+      "path": "src/host/modified-files/dlssnr/backend/intel/nr_hdr_resource_pool.h",
+      "size": 16648,
+      "sha256": "40253ec223624d773d6325e85831d9be59226c932a48d5a7b8fea3a3ae96325a"
+    },
+    {
+      "path": "src/host/modified-files/dlssnr/backend/intel/nr_input_adapter.hlsl",
+      "size": 67638,
+      "sha256": "9f05162a64543f09a3b334f9c004067ca908fc1b933ee868df5f2015f5d01260"
+    },
+    {
+      "path": "src/host/modified-files/dlssnr/backend/intel/nr_input_compiler.h",
+      "size": 873,
+      "sha256": "35d474f5423381fe77099e0cb8248c426e39499a437d092bc816a98aee727376"
+    },
+    {
+      "path": "src/host/modified-files/dlssnr/backend/intel/nr_input_contract.h",
+      "size": 3860,
+      "sha256": "02f14002cb6ef2a1a1c2f9369eff1d5a25ec84baa229affe0a1d3f31e863c1f1"
+    },
+    {
+      "path": "src/host/modified-files/dlssnr/backend/intel/nr_intel_composite.h",
+      "size": 18769,
+      "sha256": "833e31eae26fd8a9f150e6c98877eb5ab5363143bb33644dc6dfa32d2d9964a7"
+    },
+    {
+      "path": "src/host/modified-files/dlssnr/backend/intel/nr_intel_runtime.cpp",
+      "size": 5538,
+      "sha256": "ba44174787abdada40399532111ebec657621a2327bb77cfae98a7c5a1a27cad"
+    },
+    {
+      "path": "src/host/modified-files/dlssnr/backend/intel/nr_intel_runtime.h",
+      "size": 2123,
+      "sha256": "d5a14fbd15d406ea9854224a7f96f546acd084864e14dd2177facdec74c41045"
+    },
+    {
+      "path": "src/host/modified-files/dlssnr/submission/CommandListProxy.h",
+      "size": 70651,
+      "sha256": "296a854cf4be5a12a1a910c904fbfc870e05f1997a4b43ce5984fe59a578f4db"
+    },
+    {
+      "path": "src/host/modified-files/dlssnr/submission/LogicalList.h",
+      "size": 21754,
+      "sha256": "86fe2f387be0e71702836780cce8dd2330024dbdf1d5707046de1a32c1755c41"
+    },
+    {
+      "path": "src/host/modified-files/dlssnr/submission/SubmissionTls.h",
+      "size": 2293,
+      "sha256": "fd0161a53819281bd6aedc787916b2c768cfc174f807f7ce3309490ba4d86f20"
+    },
+    {
+      "path": "src/host/modified-files/hooks/D3D11_Hooks.cpp",
+      "size": 23718,
+      "sha256": "1c1ad1c04f005fe45c6e1de18524ce845d4b56e5a40cdd18b757cf605c03730f"
+    },
+    {
+      "path": "src/host/modified-files/hooks/DxgiFactory_Hooks.cpp",
+      "size": 82540,
+      "sha256": "08a36199acce25f92d64baace784ef72b8fc2b776c1eeafcfc7f7e9176aa1bfa"
+    },
+    {
+      "path": "src/host/modified-files/hooks/DxgiFactory_WrappedCalls.cpp",
+      "size": 42175,
+      "sha256": "de9ebc950e042a833eb958c481d82f7051d41ca5a7be3e340825c9e2d35a6919"
+    },
+    {
+      "path": "src/host/modified-files/hooks/DxgiSwapchainSizing.h",
+      "size": 5211,
+      "sha256": "428ea658ab31d69f397e0e8e41679cd6b23563ee01bd684f507ee5ae35219c89"
+    },
+    {
+      "path": "src/host/modified-files/hooks/LibraryLoad_Hooks.cpp",
+      "size": 40206,
+      "sha256": "6074d9987a63fdb510a9dd343d5d87435088ab7417e6d7f6ec8f88ccd0a0ee94"
+    },
+    {
+      "path": "src/host/modified-files/inputs/FG/Streamline_Inputs.cpp",
+      "size": 20475,
+      "sha256": "4a1265ecbd571ed802eece1181a9f27017a1e3abde7bef707f6e73cfebcaf784"
+    },
+    {
+      "path": "src/host/modified-files/inputs/NVNGX_DLSS_Dx11.cpp",
+      "size": 32775,
+      "sha256": "1b4f38e44dc2bcec90de2a46b3e93c7fe4ac1fcea73e3207ef007b44407fee7e"
+    },
+    {
+      "path": "src/host/modified-files/inputs/NVNGX_DLSS_Dx12.cpp",
+      "size": 56778,
+      "sha256": "d365d3a17c3e115151f8f3913e655ba542c7999efbce7b45576145d5c6ff2e5f"
+    },
+    {
+      "path": "src/host/modified-files/menu/MenuFont.h",
+      "size": 3222,
+      "sha256": "7c698be281d61343f50a02bba61c885165c0e610b26517f40693b1597447c144"
+    },
+    {
+      "path": "src/host/modified-files/menu/input/input_system_hid.cpp",
+      "size": 11920,
+      "sha256": "33e19618ea039c0821168aa7239a8dbdd5e05bf42c8670c95a20b601bbbdb57f"
+    },
+    {
+      "path": "src/host/modified-files/menu/menu_common.cpp",
+      "size": 474452,
+      "sha256": "39ef62c8e349c2b16518eef9357ae99a9c814b53fdf319afac7745c1d69e8ea3"
+    },
+    {
+      "path": "src/host/modified-files/misc/GameConfigs.cpp",
+      "size": 32966,
+      "sha256": "05d30f016993a9818fe4a7a96a44c3914362b1c36625df8529c5ebf6ee3044f3"
+    },
+    {
+      "path": "src/host/modified-files/misc/GameConfigs.h",
+      "size": 6003,
+      "sha256": "8a0e39a019e481bed81c71ba1c918c8d433cbe5f4a926d9c8af3a976e5ee4e67"
+    },
+    {
+      "path": "src/host/modified-files/shaders/dlssnr/DlssNr_Dx12.cpp",
+      "size": 173200,
+      "sha256": "1e394e898c06076eb9fd7e94aadfb2de5ffeb6008c34815bdf5cb978b18127e8"
+    },
+    {
+      "path": "src/host/modified-files/upscalers/IFeature_Dx11wDx12.cpp",
+      "size": 23831,
+      "sha256": "160f5cb74a44683328b0be2b9a92a2022cb427f62dfb2b7b9de193ee47692fd6"
+    },
+    {
+      "path": "src/host/modified-files/upscalers/IFeature_VkwDx12.cpp",
+      "size": 102683,
+      "sha256": "76792a033aede7f003d6cb9acb088ff9d5df3ba7db4536d7961b98714b07295d"
+    },
+    {
+      "path": "src/host/modified-files/wrapped/wrapped_swapchain.cpp",
+      "size": 49021,
+      "sha256": "6b26cd98b2d195d9b0fd56ec3a24fafb290dafce56ea2bd1b50a3d8026c4b548"
+    },
+    {
+      "path": "src/launcher/ops_launcher.cpp",
+      "size": 4606,
+      "sha256": "0aafd02c63dd16b810609f579cd36ee571eb6f703e7df13127a429aae82b6184"
+    },
+    {
+      "path": "src/launcher/ops_launcher.manifest",
+      "size": 917,
+      "sha256": "95685d23742a82e23460abcb7a1ad274b28242d9c43838718d097867aaa16fa4"
+    },
+    {
+      "path": "src/launcher/ops_launcher.rc",
+      "size": 1085,
+      "sha256": "f36121a094e86c784b2dce60123d1126072e7c754510edfa7062fcfc744bb9e3"
+    },
+    {
+      "path": "src/manager/README.md",
+      "size": 980,
+      "sha256": "f751598889dc26904abb083eecbf5ebb48768f990ce9c551c02bfc4577402e67"
+    },
+    {
+      "path": "src/probe/CMakeLists.txt",
+      "size": 410,
+      "sha256": "e8f8b342c5e43d983aa3afa271aefb83dbe80a34b50b9c3640dfe2abdaf63c6f"
+    },
+    {
+      "path": "src/probe/REPORT.md",
+      "size": 6120,
+      "sha256": "b482d5e8958b672a9b24247a238caa5201a779007efd603ad07a45fc1a45fa71"
+    },
+    {
+      "path": "src/probe/shaders/bench_a770_8x8x16.comp",
+      "size": 3033,
+      "sha256": "f7a46dd22e92d652dd3128823457fc09b954199b20a3d4a8bf5cc934dacc8c14"
+    },
+    {
+      "path": "src/probe/shaders/bench_alu_fp16.comp",
+      "size": 1273,
+      "sha256": "6deda8a3521f3c5a593adc205fec2ed94683e544bbfc092ecb8c6fe435747449"
+    },
+    {
+      "path": "src/probe/shaders/f03_a770.comp",
+      "size": 4076,
+      "sha256": "7b6efa3265bef592fdd243c319415a0331b39287ae033525c6c96d80ba3908e1"
+    },
+    {
+      "path": "src/probe/shaders/gemm_a770_8x8x16.comp",
+      "size": 3415,
+      "sha256": "86afb313162ca93bb1880fe1b2130e7d418fd40c66a7e04aa83cad863fdeb9c8"
+    },
+    {
+      "path": "src/probe/shaders/gemm_b580_8x16x16.comp",
+      "size": 1916,
+      "sha256": "ced635e255e51459f3e3770aa2fed946b5319ac9c0bcc8f39c52c3c0d2fe0f82"
+    },
+    {
+      "path": "src/probe/shaders/ioport_common.glsl",
+      "size": 2109,
+      "sha256": "f9b972637f4c6549f5412abaf12b4702def58aaab6002d7b73552acc31f9d135"
+    },
+    {
+      "path": "src/probe/src/a770_probe.cpp",
+      "size": 40933,
+      "sha256": "cfa5fbef597c039d36cdd3b01d8dcd6d965b2d6529a7fe9c171487dd746df8b5"
+    },
+    {
+      "path": "tools/build_capture.cmd",
+      "size": 911,
+      "sha256": "490672abc432bca6bd36340dfa064cc92fd972a709bdf2b0f390278bb2cac1b1"
+    },
+    {
+      "path": "tools/build_dll.cmd",
+      "size": 2029,
+      "sha256": "dd6547f8f598276e375876ce37fda70c1dde3cbf8f64dd1b69005ea5135f5356"
+    },
+    {
+      "path": "tools/build_launcher.cmd",
+      "size": 853,
+      "sha256": "a3f7957238d4a203ecf66875df92d6d865f151407ebb0560d70e819d832e1167"
+    },
+    {
+      "path": "tools/build_release.py",
+      "size": 3651,
+      "sha256": "842bf0c347110adde8453d58d2fbc55846c7f6897d86a73c76011e0fbc49a89d"
+    },
+    {
+      "path": "tools/build_shaders.py",
+      "size": 3629,
+      "sha256": "58f7731adf35bd8a2c6d76c8e1198eab39976f95f4cfdab4a65f3b2d7544042f"
+    },
+    {
+      "path": "tools/sanitize_docs.py",
+      "size": 1856,
+      "sha256": "c88c8dd74a6db074bd4fce393c6d06beaab00847fcf2742ee543553a2fe9c14f"
+    },
+    {
+      "path": "tools/verify_project.py",
+      "size": 5843,
+      "sha256": "75077e6312740656c28536b189f08d21337a3ee715ab5604ab65c8352e1cd4e8"
+    }
+  ]
+}

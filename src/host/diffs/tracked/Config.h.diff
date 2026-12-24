@@ -1,0 +1,119 @@
+diff --git a/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/Config.h b/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/Config.h
+index d2f161e..a8674d6 100644
+--- a/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/Config.h
++++ b/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/Config.h
+@@ -392,11 +392,92 @@ class Config
+     // Explicit choice missing its files falls back to the other. Enable NR is the on/off.
+     // Ins menu switches live when the required hooks are armed; a first switch
+     // from a daniel-started session to lmxxf is saved for the next launch.
++    CustomOptional<uint32_t> IntelNetworkModel { 0u };
++    CustomOptional<uint32_t> IntelInputHeight { 0u };
++    CustomOptional<uint32_t> IntelStyle { 0u };
++    CustomOptional<float> IntelIntensity { 1.f };
++    CustomOptional<float> IntelTone { 0.f };
++    CustomOptional<float> IntelStructure { 1.f };
++    CustomOptional<float> IntelSkin { 0.f };
++    CustomOptional<bool> IntelSkinEnabled { false };
++    CustomOptional<bool> IntelAutoMask { true };
++    CustomOptional<float> IntelDisplayStrength { 1.f };
++    CustomOptional<bool> IntelExtrapolationEnabled { false };
++    CustomOptional<float> IntelExtrapolation { 2.f };
++    CustomOptional<int> IntelSourceEncoding { 0 };
++    CustomOptional<int> IntelInputCodec { 0 };
++    CustomOptional<float> IntelLinearUnitNits { 0.f };
++    CustomOptional<float> IntelCompositeKnee { 1.2f };
++    CustomOptional<float> IntelShadowHold { 0.45f };
++    CustomOptional<bool> IntelGradingEnabled { true };
++    CustomOptional<float> IntelColorStrength { 1.0f };
++    CustomOptional<float> IntelDetailStrength { 1.0f };
++    CustomOptional<float> IntelHighlightGuard { 0.0f };
++    CustomOptional<float> IntelExposureEv { 0.0f };
++    CustomOptional<float> IntelShadows { 0.0f };
++    CustomOptional<float> IntelMidtones { 0.0f };
++    CustomOptional<float> IntelHighlights { 0.0f };
++    CustomOptional<float> IntelBlacks { 0.0f };
++    CustomOptional<float> IntelWhites { 0.0f };
++    CustomOptional<float> IntelContrast { 0.0f };
++    CustomOptional<float> IntelSaturation { 1.0f };
++    CustomOptional<float> IntelVibrance { 0.0f };
++    CustomOptional<float> IntelTemperature { 0.0f };
++    CustomOptional<float> IntelTint { 0.0f };
++    CustomOptional<int> IntelGradingStage { 0 };
++    CustomOptional<float> IntelLookBrighten { 1.0f };
++    CustomOptional<float> IntelLookDarken { 1.0f };
++    CustomOptional<float> IntelLookMaxBrighten { 0.0f };
++    CustomOptional<float> IntelLookMaxDarken { 0.0f };
++    CustomOptional<float> IntelSharpness { 0.0f };
++    CustomOptional<uint32_t> IntelPasses { 1u };
++    CustomOptional<float> IntelInputGain { 1.0f };
++    CustomOptional<bool> IntelPass2Override { false };
++    CustomOptional<uint32_t> IntelPass2Style { 0u };
++    CustomOptional<float> IntelPass2Intensity { 1.0f };
++    CustomOptional<float> IntelPass2Tone { 1.0f };
++    CustomOptional<float> IntelPass2Structure { 1.0f };
++    CustomOptional<bool> IntelPass2AutoMask { true };
++    CustomOptional<bool> IntelPass2SkinEnabled { false };
++    CustomOptional<float> IntelPass2Skin { 0.0f };
++    // Off: frame N composites the output frame N-1 already delivered, so no recording
++    // waits for the runtime and its fence can never park the game queue. On: frame N
++    // waits for its own network (no NR age) and inherits any runtime stall.
++    // Same-frame is the default: mixing a previous frame's NR with this frame's colour
++    // smears in motion, which is worse than the stall it avoids.
++    CustomOptional<bool> IntelSameFrameNr { true };
++    CustomOptional<bool> IntelFrameReuse { false };
++    CustomOptional<float> IntelFastPasses { 1.0f };
++    CustomOptional<float> IntelFastPassesFine { 1.0f };
++    CustomOptional<float> IntelFastPassesHaloLimit { 0.75f };
++    CustomOptional<bool> IntelBilateralRecover { true };
++    CustomOptional<float> IntelColourLimit { 0.50f };
++    CustomOptional<float> IntelHdrProtect { 0.50f };
++    CustomOptional<bool> IntelHudFix { true };
++    CustomOptional<uint32_t> IntelAutoExposure { 0u };
++    CustomOptional<bool> IntelAntiDrift { true };
++    CustomOptional<float> IntelSkinDetail { 1.0f };
++    CustomOptional<float> IntelSkinColour { 1.0f };
++    CustomOptional<float> IntelEnvDetail { 1.0f };
++    CustomOptional<float> IntelEnvColour { 1.0f };
++    CustomOptional<bool> IntelShowSkinMask { false };
++    CustomOptional<bool> IntelPreEnabled { false };
++    CustomOptional<float> IntelPreExposureEv { 0.0f };
++    CustomOptional<float> IntelPreContrast { 1.0f };
++    CustomOptional<float> IntelPreSaturation { 1.0f };
++    CustomOptional<float> IntelPreBias { 0.0f };
++    CustomOptional<bool> IntelDynamicRes { false };
++    CustomOptional<uint32_t> IntelDynamicTargetFps { 45u };
++    CustomOptional<float> IntelSkinLift { 0.0f };
++    CustomOptional<bool> IntelFigurineEnabled { false };
++    CustomOptional<float> IntelFigurineAo { 0.35f };
++    CustomOptional<float> IntelFigurineClarity { 0.35f };
++    CustomOptional<float> IntelFigurineBloom { 0.20f };
++    CustomOptional<uint32_t> IntelFigurineToneCurve { 3u };
++    CustomOptional<float> IntelFigurineCurveStrength { 0.45f };
+     mutable std::mutex NrBackendMutex;
+-    // SoftDefault: an explicit pick (including "daniel") must survive Save and the
+-    // backend combo. WithDefault hides values equal to the default, so choosing
+-    // daniel looked like "no choice" and the menu snapped back to the running host.
+-    CustomOptional<std::string, SoftDefault> NrBackend { "daniel" };
++    // Intel edition normalizes legacy backend choices while retaining Enabled.
++    CustomOptional<std::string, SoftDefault> NrBackend { "intel" };
+     // lmxxf diagnostics: original/copy-current/staging-current/staging-previous,
+     // proxy-original/split-original, codec-passthrough (no HIP), hip-passthrough (HIP copy, no NR).
+     // off requires a same-frame boundary. Restart to change.
+@@ -649,7 +730,7 @@ class Config
+     CustomOptional<float> LmxxfVitReuseLocal { 50.0f };
+     CustomOptional<float> LmxxfVitReuseImage { 1.0f };
+     // Experimental dirty insert: request SpinDraw=1 even when freeze/admission fails.
+-    // No complete D3D12 graphics-state restore — risk matches the danielblnc runtime. Default 0.
++    // No complete D3D12 graphics-state restore 鈥?risk matches the danielblnc runtime. Default 0.
+     CustomOptional<int> AmdGraphicsUnsafe { 0 };
+     CustomOptional<bool> AmdRtgiEnabled { false };
+     CustomOptional<uint32_t> AmdRtgiQuality { 2 };
+@@ -1482,7 +1563,7 @@ class Config
+ 
+     // DLSSG
+     CustomOptional<int> FGDLSSGInterpolationCount { 1 }; // For Opti's own SL instance
+-    // NoDefault so an explicit 0 (user disabling the gate) survives save/reload —
++    // NoDefault so an explicit 0 (user disabling the gate) survives save/reload 鈥?
+     // WithDefault {0} would collapse it to auto, resurrecting the game-policy default.
+     // Read it through FGRequiredReadyFramesEffective() which falls back to the game policy.
+     CustomOptional<int, NoDefault> FGDLSSGRequiredReadyFrames;

@@ -1,0 +1,107 @@
+diff --git a/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/dlssnr/amd/AmdPreSr.h b/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/dlssnr/amd/AmdPreSr.h
+index 5de3645..2f2e249 100644
+--- a/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/dlssnr/amd/AmdPreSr.h
++++ b/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/dlssnr/amd/AmdPreSr.h
+@@ -1,5 +1,6 @@
+ #pragma once
+ #include <d3d12.h>
++#include <cstdint>
+ #include <algorithm>
+ #include <cmath>
+ #include <filesystem>
+@@ -17,6 +18,11 @@ struct Frame
+ {
+     ID3D12Resource *colour = nullptr, *motion = nullptr, *depth = nullptr, *exposure = nullptr;
+     UINT width = 0, height = 0;
++    UINT colourX=0,colourY=0,motionX=0,motionY=0,depthX=0,depthY=0;
++    UINT depthWidth=0,depthHeight=0;
++    // Actual NGX feature identity when available; zero disables cross-frame history.
++    uintptr_t featureIdentity=0;
++    bool createFlagsKnown=false,hdrInput=false,autoExposure=false,jitterKnown=false;
+     float motionScaleX = 1, motionScaleY = 1;
+     // Active display extent, excluding allocation padding; zero means render-resolution vectors.
+     UINT motionWidth = 0, motionHeight = 0;
+@@ -27,6 +33,10 @@ struct Frame
+     // Mochizuki SR -> NR only. The runtime scales render-resolution motion itself.
+     // Daniel and lmxxf leave this false and consume the host's output-sized guides.
+     bool nativeGuideScale = false;
++    // True when the caller is the title's own upscaler evaluation (the NGX/DLSS
++    // parameter contract), false for OptiScaler's post-SR pass. A backend that only
++    // implements the same-frame pre-SR placement must not consume a post-SR frame.
++    bool gameUpscalerInput = true;
+     D3D12_RESOURCE_STATES colourState = D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE;
+     D3D12_RESOURCE_STATES motionState = D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE;
+     D3D12_RESOURCE_STATES depthState = D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE;
+@@ -74,6 +84,72 @@ struct Settings
+     // Graphics preference from the bridge; each Record still requires admission.
+     int spinDraw = 0;
+     float tone = 0, structure = 1, skin = 1;
++    // Intel Vulkan NR. The menu owns these; the bridge passes them here so the
++    // backend reads no Config and can be exercised on its own.
++    struct IntelNv
++    {
++        UINT model = 0, inputHeight = 0, style = 0;
++        // Independent of the legacy AMD encoding enum: Auto/SDR/Linear/PQ/Gamma22/PQ2020.
++        UINT sourceEncoding=0,codec=0;
++        float linearUnitNits=0;
++        bool autoMask = true, skinEnabled = false;
++        float extrapolation = 1;
++        float displayStrength = 1, intensity = 1, tone = 0, structure = 1, skin = 0;
++        // Output composition: HDR knee and the dark-end share kept from the title.
++        float knee = 1.2f, shadowHold = 0.35f;
++        // Pro Grading & Output controls (packed into existing 60-DWORD cbuffer).
++        bool gradingEnabled = true;
++        float colorStrength = 1.0f, detailStrength = 1.0f, highlightGuard = 0.0f;
++        float exposureEv = 0.0f, shadows = 0.0f, midtones = 0.0f, highlights = 0.0f;
++        float blacks = 0.0f, whites = 0.0f, contrast = 0.0f, saturation = 1.0f;
++        float vibrance = 0.0f, temperature = 0.0f, tint = 0.0f;
++        int gradingStage = 0;
++        float lookBrighten = 1.0f, lookDarken = 1.0f, lookMaxBrighten = 0.0f, lookMaxDarken = 0.0f;
++        float sharpness = 0.0f;
++        UINT passes = 1u;
++        float inputGain = 1.0f;
++        bool pass2Override = false;
++        UINT pass2Style = 0u;
++        float pass2Intensity = 1.0f, pass2Tone = 1.0f, pass2Structure = 1.0f;
++        bool pass2AutoMask = true, pass2SkinEnabled = false;
++        float pass2Skin = 0.0f;
++        // Wait for this frame's own network instead of the previous frame's output.
++        // Costs no age, but a stalled runtime then parks the game queue.
++        bool sameFrame = false;
++        bool frameReuse = false;
++        float fastPasses = 1.0f;
++        float fastPassesFine = 1.0f;
++        float fastPassesHaloLimit = 0.75f;
++        bool bilateralRecover = true;
++        float colourLimit = 0.65f;
++        float hdrProtect = 0.50f;
++        bool hudFix = true;
++        UINT autoExposure = 1u;
++        bool antiDrift = true;
++        float skinDetail = 1.0f;
++        float skinColour = 1.0f;
++        float envDetail = 1.0f;
++        float envColour = 1.0f;
++        bool showSkinMask = false;
++        bool preEnabled = false;
++        float preExposureEv = 0.0f;
++        float preContrast = 1.0f;
++        float preSaturation = 1.0f;
++        float preBias = 0.0f;
++        bool dynamicRes = false;
++        UINT dynamicTargetFps = 45u;
++        float skinLift = 0.0f;
++        bool figurineEnabled = false;
++        float figurineAo = 0.35f;
++        float figurineClarity = 0.35f;
++        float figurineBloom = 0.20f;
++        UINT figurineToneCurve = 3u;
++        float figurineCurveStrength = 0.45f;
++        // XeFG owns the swapchain while it interpolates; recording NR into the game's
++        // lists at the same time crashes the title (2026-11-02: toggling NR with
++        // FGOutput=XeFG exits immediately). The host refuses to record while set.
++        bool fgActive = false;
++    } intel;
+     LookSettings look;
+     RtgiSettings rtgi;
+     bool SameHistorySettings(const Settings& other) const

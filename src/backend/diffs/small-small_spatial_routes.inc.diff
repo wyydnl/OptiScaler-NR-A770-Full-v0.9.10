@@ -1,0 +1,18 @@
+--- a/SOURCE/FP16-Next/Small/source/source/vulkan/small_spatial_routes.inc
++++ b/a770-work/small-a770/src/source/source/vulkan/small_spatial_routes.inc
+@@ -4,6 +4,7 @@
+ static void apply_small_spatial_routes(Plan& plan,const NRGeometry& g,bool diagnostic) {
+     if(diagnostic)return;
+     for(auto& pass:plan.passes){const auto file=std::filesystem::path(pass.spv).filename();
++        if(file.string().find("-a770.spv")!=std::string::npos)continue;
+         if(file=="6a1e52e7061a4a3ca10a102466a56f67d8aaf1cac2975c98067724a7b81a75ab__small-next-f04-c64-plain.spv")pass.spv=(std::filesystem::path(pass.spv).parent_path()/"5f1a6a5ce0432bba87d56a76b9984c8d3f937d8f1a1ad5aa4eae733b04d9d360__small-next-f04-c64-production.spv").string();
+         if(file=="77c63dc928ba73a7cc6c6c29bb9dbcba887223dabcba48c09e89a88877e78e4a__small-next-f05-c64-plain.spv")pass.spv=(std::filesystem::path(pass.spv).parent_path()/"62d4495bf7bf98be8e7c0d25d9c66d09067b0bb553ef09f1216c8807cbb52c44__small-next-f05-c64-production.spv").string();
+         if(file=="d2c120ef5944286701bc119503bf34cca40ecd15a1789f7904bfa37d0e350a53__small-next-f07-c64-plain.spv")pass.spv=(std::filesystem::path(pass.spv).parent_path()/"eb0a47c1447d5f69c7dbd8f0af2267d0fd7894f9353942e42258d70a0c0c5896__small-next-f07-c64-production.spv").string();
+@@ -24,6 +25,7 @@
+     }
+     if(!(g.network==NRSize{1280,720}||g.network==NRSize{640,360}||g.network==NRSize{853,480}||g.network==NRSize{854,480}||g.network==NRSize{960,540}||g.network==NRSize{1114,626}||g.network==NRSize{1485,835}||g.network==NRSize{1707,960}||g.network==NRSize{1920,1080}||g.network==NRSize{2227,1253}||g.network==NRSize{2560,1440}||g.network==NRSize{3840,2160}))return;
+     for(auto& pass:plan.passes){const auto file=std::filesystem::path(pass.spv).filename();const auto& p=pass.push;
++        if(file.string().find("-a770.spv")!=std::string::npos)continue;
+         if(file=="818bc5e8ada32ec8b7ac781db663f2eb4bbd30392a7dabe0ed70f53a409237e3__small-next-f03-plain.spv" && p[8]==0 && p[9]==0 && p[2]%4==0 && p[3]%4==0 && uint64_t(pass.gx)*8==uint64_t(p[2])*p[3])pass.spv=(std::filesystem::path(pass.spv).parent_path()/"e3316538946e89c31fd3d9c47ec0771cb42fa57d1a94a2aed30c136c3ed42688__small-next-f03-flags.spv").string();
+         if(file=="24f71b5a9202b0a3421d420d6ed3e0ee25d7b7e6a6733ce4f353cd7bb9aacb81__small-next-f17-plain.spv" && p[28]==0 && uint64_t(pass.gx)*8==uint64_t(p[2])*p[3])pass.spv=(std::filesystem::path(pass.spv).parent_path()/"a4fc47d904ff2d39df6896676838c64c2c32211589ab311ac7eb4646a053cc02__small-next-f17-flags.spv").string();
+         if(file=="61a6fc656c2dfb7def7095fd6a89d85d9a24ab64d69a807cc4541d2de3e7989c__small-next-c3x-pre256-plain.spv" && p[23]==0)pass.spv=(std::filesystem::path(pass.spv).parent_path()/"edfd30ea471d325e1759cd821bc29f393a089d4c8b79a38db990e58de49cdac0__small-next-c3x-pre256-flags.spv").string();

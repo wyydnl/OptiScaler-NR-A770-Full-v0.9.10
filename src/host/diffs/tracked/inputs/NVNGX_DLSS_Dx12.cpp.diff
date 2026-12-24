@@ -1,0 +1,70 @@
+diff --git a/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/inputs/NVNGX_DLSS_Dx12.cpp b/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/inputs/NVNGX_DLSS_Dx12.cpp
+index 7b42c77..7219db5 100644
+--- a/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/inputs/NVNGX_DLSS_Dx12.cpp
++++ b/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/inputs/NVNGX_DLSS_Dx12.cpp
+@@ -819,6 +819,8 @@ NVSDK_NGX_API NVSDK_NGX_Result NVSDK_NGX_D3D12_CreateFeature(ID3D12GraphicsComma
+         return NVSDK_NGX_Result_Fail;
+     }
+ 
++    UINT nrCreateFlags=0;
++    const bool nrCreateFlagsKnown=InParameters && InParameters->Get(NVSDK_NGX_Parameter_DLSS_Feature_Create_Flags,&nrCreateFlags)==NVSDK_NGX_Result_Success;
+     const State& state = State::Instance();
+     const Config& cfg = *Config::Instance();
+ 
+@@ -869,8 +871,11 @@ NVSDK_NGX_API NVSDK_NGX_Result NVSDK_NGX_D3D12_CreateFeature(ID3D12GraphicsComma
+     // OptiScaler internal handling (SuperSampling or RayReconstruction)
+     auto tryResult = TryCreateOptiFeature(InCmdList, InFeatureID, InParameters, OutHandle);
+ 
+-    if (tryResult == NVSDK_NGX_Result_Success)
++    if (tryResult == NVSDK_NGX_Result_Success) {
+         HandleToFeature[(*OutHandle)->Id] = InFeatureID;
++        DlssNr::AmdBridge::ForgetInputFeature((*OutHandle)->Id);
++        DlssNr::AmdBridge::RememberInputFeature((*OutHandle)->Id,nrCreateFlags,nrCreateFlagsKnown);
++    }
+ 
+     return tryResult;
+ }
+@@ -895,6 +900,7 @@ NVSDK_NGX_API NVSDK_NGX_Result NVSDK_NGX_D3D12_ReleaseFeature(NVSDK_NGX_Handle*
+     DlssNr::ExposureScan::ReleaseTrackedResources();
+ 
+     auto handleId = InHandle->Id;
++    DlssNr::AmdBridge::ForgetInputFeature(handleId);
+ 
+     // Clean up framegen
+     if (State::Instance().currentFG != nullptr && State::Instance().activeFgInput == FGInput::Upscaler)
+@@ -1294,7 +1300,7 @@ NVSDK_NGX_API NVSDK_NGX_Result NVSDK_NGX_D3D12_EvaluateFeature(ID3D12GraphicsCom
+             // Pre-SR placement is valid only for Super Resolution. Ray Reconstruction carries a
+             // different set of inputs and stays on the post-upscale path.
+             if (feature == NVSDK_NGX_Feature_SuperSampling)
+-                DlssNr::EvaluateBeforeUpscale(InCmdList, InParameters);
++                DlssNr::EvaluateBeforeUpscale(InCmdList, InParameters, nullptr, 0, DlssNr::AmdBridge::InputFeatureIdentity(InFeatureHandle->Id));
+ 
+             NVSDK_NGX_Result result =
+                 NVNGXProxy::D3D12_EvaluateFeature()(InCmdList, InFeatureHandle, InParameters, InCallback);
+@@ -1308,7 +1314,7 @@ NVSDK_NGX_API NVSDK_NGX_Result NVSDK_NGX_D3D12_EvaluateFeature(ID3D12GraphicsCom
+             // return, so filtering on the parameter block alone would run the model twice a frame.
+             if (result == NVSDK_NGX_Result_Success && feature != NVSDK_NGX_Feature_FrameGeneration)
+                 DlssNr::EvaluateAfterUpscale(InCmdList, InParameters, nullptr,
+-                                             feature == NVSDK_NGX_Feature_RayReconstruction);
++                                             feature == NVSDK_NGX_Feature_RayReconstruction, 0, {}, DlssNr::AmdBridge::InputFeatureIdentity(InFeatureHandle->Id));
+ 
+             return result;
+         }
+@@ -1341,7 +1347,7 @@ NVSDK_NGX_API NVSDK_NGX_Result NVSDK_NGX_D3D12_EvaluateFeature(ID3D12GraphicsCom
+     const auto logicalCmd = DlssNr::Submission::QueryLogicalCommandList(InCmdList, &unwrapOuter);
+ 
+     if (feature == NVSDK_NGX_Feature_SuperSampling)
+-        DlssNr::EvaluateBeforeUpscale(unwrapOuter && logicalCmd ? logicalCmd.Get() : InCmdList, InParameters);
++        DlssNr::EvaluateBeforeUpscale(unwrapOuter && logicalCmd ? logicalCmd.Get() : InCmdList, InParameters, nullptr, 0, DlssNr::AmdBridge::InputFeatureIdentity(InFeatureHandle->Id));
+ 
+     if (logicalCmd && unwrapOuter)
+         InCmdList = logicalCmd.Get();
+@@ -1376,7 +1382,7 @@ NVSDK_NGX_API NVSDK_NGX_Result NVSDK_NGX_D3D12_EvaluateFeature(ID3D12GraphicsCom
+         }
+         else
+         {
+-            DlssNr::EvaluateAfterUpscale(InCmdList, InParameters, nullptr, forcePost, 0, nrOutputExtent);
++            DlssNr::EvaluateAfterUpscale(InCmdList, InParameters, nullptr, forcePost, 0, nrOutputExtent, DlssNr::AmdBridge::InputFeatureIdentity(InFeatureHandle->Id));
+         }
+     }
+ 

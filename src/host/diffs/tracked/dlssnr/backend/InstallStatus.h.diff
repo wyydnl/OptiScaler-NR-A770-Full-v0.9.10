@@ -1,0 +1,12 @@
+diff --git a/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/dlssnr/backend/InstallStatus.h b/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/dlssnr/backend/InstallStatus.h
+index 35aac2e..041c2a1 100644
+--- a/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/dlssnr/backend/InstallStatus.h
++++ b/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/dlssnr/backend/InstallStatus.h
+@@ -63,6 +63,7 @@ inline bool HasMochizukiModelHeader(const std::filesystem::path& path) {
+     return in && std::memcmp(magic, "NRMODEL1", 8) == 0 && (count == 599 || count == 255) && in.tellg() > 16;
+ }
+ inline std::string ProbeInstallIssue(Kind kind, const std::filesystem::path& dir) {
++    if (kind == Kind::Intel) return NonemptyFile(dir/L"nrvk_bridge.dll") && NonemptyFile(dir/L"nr-intel/full/manifest/port_network_runtime.txt") && NonemptyFile(dir/L"nr-intel/small/manifest/port_network_runtime.txt") ? "" : "intel: install Vulkan runtime and Full/Small manifest packages.";
+     const auto* runtime = kind == Kind::Lmxxf ? L"LmxxfNrRuntime.dll" :
+         kind == Kind::Mochizuki ? L"MochizukiNrRuntime.dll" : L"dlssnr_amd_pass1.dll";
+     if (!NonemptyFile(dir / runtime)) return std::string(Name(kind)) + ": runtime missing or empty. Run Setup from the complete package.";

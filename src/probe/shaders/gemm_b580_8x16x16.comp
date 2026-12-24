@@ -1,0 +1,50 @@
+#version 450
+#extension GL_KHR_cooperative_matrix : require
+#extension GL_KHR_memory_scope_semantics : require
+#extension GL_EXT_shader_explicit_arithmetic_types_float16 : require
+#extension GL_EXT_shader_16bit_storage : require
+#extension GL_KHR_shader_subgroup_basic : require
+
+layout(local_size_x = 32, local_size_y = 1, local_size_z = 1) in;
+
+layout(set = 0, binding = 0, std430) readonly buffer BufA { float16_t a[]; };    // 8 x 32 row-major
+layout(set = 0, binding = 1, std430) readonly buffer BufB1 { float16_t b1[]; };  // two 16x16 col-major tiles
+layout(set = 0, binding = 2, std430) readonly buffer BufB2 { float16_t b2[]; };  // unused here
+layout(set = 0, binding = 3, std430) writeonly buffer BufOut1 { float out1[]; }; // 8 x 16 FP32
+layout(set = 0, binding = 4, std430) writeonly buffer BufOut2 { float out2[]; }; // unused
+
+shared float16_t shH[128];
+
+#define MAT_A coopmat<float16_t, gl_ScopeSubgroup, 8, 16, gl_MatrixUseA>
+#define MAT_B coopmat<float16_t, gl_ScopeSubgroup, 16, 16, gl_MatrixUseB>
+#define MAT_C coopmat<float, gl_ScopeSubgroup, 8, 16, gl_MatrixUseAccumulator>
+#define MAT_H coopmat<float16_t, gl_ScopeSubgroup, 8, 16, gl_MatrixUseAccumulator>
+#define LROW gl_CooperativeMatrixLayoutRowMajor
+#define LCOL gl_CooperativeMatrixLayoutColumnMajor
+
+void main() {
+    uint tid = gl_LocalInvocationID.x;
+    MAT_C acc = MAT_C(0.0);
+    {
+        MAT_A a0;
+        coopMatLoad(a0, a, 0u, 32u, LROW);
+        MAT_B b0;
+        coopMatLoad(b0, b1, 0u, 16u, LCOL);
+        acc = coopMatMulAdd(a0, b0, acc);
+    }
+    {
+        MAT_A a1;
+        coopMatLoad(a1, a, 16u, 32u, LROW);
+        MAT_B b1t;
+        coopMatLoad(b1t, b1, 256u, 16u, LCOL);
+        acc = coopMatMulAdd(a1, b1t, acc);
+    }
+    MAT_H h = MAT_H(acc);
+    coopMatStore(h, shH, 0u, 16u, LROW);
+    memoryBarrierShared();
+    barrier();
+
+    for (uint i = tid; i < 128u; i += 32u) {
+        out1[i] = float(shH[i]);
+    }
+}

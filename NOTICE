@@ -1,0 +1,36 @@
+OptiScaler-NR Intel Arc A770 (v0.9.10)
+Copyright (C) 2026 安曦、布丁
+
+该项目由安曦和布丁制作完成
+- 制作：@布丁/安曦
+- 全程指导：@安曦
+- 资料提供：@灰葉白鸠、@安曦、@CC
+
+许可协议
+--------
+本项目采用 GNU General Public License Version 3 (GPL-3.0) 授权，
+完整协议文本见项目根目录的 LICENSE 文件。
+
+本项目基于并包含多个上游开源项目的成果，在此向所有上游作者与贡献者
+致以诚挚感谢（详见 docs/UPSTREAM-LICENSES.md 与 CREDITS.md）：
+
+- OptiScaler (https://github.com/optiscaler/OptiScaler) — GPL-3.0
+- Mochizuki DLSSNR-AMD (https://github.com/mochizuki0323/DLSSNR-AMD) — MIT；
+  其组合运行时含 MatheusFerreiraS/neural-amd-opti (GPL-3.0)
+- RenoDX (https://github.com/clshortfuse/renodx) — MIT
+- TheAutomatic/dlss-5-amd-project (https://github.com/TheAutomatic/dlss-5-amd-project)
+  — 同步屏障修复设计参考
+- Overclockers/OptiScaler-Releases (https://github.com/Overclockers/OptiScaler-Releases)
+  — AmdSpoofing.asi 基础（原发布未提供独立许可）
+
+第三方专有组件与许可
+--------------------
+本发行包中还包含 Intel XeSS/XeFG、NVIDIA DLSS/NGX、AMD FidelityFX、
+Microsoft DirectX 等专有二进制，以及 ONNX Runtime、PPHumanSeg、YOLO11、
+YuNet、Lmxxf、Noto Sans SC 等开源组件。各组件的原始许可与来源说明完整
+保存在 payload/Licenses/ 目录，遵循各自原有许可，不因本项目采用 GPL-3.0
+而改变其授权状态。
+
+特别说明：payload/plugins/AmdSpoofing.asi 与
+payload/OptiScaler/amd_fidelityfx_upscaler_dx12.dll（XMX 合并超分）的上游
+未提供独立再分发许可，详见 payload/Licenses/PATCH.json 与 XMX-SOURCES.txt。

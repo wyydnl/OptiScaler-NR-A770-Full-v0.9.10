@@ -1,0 +1,12 @@
+diff --git a/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/dlssnr/backend/Selector.h b/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/dlssnr/backend/Selector.h
+index e65f5f7..9dc33af 100644
+--- a/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/dlssnr/backend/Selector.h
++++ b/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/dlssnr/backend/Selector.h
+@@ -16,6 +16,7 @@ bool ProxyWrapWanted();
+ bool DanielGraphicsHooksWanted();
+ // Cache the on-disk install probe. Call after dropping/adding runtime files.
+ void InvalidateInstallProbe();
++bool HasIntelInstalled();
+ bool HasDanielInstalled();
+ bool HasLmxxfInstalled();
+ bool HasMochizukiInstalled();

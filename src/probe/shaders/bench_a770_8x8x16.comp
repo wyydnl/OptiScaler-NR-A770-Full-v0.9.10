@@ -1,0 +1,75 @@
+#version 450
+#extension GL_KHR_cooperative_matrix : require
+#extension GL_KHR_memory_scope_semantics : require
+#extension GL_EXT_shader_explicit_arithmetic_types_float16 : require
+#extension GL_EXT_shader_16bit_storage : require
+#extension GL_KHR_shader_subgroup_basic : require
+
+#ifndef LOCAL_SIZE_X
+#define LOCAL_SIZE_X 16
+#endif
+
+// 1 subgroup per workgroup computing a 32x16 output tile (4x2 grid of 8x8 coopmat tiles)
+// Dispatch: (M/32, N/16, 1) = (8, 16, 1) for 256x256x256
+layout(local_size_x = LOCAL_SIZE_X, local_size_y = 1, local_size_z = 1) in;
+
+layout(set = 0, binding = 0, std430) readonly buffer BufA { float16_t A[]; };   // M x K row-major
+layout(set = 0, binding = 1, std430) readonly buffer BufB { float16_t B[]; };   // K x N col-major (N major, stride=K)
+layout(set = 0, binding = 2, std430) writeonly buffer BufC { float C[]; };      // M x N row-major
+
+shared float shC[32 * 16];
+
+#define MAT_A coopmat<float16_t, gl_ScopeSubgroup, 8, 16, gl_MatrixUseA>
+#define MAT_B coopmat<float16_t, gl_ScopeSubgroup, 16, 8, gl_MatrixUseB>
+#define MAT_C coopmat<float, gl_ScopeSubgroup, 8, 8, gl_MatrixUseAccumulator>
+#define LROW gl_CooperativeMatrixLayoutRowMajor
+#define LCOL gl_CooperativeMatrixLayoutColumnMajor
+
+const uint M = 256u;
+const uint N = 256u;
+const uint K = 256u;
+
+void main() {
+    uint m0 = gl_WorkGroupID.x * 32u;
+    uint n0 = gl_WorkGroupID.y * 16u;
+    uint tid = gl_LocalInvocationID.x;
+
+    MAT_C c00 = MAT_C(0.0); MAT_C c01 = MAT_C(0.0);
+    MAT_C c10 = MAT_C(0.0); MAT_C c11 = MAT_C(0.0);
+    MAT_C c20 = MAT_C(0.0); MAT_C c21 = MAT_C(0.0);
+    MAT_C c30 = MAT_C(0.0); MAT_C c31 = MAT_C(0.0);
+
+    for (uint k0 = 0u; k0 < K; k0 += 16u) {
+        MAT_A a0, a1, a2, a3;
+        coopMatLoad(a0, A, (m0 + 0u) * K + k0, K, LROW);
+        coopMatLoad(a1, A, (m0 + 8u) * K + k0, K, LROW);
+        coopMatLoad(a2, A, (m0 + 16u) * K + k0, K, LROW);
+        coopMatLoad(a3, A, (m0 + 24u) * K + k0, K, LROW);
+
+        MAT_B b0, b1;
+        coopMatLoad(b0, B, (n0 + 0u) * K + k0, K, LCOL);
+        coopMatLoad(b1, B, (n0 + 8u) * K + k0, K, LCOL);
+
+        c00 = coopMatMulAdd(a0, b0, c00); c01 = coopMatMulAdd(a0, b1, c01);
+        c10 = coopMatMulAdd(a1, b0, c10); c11 = coopMatMulAdd(a1, b1, c11);
+        c20 = coopMatMulAdd(a2, b0, c20); c21 = coopMatMulAdd(a2, b1, c21);
+        c30 = coopMatMulAdd(a3, b0, c30); c31 = coopMatMulAdd(a3, b1, c31);
+    }
+
+    coopMatStore(c00, shC, 0u * 16u + 0u, 16u, LROW);
+    coopMatStore(c01, shC, 0u * 16u + 8u, 16u, LROW);
+    coopMatStore(c10, shC, 8u * 16u + 0u, 16u, LROW);
+    coopMatStore(c11, shC, 8u * 16u + 8u, 16u, LROW);
+    coopMatStore(c20, shC, 16u * 16u + 0u, 16u, LROW);
+    coopMatStore(c21, shC, 16u * 16u + 8u, 16u, LROW);
+    coopMatStore(c30, shC, 24u * 16u + 0u, 16u, LROW);
+    coopMatStore(c31, shC, 24u * 16u + 8u, 16u, LROW);
+    memoryBarrierShared();
+    barrier();
+
+    for (uint i = tid; i < 32u * 16u; i += uint(LOCAL_SIZE_X)) {
+        uint r = i >> 4u;
+        uint c = i & 15u;
+        C[(m0 + r) * N + (n0 + c)] = shC[i];
+    }
+}

@@ -1,0 +1,24 @@
+diff --git a/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/inputs/FG/Streamline_Inputs.cpp b/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/inputs/FG/Streamline_Inputs.cpp
+index 41e607c..027d84e 100644
+--- a/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/inputs/FG/Streamline_Inputs.cpp
++++ b/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/inputs/FG/Streamline_Inputs.cpp
+@@ -42,8 +42,8 @@ uint32_t Sl_Inputs::CheckForFrame(IFGFeature* fg, uint32_t frameId)
+                   _currentFrameId, _lastPresentFrameId, _isFrameFinished);
+ 
+         _isFrameFinished = false;
+-        //_lastPresentFrameId = frameId - 1;
+-
++        // Align the output slot before tagging resources with an explicit token.
++        fg->SetFrameCount(uint64_t(frameId) - 1);
+         fg->StartNewFrame();
+         _currentIndex = fg->GetIndex();
+         _currentFrameId = frameId;
+@@ -557,6 +557,7 @@ void Sl_Inputs::markPresent(uint64_t frameId)
+     if (UseActivationGate())
+         DispatchGatedActivation();
+ 
+-    if (auto fg = State::Instance().CurrentFG(); fg != nullptr)
++    // A delayed Present must not rewind the slot used by newer resource tags.
++    if (auto fg = State::Instance().CurrentFG(); fg != nullptr && frameId >= _currentFrameId)
+         fg->SetFrameCount(frameId);
+ }

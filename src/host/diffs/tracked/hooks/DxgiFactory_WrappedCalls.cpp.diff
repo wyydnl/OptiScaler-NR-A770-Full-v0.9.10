@@ -1,0 +1,28 @@
+diff --git a/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/hooks/DxgiFactory_WrappedCalls.cpp b/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/hooks/DxgiFactory_WrappedCalls.cpp
+index 07149bf..3a177a2 100644
+--- a/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/hooks/DxgiFactory_WrappedCalls.cpp
++++ b/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/hooks/DxgiFactory_WrappedCalls.cpp
+@@ -71,7 +71,10 @@ HRESULT DxgiFactoryWrappedCalls::CreateSwapChain(IDXGIFactory* realFactory, Wrap
+ 
+     ResolveWindowSizedSwapchain(localDesc);
+ 
+-    if (IsSmallHwndSwapchain(localDesc.BufferDesc.Width, localDesc.BufferDesc.Height))
++    if (IsSmallHwndSwapchain(localDesc.BufferDesc.Width, localDesc.BufferDesc.Height) ||
++        IsSecondaryOverlayWindow(localDesc.OutputWindow, State::Instance().currentSwapchainDesc.OutputWindow,
++                                 State::Instance().currentRealSwapchain != nullptr ||
++                                     State::Instance().currentSwapchain != nullptr))
+     {
+         LOG_WARN("Overlay call!");
+ 
+@@ -441,7 +444,10 @@ HRESULT DxgiFactoryWrappedCalls::CreateSwapChainForHwnd(IDXGIFactory2* realFacto
+ 
+     ResolveWindowSizedSwapchain(localDesc, hWnd);
+ 
+-    if (IsSmallHwndSwapchain(pDesc->Width, pDesc->Height))
++    if (IsSmallHwndSwapchain(pDesc->Width, pDesc->Height) ||
++        IsSecondaryOverlayWindow(hWnd, State::Instance().currentSwapchainDesc.OutputWindow,
++                                 State::Instance().currentRealSwapchain != nullptr ||
++                                     State::Instance().currentSwapchain != nullptr))
+     {
+         LOG_WARN("Overlay call!");
+         HRESULT result;

@@ -1,0 +1,18 @@
+diff --git a/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/dlssnr/amd/AmdBridge.h b/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/dlssnr/amd/AmdBridge.h
+index e32890f..881d6c2 100644
+--- a/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/dlssnr/amd/AmdBridge.h
++++ b/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/dlssnr/amd/AmdBridge.h
+@@ -21,8 +21,12 @@ bool EnsureSubmissionHook(ID3D12CommandQueue*);
+ // Owned DX11 companion lists need expansion even when native-game creation hooks were bypassed.
+ // Does not enable global list wrapping or initialize a runtime.
+ bool EnsureRecordingSubmissionHook(ID3D12CommandQueue*);
++// Creation metadata survives a separate per-evaluate NGX parameter block.
++uintptr_t RememberInputFeature(UINT handle,UINT flags,bool flagsKnown=true);
++uintptr_t InputFeatureIdentity(UINT handle);
++void ForgetInputFeature(UINT handle);
+ bool Evaluate(ID3D12GraphicsCommandList*, NVSDK_NGX_Parameter*, ID3D12CommandQueue*, bool beforeUpscale,
+-              SrOutputExtent outputExtent = {}, std::optional<D3D12_RESOURCE_STATES> ownedColourState = {});
++              SrOutputExtent outputExtent = {}, std::optional<D3D12_RESOURCE_STATES> ownedColourState = {}, uintptr_t featureIdentity = 0);
+ void Restore(NVSDK_NGX_Parameter*);
+ bool HasReplacement(NVSDK_NGX_Parameter*);
+ void InvalidateHistory();

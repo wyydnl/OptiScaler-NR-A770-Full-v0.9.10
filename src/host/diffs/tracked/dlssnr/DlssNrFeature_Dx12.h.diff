@@ -1,0 +1,20 @@
+diff --git a/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/dlssnr/DlssNrFeature_Dx12.h b/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/dlssnr/DlssNrFeature_Dx12.h
+index a1b0754..8f427ac 100644
+--- a/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/dlssnr/DlssNrFeature_Dx12.h
++++ b/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/dlssnr/DlssNrFeature_Dx12.h
+@@ -38,13 +38,13 @@ inline constexpr unsigned int MaxPassCount = 3;
+ // outputExtent comes from this evaluate's SR feature, never the reusable NGX OutWidth/OutHeight keys.
+ void EvaluateAfterUpscale(ID3D12GraphicsCommandList* cmdList, NVSDK_NGX_Parameter* params,
+                           ID3D12CommandQueue* timingQueue = nullptr, bool forcePost = false,
+-                          unsigned long long submissionEpoch = 0, SrOutputExtent outputExtent = {});
++                          unsigned long long submissionEpoch = 0, SrOutputExtent outputExtent = {}, uintptr_t featureIdentity = 0);
+ 
+ // Runs the same pass over Color immediately before Super Resolution consumes it. The call is a no-op
+ // unless RunBeforeSR is enabled. Color is returned in its original readable state.
+ void EvaluateBeforeUpscale(ID3D12GraphicsCommandList* cmdList, NVSDK_NGX_Parameter* params,
+                            ID3D12CommandQueue* timingQueue = nullptr,
+-                           unsigned long long submissionEpoch = 0);
++                           unsigned long long submissionEpoch = 0, uintptr_t featureIdentity = 0);
+ 
+ // FSR-RR denoises and enlarges in two dispatches, so under it the before-SR placement of the AMD
+ // runtimes runs between them: on the composed, denoised colour at render resolution rather than on

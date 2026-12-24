@@ -1,0 +1,102 @@
+#version 450
+#extension GL_GOOGLE_include_directive : require
+#extension GL_KHR_shader_subgroup_basic : require
+#extension GL_KHR_cooperative_matrix : require
+#extension GL_KHR_memory_scope_semantics : require
+#extension GL_EXT_shader_explicit_arithmetic_types_float16 : require
+
+layout(local_size_x = 256) in;
+#include "c64_c128_common.glsl"
+
+layout(set = 0, binding = 6) buffer YBuf { float16_t gY[]; };
+layout(set = 0, binding = 7) buffer TBuf { float16_t gT[]; };
+
+#define A770_A coopmat<float16_t, gl_ScopeSubgroup, 8, 16, gl_MatrixUseA>
+#define A770_B coopmat<float16_t, gl_ScopeSubgroup, 16, 8, gl_MatrixUseB>
+#define A770_C coopmat<float, gl_ScopeSubgroup, 8, 8, gl_MatrixUseAccumulator>
+
+shared float shF[8][128]; // 4096 B
+
+void seed_y_c128(uint y_base, uint ars_col, uint lane, uint sg,
+                 out A770_C c0, out A770_C c1) {
+    for (uint e = lane; e < 128u; e += 32u) {
+        uint r = e / 16u, c = e % 16u;
+        shF[sg][e] = float(float16_t(gY[y_base + r * 128u + c] * pack[ars_col + c]));
+    }
+    subgroupMemoryBarrierShared(); subgroupBarrier();
+    coopMatLoad(c0, shF[sg], 0u, 16u, LROW);
+    coopMatLoad(c1, shF[sg], 8u, 16u, LROW);
+    subgroupMemoryBarrierShared(); subgroupBarrier();
+}
+
+void store_out_c128(uint m, uint col, uint wx, uint wy, bool debug, uint lane, uint sg,
+                    A770_C c0, A770_C c1) {
+    coopMatStore(c0, shF[sg], 0u, 16u, LROW);
+    coopMatStore(c1, shF[sg], 8u, 16u, LROW);
+    subgroupMemoryBarrierShared(); subgroupBarrier();
+    bool oob;
+    uint addr = c128_img_half_index(m, col, wx, wy, oob);
+    for (uint e = lane; e < 128u; e += 32u) {
+        uint r = e / 16u, c = e % 16u;
+        float16_t v = float16_t(shF[sg][e]);
+        if (debug) dbg[221184u + (m + r) * 128u + col + c] = v;
+        if (!oob) imgout[addr + r * 16u + c] = v;
+    }
+    subgroupMemoryBarrierShared(); subgroupBarrier();
+}
+
+void main() {
+    const uint t_local = gl_LocalInvocationID.x;
+    const uint sg = gl_SubgroupID;
+    const uint lane = gl_SubgroupInvocationID;
+    const uint wx = (pc.p1.z != 0) ? uint(pc.p2.x) : gl_WorkGroupID.x;
+    const uint wy = (pc.p1.z != 0) ? uint(pc.p2.y) : gl_WorkGroupID.y;
+    const uint w = wy * uint(pc.p1.x) + wx;
+    const bool debug = pc.p1.w != 0;
+    const uint wo = uint(pc.p4.x);
+    const uint ars = uint(pc.p4.z);
+
+    if (debug) {
+        for (uint e = t_local; e < 8192u; e += 256u) {
+            dbg[212992u + e] = gT[w * 8192u + e];
+            dbg[81920u + e]  = gY[w * 8192u + e];
+        }
+        barrier();
+    }
+
+    const uint n0 = (sg % 4u) * 32u;
+    for (uint jp = 0u; jp < 2u; ++jp) {
+        uint m0 = (sg / 4u) * 32u + 16u * jp;
+        uint aBase = (w * 64u + m0) * 128u;
+        uint bBase = wo + (n0 / 16u) * 2048u;
+
+        A770_C acc00_0, acc00_1, acc01_0, acc01_1;
+        A770_C acc10_0, acc10_1, acc11_0, acc11_1;
+        seed_y_c128(aBase + n0,               ars + n0,       lane, sg, acc00_0, acc00_1);
+        seed_y_c128(aBase + n0 + 16u,         ars + n0 + 16u, lane, sg, acc01_0, acc01_1);
+        seed_y_c128(aBase + 1024u + n0,       ars + n0,       lane, sg, acc10_0, acc10_1);
+        seed_y_c128(aBase + 1024u + n0 + 16u, ars + n0 + 16u, lane, sg, acc11_0, acc11_1);
+
+        for (uint ki = 0u; ki < 8u; ++ki) {
+            uint k0 = ki * 16u;
+            A770_A a0, a1;
+            coopMatLoad(a0, gT, aBase + k0,         128u, LROW);
+            coopMatLoad(a1, gT, aBase + 1024u + k0, 128u, LROW);
+            A770_B b00, b01, b10, b11;
+            coopMatLoad(b00, pack, bBase + ki * 256u + 0u,           16u, LCOL);
+            coopMatLoad(b01, pack, bBase + ki * 256u + 128u,         16u, LCOL);
+            coopMatLoad(b10, pack, bBase + 2048u + ki * 256u + 0u,   16u, LCOL);
+            coopMatLoad(b11, pack, bBase + 2048u + ki * 256u + 128u, 16u, LCOL);
+
+            acc00_0 = coopMatMulAdd(a0, b00, acc00_0); acc00_1 = coopMatMulAdd(a0, b01, acc00_1);
+            acc10_0 = coopMatMulAdd(a1, b00, acc10_0); acc10_1 = coopMatMulAdd(a1, b01, acc10_1);
+            acc01_0 = coopMatMulAdd(a0, b10, acc01_0); acc01_1 = coopMatMulAdd(a0, b11, acc01_1);
+            acc11_0 = coopMatMulAdd(a1, b10, acc11_0); acc11_1 = coopMatMulAdd(a1, b11, acc11_1);
+        }
+
+        store_out_c128(m0,      n0,       wx, wy, debug, lane, sg, acc00_0, acc00_1);
+        store_out_c128(m0,      n0 + 16u, wx, wy, debug, lane, sg, acc01_0, acc01_1);
+        store_out_c128(m0 + 8u, n0,       wx, wy, debug, lane, sg, acc10_0, acc10_1);
+        store_out_c128(m0 + 8u, n0 + 16u, wx, wy, debug, lane, sg, acc11_0, acc11_1);
+    }
+}

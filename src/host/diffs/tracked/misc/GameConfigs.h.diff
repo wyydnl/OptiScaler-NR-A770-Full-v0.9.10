@@ -1,0 +1,12 @@
+diff --git a/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/misc/GameConfigs.h b/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/misc/GameConfigs.h
+index eedb5e7..301c4dd 100644
+--- a/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/misc/GameConfigs.h
++++ b/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/misc/GameConfigs.h
+@@ -57,6 +57,7 @@ inline NrGamePolicy GetNrGamePolicy(std::string_view exeName, bool unrealEngine
+         // see work/notes/2026-10-26-crimson-desert-inline-visual-inactive.md.
+         { "crimsondesert", Match::Contains, { false, false, true, false, 0, true } },
+         { "aniimo.exe", Match::Exact, { false, false, false, true } },
++        { "azurpromilia.exe", Match::Exact, { false, false, false, true } },
+         { {}, Match::Unreal, { true, false, false, false } },
+     };
+     if (const auto slash = exeName.find_last_of("\\/"); slash != std::string_view::npos)

@@ -1,0 +1,241 @@
+{
+  "schema": 1,
+  "target": "a770-8x8x16-sg32",
+  "max_slm_bytes": 32768,
+  "constants": {
+    "f20_width": 1280,
+    "f20_height": 720
+  },
+  "shaders": {
+    "small-next-c3x-pre64-plain.spv": {
+      "comp": "c3x-pre64-plain/kernel.comp",
+      "include": "c3x-pre64-plain",
+      "slm_bytes": 8192,
+      "subgroup": 32
+    },
+    "small-next-c3x-pre128-plain.spv": {
+      "comp": "c3x-pre128-plain/kernel.comp",
+      "include": "c3x-pre128-plain",
+      "slm_bytes": 12288,
+      "subgroup": 32
+    },
+    "small-next-c3x-pre256-plain.spv": {
+      "comp": "c3x-pre256-plain/kernel.comp",
+      "include": "c3x-pre256-plain",
+      "slm_bytes": 12288,
+      "subgroup": 32
+    },
+    "small-next-c3x-body64-plain.spv": {
+      "comp": "c3x-body64-plain/kernel.comp",
+      "include": "c3x-body64-plain",
+      "slm_bytes": 20480,
+      "subgroup": 32
+    },
+    "small-next-c3x-body128-plain.spv": {
+      "comp": "c3x-body128-plain/kernel.comp",
+      "include": "c3x-body128-plain",
+      "slm_bytes": 20480,
+      "subgroup": 32
+    },
+    "small-next-c3x-body256-plain.spv": {
+      "comp": "c3x-body256-plain/kernel.comp",
+      "include": "c3x-body256-plain",
+      "slm_bytes": 12288,
+      "subgroup": 32
+    },
+    "small-next-c3x-d2-c64-plain.spv": {
+      "comp": "c3x-d2-c64-plain/kernel.comp",
+      "include": "c3x-d2-c64-plain",
+      "slm_bytes": 4096,
+      "subgroup": 32
+    },
+    "small-next-c3x-d2-c128-plain.spv": {
+      "comp": "c3x-d2-c128-plain/kernel.comp",
+      "include": "c3x-d2-c128-plain",
+      "slm_bytes": 4096,
+      "subgroup": 32
+    },
+    "small-next-c3x-d2-c256-plain.spv": {
+      "comp": "c3x-d2-c256-plain/kernel.comp",
+      "include": "c3x-d2-c256-plain",
+      "slm_bytes": 4096,
+      "subgroup": 32
+    },
+    "small-next-f01-plain.spv": {
+      "comp": "f01-plain/kernel.comp",
+      "include": "f01-plain",
+      "slm_bytes": 29184,
+      "subgroup": 32,
+      "history_variant": "f01"
+    },
+    "small-next-f02-plain.spv": {
+      "comp": "f02-plain/kernel.comp",
+      "include": "f02-plain",
+      "slm_bytes": 29184,
+      "subgroup": 32
+    },
+    "small-next-f03-plain.spv": {
+      "comp": "f03-plain/kernel.comp",
+      "include": "f03-plain",
+      "slm_bytes": 1536,
+      "subgroup": 32
+    },
+    "small-next-f04-c64-plain.spv": {
+      "comp": "f04-c64-plain/kernel.comp",
+      "include": "f04-c64-plain",
+      "slm_bytes": 14336,
+      "subgroup": 32
+    },
+    "small-next-f04-c128-plain.spv": {
+      "comp": "f04-c128-plain/kernel.comp",
+      "include": "f04-c128-plain",
+      "slm_bytes": 14336,
+      "subgroup": 32
+    },
+    "small-next-f04-c256-plain.spv": {
+      "comp": "f04-c256-plain/kernel.comp",
+      "include": "f04-c256-plain",
+      "slm_bytes": 14336,
+      "subgroup": 32
+    },
+    "small-next-f05-c64-plain.spv": {
+      "comp": "f05-c64-plain/kernel.comp",
+      "include": "f05-c64-plain",
+      "slm_bytes": 20736,
+      "subgroup": 32
+    },
+    "small-next-f05-c64-fused-plain.spv": {
+      "comp": "f05-c64-fused-plain/kernel.comp",
+      "include": "f05-c64-fused-plain",
+      "slm_bytes": 28928,
+      "subgroup": 32
+    },
+    "small-next-f05-c128-plain.spv": {
+      "comp": "f05-c128-plain/kernel.comp",
+      "include": "f05-c128-plain",
+      "slm_bytes": 20736,
+      "subgroup": 32
+    },
+    "small-next-f05-c256-plain.spv": {
+      "comp": "f05-c256-plain/kernel.comp",
+      "include": "f05-c256-plain",
+      "slm_bytes": 20736,
+      "subgroup": 32
+    },
+    "small-next-f06-c128-plain.spv": {
+      "comp": "f06-c128-plain/kernel.comp",
+      "include": "f06-c128-plain",
+      "slm_bytes": 4096,
+      "subgroup": 32
+    },
+    "small-next-f06-c256-plain.spv": {
+      "comp": "f06-c256-plain/kernel.comp",
+      "include": "f06-c256-plain",
+      "slm_bytes": 4096,
+      "subgroup": 32
+    },
+    "small-next-f07-c64-plain.spv": {
+      "comp": "f07-c64-plain/kernel.comp",
+      "include": "f07-c64-plain",
+      "slm_bytes": 6144,
+      "subgroup": 32
+    },
+    "small-next-f07-c128-plain.spv": {
+      "comp": "f07-c128-plain/kernel.comp",
+      "include": "f07-c128-plain",
+      "slm_bytes": 8192,
+      "subgroup": 32
+    },
+    "small-next-f07-c256-plain.spv": {
+      "comp": "f07-c256-plain/kernel.comp",
+      "include": "f07-c256-plain",
+      "slm_bytes": 12288,
+      "subgroup": 32
+    },
+    "small-next-f17-plain.spv": {
+      "comp": "f17-plain/kernel.comp",
+      "include": "f17-plain",
+      "slm_bytes": 512,
+      "subgroup": 32
+    },
+    "small-next-f19-small-f2-plain.spv": {
+      "comp": "f19-small-f2-plain/kernel.comp",
+      "include": "f19-small-f2-plain",
+      "slm_bytes": 29184,
+      "subgroup": 32
+    },
+    "small-next-f20-plain.spv": {
+      "comp": "f20-plain/kernel.comp",
+      "include": "f20-plain",
+      "slm_bytes": 29184,
+      "subgroup": 32,
+      "f20_tail_constants": true
+    },
+    "small-sv-l0-p2.spv": {
+      "comp": "small-sv-l0-p2/kernel.comp",
+      "include": "small-sv-l0-p2",
+      "slm_bytes": 12288,
+      "subgroup": 32
+    },
+    "small-sv-l1-n32.spv": {
+      "comp": "small-sv-l1-n32/kernel.comp",
+      "include": "small-sv-l1-n32",
+      "slm_bytes": 4096,
+      "subgroup": 32
+    },
+    "small-sv-l2-standard.spv": {
+      "comp": "small-sv-l2-standard/kernel.comp",
+      "include": "small-sv-l2-standard",
+      "slm_bytes": 24576,
+      "subgroup": 32
+    },
+    "small-sv-l3.spv": {
+      "comp": "small-sv-l3/kernel.comp",
+      "include": "small-sv-l3",
+      "slm_bytes": 2048,
+      "subgroup": 32
+    },
+    "small-sv-l3-pool.spv": {
+      "comp": "small-sv-l3-pool/kernel.comp",
+      "include": "small-sv-l3-pool",
+      "slm_bytes": 4096,
+      "subgroup": 32
+    },
+    "small-sv-l4-head.spv": {
+      "comp": "small-sv-l4-head/kernel.comp",
+      "include": "small-sv-l4-head",
+      "slm_bytes": 4096,
+      "subgroup": 32
+    },
+    "small-sv-vit-expand.spv": {
+      "comp": "small-sv-vit-expand/kernel.comp",
+      "include": "small-sv-vit-expand",
+      "slm_bytes": 4096,
+      "subgroup": 32
+    },
+    "small-sv-vit-contract-m64.spv": {
+      "comp": "small-sv-vit-contract-m64/kernel.comp",
+      "include": "small-sv-vit-contract-m64",
+      "slm_bytes": 4096,
+      "subgroup": 32
+    },
+    "small-sv-vit-qkv.spv": {
+      "comp": "small-sv-vit-qkv/kernel.comp",
+      "include": "small-sv-vit-qkv",
+      "slm_bytes": 12288,
+      "subgroup": 32
+    },
+    "small-sv-vit-attention.spv": {
+      "comp": "small-sv-vit-attention/kernel.comp",
+      "include": "small-sv-vit-attention",
+      "slm_bytes": 14464,
+      "subgroup": 32
+    },
+    "small-sv-vit-projection-n32.spv": {
+      "comp": "small-sv-vit-projection-n32/kernel.comp",
+      "include": "small-sv-vit-projection-n32",
+      "slm_bytes": 4096,
+      "subgroup": 32
+    }
+  }
+}

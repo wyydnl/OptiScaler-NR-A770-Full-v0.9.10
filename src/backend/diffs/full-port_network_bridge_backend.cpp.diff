@@ -1,0 +1,152 @@
+--- a/SOURCE/FP16-Next/Full/source/source/vulkan/port_network_bridge_backend.cpp
++++ b/a770-work/full-a770/src/source/source/vulkan/port_network_bridge_backend.cpp
+@@ -6,6 +6,8 @@
+ #include "port_network_bridge_backend.h"
+ #include <bcrypt.h>
+ #include <algorithm>
++#include <cstdio>
++#include <cstdlib>
+ #include <cstring>
+ #include <filesystem>
+ #include <fstream>
+@@ -60,6 +62,10 @@
+     unsigned history_bank=0; // Old=pre history or frame_out history; swap only after successful submit.
+     uint64_t pending_frame=0,pending_epoch=0,committed_frame=0,committed_epoch=0;
+     VkFence last_network_fence=VK_NULL_HANDLE; VkQueryPool ts_query_pool=VK_NULL_HANDLE; uint32_t ts_base_query=0; PFN_vkCmdWriteTimestamp vkCmdWriteTimestamp=nullptr;
++    bool profile_passes=false; double ts_period_ns=0.0; uint64_t ts_mask=UINT64_MAX;
++    VkQueryPool prof_pool=VK_NULL_HANDLE; uint32_t prof_count=0; unsigned prof_frames=0;
++    PFN_vkCreateQueryPool vkCreateQueryPool=nullptr; PFN_vkDestroyQueryPool vkDestroyQueryPool=nullptr;
++    PFN_vkCmdResetQueryPool vkCmdResetQueryPool=nullptr; PFN_vkGetQueryPoolResults vkGetQueryPoolResults=nullptr;
+ #define FN(f) PFN_##f f=nullptr;
+     DEVICE_FUNCTIONS(FN)
+ #undef FN
+@@ -211,6 +217,7 @@
+     VkPipelineShaderStageRequiredSubgroupSizeCreateInfo sg{VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_REQUIRED_SUBGROUP_SIZE_CREATE_INFO};sg.requiredSubgroupSize=subgroup;
+     VkComputePipelineCreateInfo ci{VK_STRUCTURE_TYPE_COMPUTE_PIPELINE_CREATE_INFO};ci.stage.sType=VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
+     ci.stage.pNext=&sg;ci.stage.stage=VK_SHADER_STAGE_COMPUTE_BIT;ci.stage.module=module;ci.stage.pName="main";ci.layout=p.layout;
++    if(subgroup>=32u)ci.stage.flags|=VK_PIPELINE_SHADER_STAGE_CREATE_REQUIRE_FULL_SUBGROUPS_BIT;
+     VkResult r=b->vkCreateComputePipelines(b->device,VK_NULL_HANDLE,1,&ci,nullptr,&p.handle);b->vkDestroyShaderModule(b->device,module,nullptr);CHECK(r);return p;
+     } catch(...) {
+         if(p.handle)b->vkDestroyPipeline(b->device,p.handle,nullptr);
+@@ -342,7 +349,47 @@
+         VkPhysicalDeviceVulkanMemoryModelFeatures mm{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_MEMORY_MODEL_FEATURES};
+         VkPhysicalDeviceFeatures2 features{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2};features.pNext=&cm;cm.pNext=&half;half.pNext=&storage;storage.pNext=&sg;sg.pNext=&sync;sync.pNext=&mm;features_fn(phy,&features);
+         if(!cm.cooperativeMatrix||!half.shaderFloat16||!storage.storageBuffer16BitAccess||!sg.subgroupSizeControl||!sg.computeFullSubgroups||!sync.synchronization2||!mm.vulkanMemoryModel)throw std::runtime_error("required FP16/SG32/coop/basicVMM support missing");
++        bool has_8x8x16=false,has_8x16x16=false;
++        auto cm_props_fn=reinterpret_cast<PFN_vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR>(gipa(instance,"vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR"));
++        if(cm_props_fn){
++            uint32_t cm_count=0;cm_props_fn(phy,&cm_count,nullptr);
++            std::vector<VkCooperativeMatrixPropertiesKHR> cm_props(cm_count);
++            for(auto& item:cm_props)item.sType=VK_STRUCTURE_TYPE_COOPERATIVE_MATRIX_PROPERTIES_KHR;
++            if(cm_count&&cm_props_fn(phy,&cm_count,cm_props.data())==VK_SUCCESS){
++                for(const auto& item:cm_props){
++                    if(item.AType==VK_COMPONENT_TYPE_FLOAT16_KHR&&item.BType==VK_COMPONENT_TYPE_FLOAT16_KHR&&
++                       item.CType==VK_COMPONENT_TYPE_FLOAT32_KHR&&item.ResultType==VK_COMPONENT_TYPE_FLOAT32_KHR&&
++                       item.scope==VK_SCOPE_SUBGROUP_KHR){
++                        if(item.MSize==8&&item.NSize==8&&item.KSize==16)has_8x8x16=true;
++                        if(item.MSize==8&&item.NSize==16&&item.KSize==16)has_8x16x16=true;
++                    }
++                }
++            }
++        }
++        std::fprintf(stderr,"[nrvk] coopmat caps: dev=0x%04x 8x8x16=%d 8x16x16=%d slm=%u\n",physical.properties.deviceID,has_8x8x16?1:0,has_8x16x16?1:0,physical.properties.limits.maxComputeSharedMemorySize);
++        if(!has_8x8x16)throw std::runtime_error("Arc A770 8x8x16 FP16->FP32 subgroup cooperative matrix required");
+         auto getmem=reinterpret_cast<PFN_vkGetPhysicalDeviceMemoryProperties>(gipa(instance,"vkGetPhysicalDeviceMemoryProperties"));getmem(phy,&b->memory);
++        const char* prof_env=std::getenv("NRVK_PROFILE_PASSES");
++        b->profile_passes=(prof_env && std::strcmp(prof_env,"1")==0);
++        b->ts_period_ns=double(physical.properties.limits.timestampPeriod);
++        if(b->profile_passes && b->vkCmdWriteTimestamp && b->ts_period_ns>0.0){
++            auto qfp_fn=reinterpret_cast<PFN_vkGetPhysicalDeviceQueueFamilyProperties>(gipa(instance,"vkGetPhysicalDeviceQueueFamilyProperties"));
++            if(qfp_fn){
++                uint32_t qfc=0;qfp_fn(phy,&qfc,nullptr);std::vector<VkQueueFamilyProperties> qfps(qfc);qfp_fn(phy,&qfc,qfps.data());
++                if(family<qfc && qfps[family].timestampValidBits>0 && qfps[family].timestampValidBits<64)
++                    b->ts_mask=(uint64_t(1)<<qfps[family].timestampValidBits)-1;
++            }
++            b->vkCreateQueryPool=reinterpret_cast<PFN_vkCreateQueryPool>(gdpa(device,"vkCreateQueryPool"));
++            b->vkDestroyQueryPool=reinterpret_cast<PFN_vkDestroyQueryPool>(gdpa(device,"vkDestroyQueryPool"));
++            b->vkCmdResetQueryPool=reinterpret_cast<PFN_vkCmdResetQueryPool>(gdpa(device,"vkCmdResetQueryPool"));
++            b->vkGetQueryPoolResults=reinterpret_cast<PFN_vkGetQueryPoolResults>(gdpa(device,"vkGetQueryPoolResults"));
++            if(b->vkCreateQueryPool && b->vkDestroyQueryPool && b->vkCmdResetQueryPool && b->vkGetQueryPoolResults){
++                b->prof_count=uint32_t(b->plan.passes.size())+4u;
++                VkQueryPoolCreateInfo qpci{VK_STRUCTURE_TYPE_QUERY_POOL_CREATE_INFO};
++                qpci.queryType=VK_QUERY_TYPE_TIMESTAMP;qpci.queryCount=b->prof_count;
++                if(b->vkCreateQueryPool(device,&qpci,nullptr,&b->prof_pool)!=VK_SUCCESS)b->prof_pool=VK_NULL_HANDLE;
++            }
++        }
+         failure=-8;init_resources(b);last_error.clear();*out=b;return 0;
+     } catch(const std::exception& e) {last_error=e.what();nrvk_backend_release(b);return failure;}
+ }
+@@ -431,6 +478,9 @@
+         b->vkCmdUpdateBuffer(cb,b->plan.buffers[h.destination].handle,h.controlsOffset,sizeof(controls),controls);}
+     barrier(b,cb,VK_PIPELINE_STAGE_TRANSFER_BIT,VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,VK_ACCESS_TRANSFER_WRITE_BIT,VK_ACCESS_SHADER_READ_BIT|VK_ACCESS_SHADER_WRITE_BIT);
+     write_ts(VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,2);
++    auto write_prof=[&](VkPipelineStageFlagBits st,uint32_t slot){ if(b->prof_pool!=VK_NULL_HANDLE&&b->vkCmdWriteTimestamp)b->vkCmdWriteTimestamp(cb,st,b->prof_pool,slot); };
++    if(b->prof_pool!=VK_NULL_HANDLE&&b->vkCmdResetQueryPool)b->vkCmdResetQueryPool(cb,b->prof_pool,0,b->prof_count);
++    write_prof(VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT,0);
+     // Frozen IO-buffer offsets from the ioport contract. These are layout
+     // constants, not indices into the unrelated first-pass push constants:
+     // color 0, motion 7,372,820 floats, depth 9,216,020 floats; each writes
+@@ -446,6 +496,7 @@
+     b->vkCmdPushConstants(cb,gather.layout,VK_SHADER_STAGE_COMPUTE_BIT,0,low?sizeof(gather_push):64,gather_push);b->vkCmdDispatch(cb,uint32_t((g.network.pixels()+255)/256),1,1);
+     barrier(b,cb,VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,VK_ACCESS_SHADER_WRITE_BIT,VK_ACCESS_SHADER_READ_BIT|VK_ACCESS_SHADER_WRITE_BIT);
+     write_ts(VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,3);
++    write_prof(VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,1);
+     for(size_t i=0;i<b->plan.passes.size();++i){auto& pass=b->plan.passes[i];bool clearing=false;
+         for(auto index:b->clear_buffers[i]){const auto& x=b->plan.buffers[index];
+             // Union only the adjacent pass-end/clear-start global dependencies.
+@@ -469,6 +520,7 @@
+         }
+         const auto& push=(first||last)?dynamic_push:pass.push;
+         if(!push.empty())b->vkCmdPushConstants(cb,pipe.layout,VK_SHADER_STAGE_COMPUTE_BIT,0,uint32_t(push.size()*4),push.data());b->vkCmdDispatch(cb,pass.gx,pass.gy,pass.gz);
++        write_prof(VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,2u+uint32_t(i));
+     }
+     // Preserve the final network-to-scatter dependency and timestamp boundary.
+     barrier(b,cb,VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,VK_ACCESS_SHADER_WRITE_BIT,VK_ACCESS_SHADER_READ_BIT|VK_ACCESS_SHADER_WRITE_BIT);
+@@ -487,12 +539,38 @@
+     }
+     barrier(b,cb,VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,VK_PIPELINE_STAGE_ALL_COMMANDS_BIT,VK_ACCESS_SHADER_WRITE_BIT,VK_ACCESS_MEMORY_READ_BIT|VK_ACCESS_MEMORY_WRITE_BIT);
+     write_ts(VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,5);
++    write_prof(VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT,2u+uint32_t(b->plan.passes.size()));
+     b->record_pending=true;b->pending_frame=io.frame_id;b->pending_epoch=io.control_epoch;last_error.clear();return 0;
+ }
+ extern "C" int port_network_bridge_backend_submit_result(NRVK_Backend* b,VkFence fence,VkResult result) {
+     if(!b||!b->record_pending||(result==VK_SUCCESS&&!fence)){last_error="submit_result requires recorded frame and actual completion fence";return -1;}
+     b->record_pending=false;
+-    if(result==VK_SUCCESS){b->history_bank^=1;b->history_committed=true;b->committed_frame=b->pending_frame;b->committed_epoch=b->pending_epoch;b->last_network_fence=fence;}
++    if(result==VK_SUCCESS){
++        if(b->prof_pool!=VK_NULL_HANDLE&&b->vkWaitForFences&&b->vkGetQueryPoolResults){
++            ++b->prof_frames;
++            if(b->vkWaitForFences(b->device,1,&fence,VK_TRUE,10000000000ull)==VK_SUCCESS){
++                const size_t n=b->plan.passes.size();
++                const uint32_t qcount=uint32_t(n+3u);
++                std::vector<uint64_t> ts(qcount,0);
++                VkResult qr=b->vkGetQueryPoolResults(b->device,b->prof_pool,0,qcount,ts.size()*sizeof(uint64_t),ts.data(),sizeof(uint64_t),VK_QUERY_RESULT_64_BIT|VK_QUERY_RESULT_WAIT_BIT);
++                if(qr==VK_SUCCESS){
++                    auto dt=[&](uint32_t a,uint32_t z){ return double((ts[z]-ts[a])&b->ts_mask)*b->ts_period_ns*1e-6; };
++                    const double gather_ms=dt(0,1), network_ms=dt(1,uint32_t(n+1u)), scatter_ms=dt(uint32_t(n+1u),uint32_t(n+2u)), total_ms=dt(0,uint32_t(n+2u));
++                    std::fprintf(stderr,"[prof] frame=%u net=%ux%u gather_ms=%.4f network_ms=%.4f scatter_ms=%.4f total_ms=%.4f\n",
++                        b->prof_frames,b->geometry.network.w,b->geometry.network.h,gather_ms,network_ms,scatter_ms,total_ms);
++                    if(b->prof_frames==4){
++                        for(size_t i=0;i<n;++i){
++                            const auto& pass=b->plan.passes[i];
++                            std::string spv=std::filesystem::path(pass.spv).filename().string();
++                            std::fprintf(stderr,"[prof-pass] idx=%zu name=%s spv=%s grid=%ux%ux%u shmem=%u ms=%.4f\n",
++                                i,pass.name.c_str(),spv.c_str(),pass.gx,pass.gy,pass.gz,pass.shared,dt(uint32_t(1u+i),uint32_t(2u+i)));
++                        }
++                    }
++                }
++            }
++        }
++        b->history_bank^=1;b->history_committed=true;b->committed_frame=b->pending_frame;b->committed_epoch=b->pending_epoch;b->last_network_fence=fence;
++    }
+     return 0;
+ }
+ extern "C" void nrvk_backend_release(NRVK_Backend* b) {
+@@ -514,6 +592,7 @@
+     if(b->staging.handle)b->vkDestroyBuffer(b->device,b->staging.handle,nullptr);if(b->staging.memory)b->vkFreeMemory(b->device,b->staging.memory,nullptr);
+     for(auto& x:b->plan.buffers){if(x.handle)b->vkDestroyBuffer(b->device,x.handle,nullptr);if(x.memory&&x.ownsMemory)b->vkFreeMemory(b->device,x.memory,nullptr);}
+     for(auto mem:b->pool_memory)b->vkFreeMemory(b->device,mem,nullptr);
++    if(b->prof_pool&&b->vkDestroyQueryPool)b->vkDestroyQueryPool(b->device,b->prof_pool,nullptr);
+     if(b->startup_fence)b->vkDestroyFence(b->device,b->startup_fence,nullptr);
+     if(b->startup_pool)b->vkDestroyCommandPool(b->device,b->startup_pool,nullptr);
+     if(b->loader)FreeLibrary(b->loader);delete b;

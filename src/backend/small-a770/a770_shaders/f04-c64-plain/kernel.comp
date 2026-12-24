@@ -1,0 +1,281 @@
+#version 450
+#extension GL_GOOGLE_include_directive : require
+#extension GL_KHR_shader_subgroup_basic : require
+#extension GL_KHR_cooperative_matrix : require
+#extension GL_KHR_memory_scope_semantics : require
+#extension GL_EXT_shader_explicit_arithmetic_types_float16 : require
+
+layout(local_size_x = 256) in;
+#include "nb05_swin_c64_common.glsl"
+
+layout(set = 0, binding = 5) buffer MBuf { float16_t gM[]; };
+layout(set = 0, binding = 6) buffer YBuf { float16_t gY[]; };
+
+shared float16_t mLocal[4096];   // [64 tokens][64 C] (8192 B)
+shared float shF[8][128];        // per-SG 8x16 FP32 staging (4096 B)
+shared float16_t shH[8][128];    // per-SG 8x16 FP16 staging (2048 B)
+
+#define A770_A coopmat<float16_t, gl_ScopeSubgroup, 8, 16, gl_MatrixUseA>
+#define A770_B coopmat<float16_t, gl_ScopeSubgroup, 16, 8, gl_MatrixUseB>
+#define A770_C coopmat<float, gl_ScopeSubgroup, 8, 8, gl_MatrixUseAccumulator>
+
+void main() {
+    const uint sg = gl_SubgroupID;
+    const uint lane = gl_SubgroupInvocationID;
+    const uint wx = (pc.p1.z != 0) ? uint(pc.p2.x) : gl_WorkGroupID.x;
+    const uint wy = (pc.p1.z != 0) ? uint(pc.p2.y) : gl_WorkGroupID.y;
+    const uint w = wy * uint(pc.p1.x) + wx;
+    const uint we = uint(pc.p3.x);
+    const uint wm = uint(pc.p3.y);
+    const uint wc = uint(pc.p3.z);
+    const uint rs = uint(pc.p4.y);
+
+    const uint g = sg % 2u;          // M channels 32g .. 32g+31
+    const uint pair = sg / 2u;       // tokens 16*pair .. 16*pair+15
+    const uint tA = 16u * pair;
+    const uint tB = tA + 8u;
+    const uint cg0 = 32u * g;
+    const uint cg1 = cg0 + 16u;
+
+    A770_C mcA0_0 = A770_C(0.0), mcA0_1 = A770_C(0.0);
+    A770_C mcA1_0 = A770_C(0.0), mcA1_1 = A770_C(0.0);
+    A770_C mcB0_0 = A770_C(0.0), mcB0_1 = A770_C(0.0);
+    A770_C mcB1_0 = A770_C(0.0), mcB1_1 = A770_C(0.0);
+
+    bool oobA, oobB;
+    const uint xA = c64_img_half_index(tA, 0u, wx, wy, oobA);
+    const uint xB = c64_img_half_index(tB, 0u, wx, wy, oobB);
+
+    for (uint hb = 0u; hb < 4u; ++hb) {
+        const uint h0 = hb * 32u;
+        A770_C e00_0 = A770_C(0.0), e00_1 = A770_C(0.0);
+        A770_C e01_0 = A770_C(0.0), e01_1 = A770_C(0.0);
+        A770_C e10_0 = A770_C(0.0), e10_1 = A770_C(0.0);
+        A770_C e11_0 = A770_C(0.0), e11_1 = A770_C(0.0);
+
+        for (uint ki = 0u; ki < 4u; ++ki) {
+            const uint wh0_base = we + ((128u * g + h0) / 16u) * 1024u + ki * 256u;
+            const uint wh1_base = we + ((128u * g + h0 + 16u) / 16u) * 1024u + ki * 256u;
+            A770_B wh0_0, wh0_1, wh1_0, wh1_1;
+            coopMatLoad(wh0_0, pack, wh0_base + 0u,   16u, LCOL);
+            coopMatLoad(wh0_1, pack, wh0_base + 128u, 16u, LCOL);
+            coopMatLoad(wh1_0, pack, wh1_base + 0u,   16u, LCOL);
+            coopMatLoad(wh1_1, pack, wh1_base + 128u, 16u, LCOL);
+
+            A770_A xa = A770_A(float16_t(0.0));
+            if (!oobA) coopMatLoad(xa, imgin, xA + ki * 256u, 16u, LROW);
+            A770_A xb = A770_A(float16_t(0.0));
+            if (!oobB) coopMatLoad(xb, imgin, xB + ki * 256u, 16u, LROW);
+
+            e00_0 = coopMatMulAdd(xa, wh0_0, e00_0);
+            e00_1 = coopMatMulAdd(xa, wh0_1, e00_1);
+            e01_0 = coopMatMulAdd(xa, wh1_0, e01_0);
+            e01_1 = coopMatMulAdd(xa, wh1_1, e01_1);
+            e10_0 = coopMatMulAdd(xb, wh0_0, e10_0);
+            e10_1 = coopMatMulAdd(xb, wh0_1, e10_1);
+            e11_0 = coopMatMulAdd(xb, wh1_0, e11_0);
+            e11_1 = coopMatMulAdd(xb, wh1_1, e11_1);
+        }
+
+        // Narrow & activate via SLM (identical rounding to MAT_H -> c64_act_h), then load A for middle
+        A770_A a00, a01, a10, a11;
+        {
+            coopMatStore(e00_0, shF[sg], 0u, 16u, LROW);
+            coopMatStore(e00_1, shF[sg], 8u, 16u, LROW);
+            subgroupMemoryBarrierShared(); subgroupBarrier();
+            for (uint i = lane; i < 128u; i += 32u) shH[sg][i] = c64_act_h(float16_t(shF[sg][i]));
+            subgroupMemoryBarrierShared(); subgroupBarrier();
+            coopMatLoad(a00, shH[sg], 0u, 16u, LROW);
+        }
+        {
+            coopMatStore(e01_0, shF[sg], 0u, 16u, LROW);
+            coopMatStore(e01_1, shF[sg], 8u, 16u, LROW);
+            subgroupMemoryBarrierShared(); subgroupBarrier();
+            for (uint i = lane; i < 128u; i += 32u) shH[sg][i] = c64_act_h(float16_t(shF[sg][i]));
+            subgroupMemoryBarrierShared(); subgroupBarrier();
+            coopMatLoad(a01, shH[sg], 0u, 16u, LROW);
+        }
+        {
+            coopMatStore(e10_0, shF[sg], 0u, 16u, LROW);
+            coopMatStore(e10_1, shF[sg], 8u, 16u, LROW);
+            subgroupMemoryBarrierShared(); subgroupBarrier();
+            for (uint i = lane; i < 128u; i += 32u) shH[sg][i] = c64_act_h(float16_t(shF[sg][i]));
+            subgroupMemoryBarrierShared(); subgroupBarrier();
+            coopMatLoad(a10, shH[sg], 0u, 16u, LROW);
+        }
+        {
+            coopMatStore(e11_0, shF[sg], 0u, 16u, LROW);
+            coopMatStore(e11_1, shF[sg], 8u, 16u, LROW);
+            subgroupMemoryBarrierShared(); subgroupBarrier();
+            for (uint i = lane; i < 128u; i += 32u) shH[sg][i] = c64_act_h(float16_t(shF[sg][i]));
+            subgroupMemoryBarrierShared(); subgroupBarrier();
+            coopMatLoad(a11, shH[sg], 0u, 16u, LROW);
+        }
+
+        // Middle: B = Wm[channel][hidden], stride 128 -> LCOL split by 8*128 = 1024
+        {
+            A770_B mb0_0, mb0_1, mb1_0, mb1_1;
+            coopMatLoad(mb0_0, pack, wm + cg0 * 128u + h0,        128u, LCOL);
+            coopMatLoad(mb0_1, pack, wm + cg0 * 128u + h0 + 1024u, 128u, LCOL);
+            coopMatLoad(mb1_0, pack, wm + cg1 * 128u + h0,        128u, LCOL);
+            coopMatLoad(mb1_1, pack, wm + cg1 * 128u + h0 + 1024u, 128u, LCOL);
+            mcA0_0 = coopMatMulAdd(a00, mb0_0, mcA0_0);
+            mcA0_1 = coopMatMulAdd(a00, mb0_1, mcA0_1);
+            mcA1_0 = coopMatMulAdd(a00, mb1_0, mcA1_0);
+            mcA1_1 = coopMatMulAdd(a00, mb1_1, mcA1_1);
+            mcB0_0 = coopMatMulAdd(a10, mb0_0, mcB0_0);
+            mcB0_1 = coopMatMulAdd(a10, mb0_1, mcB0_1);
+            mcB1_0 = coopMatMulAdd(a10, mb1_0, mcB1_0);
+            mcB1_1 = coopMatMulAdd(a10, mb1_1, mcB1_1);
+        }
+        {
+            A770_B mb0_0, mb0_1, mb1_0, mb1_1;
+            coopMatLoad(mb0_0, pack, wm + cg0 * 128u + h0 + 16u,         128u, LCOL);
+            coopMatLoad(mb0_1, pack, wm + cg0 * 128u + h0 + 16u + 1024u, 128u, LCOL);
+            coopMatLoad(mb1_0, pack, wm + cg1 * 128u + h0 + 16u,         128u, LCOL);
+            coopMatLoad(mb1_1, pack, wm + cg1 * 128u + h0 + 16u + 1024u, 128u, LCOL);
+            mcA0_0 = coopMatMulAdd(a01, mb0_0, mcA0_0);
+            mcA0_1 = coopMatMulAdd(a01, mb0_1, mcA0_1);
+            mcA1_0 = coopMatMulAdd(a01, mb1_0, mcA1_0);
+            mcA1_1 = coopMatMulAdd(a01, mb1_1, mcA1_1);
+            mcB0_0 = coopMatMulAdd(a11, mb0_0, mcB0_0);
+            mcB0_1 = coopMatMulAdd(a11, mb0_1, mcB0_1);
+            mcB1_0 = coopMatMulAdd(a11, mb1_0, mcB1_0);
+            mcB1_1 = coopMatMulAdd(a11, mb1_1, mcB1_1);
+        }
+    }
+
+    // M publication into mLocal
+    {
+        uint dst = ((tA / 8u) * 4u + cg0 / 16u) * 128u;
+        coopMatStore(mcA0_0, shF[sg], 0u, 16u, LROW);
+        coopMatStore(mcA0_1, shF[sg], 8u, 16u, LROW);
+        subgroupMemoryBarrierShared(); subgroupBarrier();
+        for (uint i = lane; i < 128u; i += 32u) mLocal[dst + i] = float16_t(shF[sg][i]);
+        subgroupMemoryBarrierShared(); subgroupBarrier();
+    }
+    {
+        uint dst = ((tA / 8u) * 4u + cg1 / 16u) * 128u;
+        coopMatStore(mcA1_0, shF[sg], 0u, 16u, LROW);
+        coopMatStore(mcA1_1, shF[sg], 8u, 16u, LROW);
+        subgroupMemoryBarrierShared(); subgroupBarrier();
+        for (uint i = lane; i < 128u; i += 32u) mLocal[dst + i] = float16_t(shF[sg][i]);
+        subgroupMemoryBarrierShared(); subgroupBarrier();
+    }
+    {
+        uint dst = ((tB / 8u) * 4u + cg0 / 16u) * 128u;
+        coopMatStore(mcB0_0, shF[sg], 0u, 16u, LROW);
+        coopMatStore(mcB0_1, shF[sg], 8u, 16u, LROW);
+        subgroupMemoryBarrierShared(); subgroupBarrier();
+        for (uint i = lane; i < 128u; i += 32u) mLocal[dst + i] = float16_t(shF[sg][i]);
+        subgroupMemoryBarrierShared(); subgroupBarrier();
+    }
+    {
+        uint dst = ((tB / 8u) * 4u + cg1 / 16u) * 128u;
+        coopMatStore(mcB1_0, shF[sg], 0u, 16u, LROW);
+        coopMatStore(mcB1_1, shF[sg], 8u, 16u, LROW);
+        subgroupMemoryBarrierShared(); subgroupBarrier();
+        for (uint i = lane; i < 128u; i += 32u) mLocal[dst + i] = float16_t(shF[sg][i]);
+    }
+    barrier();
+
+    A770_C accA0_0, accA0_1, accA1_0, accA1_1, accB0_0, accB0_1, accB1_0, accB1_1;
+    {
+        bool oob; uint addr = c64_img_half_index(tA, cg0, wx, wy, oob);
+        for (uint i = lane; i < 128u; i += 32u) {
+            float16_t v = oob ? float16_t(0.0) : (imgin[addr + i] * pack[rs + cg0 + (i & 15u)]);
+            shF[sg][i] = float(v);
+        }
+        subgroupMemoryBarrierShared(); subgroupBarrier();
+        coopMatLoad(accA0_0, shF[sg], 0u, 16u, LROW);
+        coopMatLoad(accA0_1, shF[sg], 8u, 16u, LROW);
+        subgroupMemoryBarrierShared(); subgroupBarrier();
+    }
+    {
+        bool oob; uint addr = c64_img_half_index(tA, cg1, wx, wy, oob);
+        for (uint i = lane; i < 128u; i += 32u) {
+            float16_t v = oob ? float16_t(0.0) : (imgin[addr + i] * pack[rs + cg1 + (i & 15u)]);
+            shF[sg][i] = float(v);
+        }
+        subgroupMemoryBarrierShared(); subgroupBarrier();
+        coopMatLoad(accA1_0, shF[sg], 0u, 16u, LROW);
+        coopMatLoad(accA1_1, shF[sg], 8u, 16u, LROW);
+        subgroupMemoryBarrierShared(); subgroupBarrier();
+    }
+    {
+        bool oob; uint addr = c64_img_half_index(tB, cg0, wx, wy, oob);
+        for (uint i = lane; i < 128u; i += 32u) {
+            float16_t v = oob ? float16_t(0.0) : (imgin[addr + i] * pack[rs + cg0 + (i & 15u)]);
+            shF[sg][i] = float(v);
+        }
+        subgroupMemoryBarrierShared(); subgroupBarrier();
+        coopMatLoad(accB0_0, shF[sg], 0u, 16u, LROW);
+        coopMatLoad(accB0_1, shF[sg], 8u, 16u, LROW);
+        subgroupMemoryBarrierShared(); subgroupBarrier();
+    }
+    {
+        bool oob; uint addr = c64_img_half_index(tB, cg1, wx, wy, oob);
+        for (uint i = lane; i < 128u; i += 32u) {
+            float16_t v = oob ? float16_t(0.0) : (imgin[addr + i] * pack[rs + cg1 + (i & 15u)]);
+            shF[sg][i] = float(v);
+        }
+        subgroupMemoryBarrierShared(); subgroupBarrier();
+        coopMatLoad(accB1_0, shF[sg], 0u, 16u, LROW);
+        coopMatLoad(accB1_1, shF[sg], 8u, 16u, LROW);
+        subgroupMemoryBarrierShared(); subgroupBarrier();
+    }
+
+    for (uint ki = 0u; ki < 4u; ++ki) {
+        A770_A aA, aB;
+        coopMatLoad(aA, mLocal, ((tA / 8u) * 4u + ki) * 128u, 16u, LROW);
+        coopMatLoad(aB, mLocal, ((tB / 8u) * 4u + ki) * 128u, 16u, LROW);
+        const uint b0_base = wc + (cg0 / 16u) * 1024u + ki * 256u;
+        const uint b1_base = wc + (cg1 / 16u) * 1024u + ki * 256u;
+        A770_B b0_0, b0_1, b1_0, b1_1;
+        coopMatLoad(b0_0, pack, b0_base + 0u,   16u, LCOL);
+        coopMatLoad(b0_1, pack, b0_base + 128u, 16u, LCOL);
+        coopMatLoad(b1_0, pack, b1_base + 0u,   16u, LCOL);
+        coopMatLoad(b1_1, pack, b1_base + 128u, 16u, LCOL);
+        accA0_0 = coopMatMulAdd(aA, b0_0, accA0_0);
+        accA0_1 = coopMatMulAdd(aA, b0_1, accA0_1);
+        accA1_0 = coopMatMulAdd(aA, b1_0, accA1_0);
+        accA1_1 = coopMatMulAdd(aA, b1_1, accA1_1);
+        accB0_0 = coopMatMulAdd(aB, b0_0, accB0_0);
+        accB0_1 = coopMatMulAdd(aB, b0_1, accB0_1);
+        accB1_0 = coopMatMulAdd(aB, b1_0, accB1_0);
+        accB1_1 = coopMatMulAdd(aB, b1_1, accB1_1);
+    }
+
+    // Store gY (stride 64)
+    {
+        uint base = (w * 64u + tA) * 64u + cg0;
+        coopMatStore(accA0_0, shF[sg], 0u, 16u, LROW);
+        coopMatStore(accA0_1, shF[sg], 8u, 16u, LROW);
+        subgroupMemoryBarrierShared(); subgroupBarrier();
+        for (uint i = lane; i < 128u; i += 32u) gY[base + (i >> 4u) * 64u + (i & 15u)] = float16_t(shF[sg][i]);
+        subgroupMemoryBarrierShared(); subgroupBarrier();
+    }
+    {
+        uint base = (w * 64u + tA) * 64u + cg1;
+        coopMatStore(accA1_0, shF[sg], 0u, 16u, LROW);
+        coopMatStore(accA1_1, shF[sg], 8u, 16u, LROW);
+        subgroupMemoryBarrierShared(); subgroupBarrier();
+        for (uint i = lane; i < 128u; i += 32u) gY[base + (i >> 4u) * 64u + (i & 15u)] = float16_t(shF[sg][i]);
+        subgroupMemoryBarrierShared(); subgroupBarrier();
+    }
+    {
+        uint base = (w * 64u + tB) * 64u + cg0;
+        coopMatStore(accB0_0, shF[sg], 0u, 16u, LROW);
+        coopMatStore(accB0_1, shF[sg], 8u, 16u, LROW);
+        subgroupMemoryBarrierShared(); subgroupBarrier();
+        for (uint i = lane; i < 128u; i += 32u) gY[base + (i >> 4u) * 64u + (i & 15u)] = float16_t(shF[sg][i]);
+        subgroupMemoryBarrierShared(); subgroupBarrier();
+    }
+    {
+        uint base = (w * 64u + tB) * 64u + cg1;
+        coopMatStore(accB1_0, shF[sg], 0u, 16u, LROW);
+        coopMatStore(accB1_1, shF[sg], 8u, 16u, LROW);
+        subgroupMemoryBarrierShared(); subgroupBarrier();
+        for (uint i = lane; i < 128u; i += 32u) gY[base + (i >> 4u) * 64u + (i & 15u)] = float16_t(shF[sg][i]);
+    }
+}

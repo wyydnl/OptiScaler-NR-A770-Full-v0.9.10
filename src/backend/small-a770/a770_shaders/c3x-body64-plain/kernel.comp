@@ -1,0 +1,158 @@
+#version 450
+#extension GL_GOOGLE_include_directive : require
+#extension GL_KHR_shader_subgroup_basic : require
+#extension GL_KHR_cooperative_matrix : require
+#extension GL_KHR_memory_scope_semantics : require
+#extension GL_EXT_shader_explicit_arithmetic_types_float16 : require
+
+layout(local_size_x = 256) in;
+#include "nb05_swin_c64_common.glsl"
+
+layout(set = 0, binding = 5) buffer MBuf { float16_t gM[]; };
+layout(set = 0, binding = 8) buffer Nr3Pack { float16_t pw[]; };
+layout(set = 0, binding = 9) buffer Nr3Skip { float16_t sk[]; };
+layout(set = 0, binding = 10) buffer Nr3BlendOut { float16_t blout[]; };
+layout(set = 0, binding = 11) buffer Nr3ProjIn { float16_t x65[]; };
+layout(set = 0, binding = 12) buffer C3X { float16_t xg[]; };
+
+#define A770_A coopmat<float16_t, gl_ScopeSubgroup, 8, 16, gl_MatrixUseA>
+#define A770_B coopmat<float16_t, gl_ScopeSubgroup, 16, 8, gl_MatrixUseB>
+#define A770_C coopmat<float, gl_ScopeSubgroup, 8, 8, gl_MatrixUseAccumulator>
+
+shared float16_t shA[8192]; // 16384 B
+shared float shF[8][128];   //  4096 B -> total 20480 B
+
+void store_act_tile(uint m, uint col_slot, uint g, uint dbg_col, bool debug, uint lane, uint sg,
+                    A770_C c0, A770_C c1) {
+    coopMatStore(c0, shF[sg], 0u, 16u, LROW);
+    coopMatStore(c1, shF[sg], 8u, 16u, LROW);
+    subgroupMemoryBarrierShared(); subgroupBarrier();
+    uint dst = ((m / 8u) * 8u + col_slot) * 128u;
+    for (uint e = lane; e < 128u; e += 32u) {
+        uint r = e / 16u, c = e % 16u;
+        float16_t v = float16_t(shF[sg][e]);
+        if (debug) dbg[4096u + (m + r) * 256u + 128u * g + dbg_col + c] = v;
+        float16_t av = c64_act_h(v);
+        shA[dst + e] = av;
+        if (debug) dbg[20480u + (m + r) * 256u + 128u * g + dbg_col + c] = av;
+    }
+    subgroupMemoryBarrierShared(); subgroupBarrier();
+}
+
+void main() {
+    const uint t_local = gl_LocalInvocationID.x;
+    const uint sg = gl_SubgroupID;
+    const uint lane = gl_SubgroupInvocationID;
+    const uint wx = (pc.p1.z != 0) ? uint(pc.p2.x) : gl_WorkGroupID.x;
+    const uint wy = (pc.p1.z != 0) ? uint(pc.p2.y) : gl_WorkGroupID.y;
+    const uint g = gl_WorkGroupID.z;
+    const uint w = wy * uint(pc.p1.x) + wx;
+    const bool debug = pc.p1.w != 0;
+
+    if (debug && g == 0u) {
+        for (uint e = t_local; e < 4096u; e += 256u) {
+            bool oob;
+            uint addr = c64_img_half_index(e / 64u, e % 64u, wx, wy, oob);
+            dbg[e] = oob ? float16_t(0.0) : imgin[addr];
+        }
+    }
+
+    // ---- Expand ----
+    const uint we = uint(pc.p3.x);
+    {
+        uint n0 = (sg % 4u) * 32u;
+        uint mA_r0 = (sg / 4u + 0u) * 8u, mB_r0 = mA_r0 + 16u;
+        uint mA_r1 = (sg / 4u + 4u) * 8u, mB_r1 = mA_r1 + 16u;
+        bool oobA_r0, oobB_r0, oobA_r1, oobB_r1;
+        uint xA_r0 = c64_img_half_index(mA_r0, 0u, wx, wy, oobA_r0);
+        uint xB_r0 = c64_img_half_index(mB_r0, 0u, wx, wy, oobB_r0);
+        uint xA_r1 = c64_img_half_index(mA_r1, 0u, wx, wy, oobA_r1);
+        uint xB_r1 = c64_img_half_index(mB_r1, 0u, wx, wy, oobB_r1);
+
+        A770_C accA0_r0_0 = A770_C(0.0), accA0_r0_1 = A770_C(0.0);
+        A770_C accA1_r0_0 = A770_C(0.0), accA1_r0_1 = A770_C(0.0);
+        A770_C accB0_r0_0 = A770_C(0.0), accB0_r0_1 = A770_C(0.0);
+        A770_C accB1_r0_0 = A770_C(0.0), accB1_r0_1 = A770_C(0.0);
+        A770_C accA0_r1_0 = A770_C(0.0), accA0_r1_1 = A770_C(0.0);
+        A770_C accA1_r1_0 = A770_C(0.0), accA1_r1_1 = A770_C(0.0);
+        A770_C accB0_r1_0 = A770_C(0.0), accB0_r1_1 = A770_C(0.0);
+        A770_C accB1_r1_0 = A770_C(0.0), accB1_r1_1 = A770_C(0.0);
+
+        for (uint ki = 0u; ki < 4u; ++ki) {
+            uint wb0 = we + ((128u * g + n0)       / 16u) * 1024u + ki * 256u;
+            uint wb1 = we + ((128u * g + n0 + 16u) / 16u) * 1024u + ki * 256u;
+            A770_B b00, b01, b10, b11;
+            coopMatLoad(b00, pack, wb0 + 0u,   16u, LCOL);
+            coopMatLoad(b01, pack, wb0 + 128u, 16u, LCOL);
+            coopMatLoad(b10, pack, wb1 + 0u,   16u, LCOL);
+            coopMatLoad(b11, pack, wb1 + 128u, 16u, LCOL);
+
+            A770_A a;
+            a = A770_A(float16_t(0.0)); if (!oobA_r0) coopMatLoad(a, imgin, xA_r0 + 256u * ki, 16u, LROW);
+            accA0_r0_0 = coopMatMulAdd(a, b00, accA0_r0_0); accA0_r0_1 = coopMatMulAdd(a, b01, accA0_r0_1);
+            accA1_r0_0 = coopMatMulAdd(a, b10, accA1_r0_0); accA1_r0_1 = coopMatMulAdd(a, b11, accA1_r0_1);
+
+            a = A770_A(float16_t(0.0)); if (!oobB_r0) coopMatLoad(a, imgin, xB_r0 + 256u * ki, 16u, LROW);
+            accB0_r0_0 = coopMatMulAdd(a, b00, accB0_r0_0); accB0_r0_1 = coopMatMulAdd(a, b01, accB0_r0_1);
+            accB1_r0_0 = coopMatMulAdd(a, b10, accB1_r0_0); accB1_r0_1 = coopMatMulAdd(a, b11, accB1_r0_1);
+
+            a = A770_A(float16_t(0.0)); if (!oobA_r1) coopMatLoad(a, imgin, xA_r1 + 256u * ki, 16u, LROW);
+            accA0_r1_0 = coopMatMulAdd(a, b00, accA0_r1_0); accA0_r1_1 = coopMatMulAdd(a, b01, accA0_r1_1);
+            accA1_r1_0 = coopMatMulAdd(a, b10, accA1_r1_0); accA1_r1_1 = coopMatMulAdd(a, b11, accA1_r1_1);
+
+            a = A770_A(float16_t(0.0)); if (!oobB_r1) coopMatLoad(a, imgin, xB_r1 + 256u * ki, 16u, LROW);
+            accB0_r1_0 = coopMatMulAdd(a, b00, accB0_r1_0); accB0_r1_1 = coopMatMulAdd(a, b01, accB0_r1_1);
+            accB1_r1_0 = coopMatMulAdd(a, b10, accB1_r1_0); accB1_r1_1 = coopMatMulAdd(a, b11, accB1_r1_1);
+        }
+
+        store_act_tile(mA_r0, n0 / 16u + 0u, g, n0 + 0u,  debug, lane, sg, accA0_r0_0, accA0_r0_1);
+        store_act_tile(mA_r0, n0 / 16u + 1u, g, n0 + 16u, debug, lane, sg, accA1_r0_0, accA1_r0_1);
+        store_act_tile(mB_r0, n0 / 16u + 0u, g, n0 + 0u,  debug, lane, sg, accB0_r0_0, accB0_r0_1);
+        store_act_tile(mB_r0, n0 / 16u + 1u, g, n0 + 16u, debug, lane, sg, accB1_r0_0, accB1_r0_1);
+        store_act_tile(mA_r1, n0 / 16u + 0u, g, n0 + 0u,  debug, lane, sg, accA0_r1_0, accA0_r1_1);
+        store_act_tile(mA_r1, n0 / 16u + 1u, g, n0 + 16u, debug, lane, sg, accA1_r1_0, accA1_r1_1);
+        store_act_tile(mB_r1, n0 / 16u + 0u, g, n0 + 0u,  debug, lane, sg, accB0_r1_0, accB0_r1_1);
+        store_act_tile(mB_r1, n0 / 16u + 1u, g, n0 + 16u, debug, lane, sg, accB1_r1_0, accB1_r1_1);
+    }
+    barrier();
+
+    // ---- Mid ----
+    const uint wm = uint(pc.p3.y);
+    {
+        const uint m0 = (sg / 2u) * 16u;
+        const uint nc = 32u * g + (sg % 2u) * 16u;
+        A770_C acc0_0 = A770_C(0.0), acc0_1 = A770_C(0.0);
+        A770_C acc1_0 = A770_C(0.0), acc1_1 = A770_C(0.0);
+        for (uint ki = 0u; ki < 8u; ++ki) {
+            const uint k0 = ki * 16u;
+            A770_B b0, b1;
+            coopMatLoad(b0, pack, wm + nc * 128u + k0 + 0u,    128u, LCOL);
+            coopMatLoad(b1, pack, wm + nc * 128u + k0 + 1024u, 128u, LCOL);
+            A770_A a0, a1;
+            coopMatLoad(a0, shA, ((m0 / 8u) * 8u + ki) * 128u,       16u, LROW);
+            coopMatLoad(a1, shA, (((m0 + 8u) / 8u) * 8u + ki) * 128u, 16u, LROW);
+            acc0_0 = coopMatMulAdd(a0, b0, acc0_0); acc0_1 = coopMatMulAdd(a0, b1, acc0_1);
+            acc1_0 = coopMatMulAdd(a1, b0, acc1_0); acc1_1 = coopMatMulAdd(a1, b1, acc1_1);
+        }
+        coopMatStore(acc0_0, shF[sg], 0u, 16u, LROW);
+        coopMatStore(acc0_1, shF[sg], 8u, 16u, LROW);
+        subgroupMemoryBarrierShared(); subgroupBarrier();
+        for (uint e = lane; e < 128u; e += 32u) {
+            uint r = e / 16u, c = e % 16u;
+            float16_t v = float16_t(shF[sg][e]);
+            gM[(w * 64u + m0 + r) * 64u + nc + c] = v;
+            if (debug) dbg[36864u + (m0 + r) * 64u + nc + c] = v;
+        }
+        subgroupMemoryBarrierShared(); subgroupBarrier();
+
+        coopMatStore(acc1_0, shF[sg], 0u, 16u, LROW);
+        coopMatStore(acc1_1, shF[sg], 8u, 16u, LROW);
+        subgroupMemoryBarrierShared(); subgroupBarrier();
+        for (uint e = lane; e < 128u; e += 32u) {
+            uint r = e / 16u, c = e % 16u;
+            float16_t v = float16_t(shF[sg][e]);
+            gM[(w * 64u + m0 + 8u + r) * 64u + nc + c] = v;
+            if (debug) dbg[36864u + (m0 + 8u + r) * 64u + nc + c] = v;
+        }
+    }
+}

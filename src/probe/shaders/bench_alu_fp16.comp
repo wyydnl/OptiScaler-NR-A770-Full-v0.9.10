@@ -1,0 +1,38 @@
+#version 450
+#extension GL_EXT_shader_explicit_arithmetic_types_float16 : require
+#extension GL_EXT_shader_16bit_storage : require
+
+// Pure scalar/vector ALU FP16->FP32 GEMM baseline: 16x16 workgroup = 256 threads
+// Dispatch: (M/16, N/16, 1) = (16, 16, 1) for 256x256x256
+layout(local_size_x = 16, local_size_y = 16, local_size_z = 1) in;
+
+layout(set = 0, binding = 0, std430) readonly buffer BufA { float16_t A[]; };
+layout(set = 0, binding = 1, std430) readonly buffer BufB { float16_t B[]; };
+layout(set = 0, binding = 2, std430) writeonly buffer BufC { float C[]; };
+
+shared float16_t shA[16][16];
+shared float16_t shB[16][16];
+
+const uint M = 256u;
+const uint N = 256u;
+const uint K = 256u;
+
+void main() {
+    uint lx = gl_LocalInvocationID.x;
+    uint ly = gl_LocalInvocationID.y;
+    uint m = gl_WorkGroupID.x * 16u + ly;
+    uint n = gl_WorkGroupID.y * 16u + lx;
+
+    float acc = 0.0;
+    for (uint k0 = 0u; k0 < K; k0 += 16u) {
+        shA[ly][lx] = A[m * K + (k0 + lx)];
+        shB[lx][ly] = B[n * K + (k0 + ly)]; // B is col-major: B[col * K + row]
+        memoryBarrierShared();
+        barrier();
+        for (uint k = 0u; k < 16u; ++k) {
+            acc += float(shA[ly][k]) * float(shB[lx][k]);
+        }
+        barrier();
+    }
+    C[m * N + n] = acc;
+}

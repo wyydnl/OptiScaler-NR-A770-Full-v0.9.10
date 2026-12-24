@@ -1,0 +1,19 @@
+diff --git a/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/dlssnr/submission/SubmissionTls.h b/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/dlssnr/submission/SubmissionTls.h
+index 681e358..b7e68bb 100644
+--- a/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/dlssnr/submission/SubmissionTls.h
++++ b/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/dlssnr/submission/SubmissionTls.h
+@@ -32,6 +32,14 @@ inline std::atomic<uint64_t> g_splitSubmissions { 0 };
+ inline std::atomic<uint64_t> g_continuationSubmissions { 0 };
+ inline std::atomic<uint64_t> g_submissionFailures { 0 };
+ inline std::atomic<uint64_t> g_unsplitProxySubmissions { 0 };
++// Retirement waits are rare; keep their last result in memory for a sync-failure report.
++inline std::atomic<uint64_t> g_deferredReleaseQueued { 0 };
++inline std::atomic<uint64_t> g_deferredReleaseCompleted { 0 };
++inline std::atomic<uint64_t> g_retireWaitCount { 0 };
++inline std::atomic<uint64_t> g_retireWaitTimeouts { 0 };
++inline std::atomic<uint64_t> g_retireWaitLastMs { 0 };
++inline std::atomic<uint32_t> g_retireWaitLastResult { 0 };
++
+ 
+ inline thread_local int g_logicalExecuteDepth = 0;
+ 

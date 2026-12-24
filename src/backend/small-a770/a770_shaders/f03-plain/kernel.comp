@@ -1,0 +1,108 @@
+#version 450
+#extension GL_GOOGLE_include_directive : require
+#extension GL_KHR_cooperative_matrix : require
+#extension GL_KHR_shader_subgroup_basic : require
+#extension GL_KHR_memory_scope_semantics : require
+#extension GL_EXT_shader_explicit_arithmetic_types_float16 : require
+#extension GL_EXT_shader_16bit_storage : require
+#include "ioport_common.glsl"
+
+layout(local_size_x = 32, local_size_y = 1, local_size_z = 1) in;
+
+shared float16_t shA[8u * 32u];
+shared float shO[8u * 32u];
+
+#define MAT_A coopmat<float16_t, gl_ScopeSubgroup, 8, 16, gl_MatrixUseA>
+#define MAT_B coopmat<float16_t, gl_ScopeSubgroup, 16, 8, gl_MatrixUseB>
+#define MAT_C coopmat<float, gl_ScopeSubgroup, 8, 8, gl_MatrixUseAccumulator>
+#define LROW gl_CooperativeMatrixLayoutRowMajor
+#define LCOL gl_CooperativeMatrixLayoutColumnMajor
+
+uvec2 ds_pixel(uint u) {
+    if (pc.p2.y == 0u) {
+        uint tile = u / 16u, slot = u % 16u, tiles_x = pc.p0.z / 4u;
+        return uvec2(4u * (tile % tiles_x) + slot % 4u, 4u * (tile / tiles_x) + slot / 4u);
+    }
+    return uvec2(u % pc.p0.z, u / pc.p0.z);
+}
+
+void main() {
+    uint lane = gl_LocalInvocationID.x;
+    uint m0 = gl_WorkGroupID.x * 8u;
+    uint n0 = gl_WorkGroupID.y * 32u;
+
+    for (uint m = 0u; m < 8u; ++m) {
+        const uint k = lane;
+        uvec2 pixel = ds_pixel(m0 + m);
+        uint px = pixel.x, py = pixel.y;
+        precise float16_t val = float16_t(0);
+        if (py < pc.p0.w && px < pc.p3.z && py < pc.p3.w) {
+            uint sx = 2u * px, sy = 2u * py;
+            uint a00 = pc.p4.x + io_at(sx, sy, k, pc.p0.x, pc.p0.y, pc.p1.x, pc.p2.x);
+            uint a01, a10, a11;
+            if (pc.p2.x == 0u) {
+                a01 = a00 + 16u;
+                a10 = a00 + 64u;
+                a11 = a00 + 80u;
+            } else {
+                a01 = pc.p4.x + io_at(sx + 1u, sy, k, pc.p0.x, pc.p0.y, pc.p1.x, pc.p2.x);
+                a10 = pc.p4.x + io_at(sx, sy + 1u, k, pc.p0.x, pc.p0.y, pc.p1.x, pc.p2.x);
+                a11 = pc.p4.x + io_at(sx + 1u, sy + 1u, k, pc.p0.x, pc.p0.y, pc.p1.x, pc.p2.x);
+            }
+            precise float16_t top = x[a00] + x[a01];
+            precise float16_t bottom = x[a10] + x[a11];
+            precise float16_t sum = top + bottom;
+            val = sum * float16_t(0.25);
+        }
+        shA[m * 32u + k] = val;
+    }
+    memoryBarrierShared();
+    barrier();
+
+    MAT_C acc0_lo = MAT_C(0.0);
+    MAT_C acc0_hi = MAT_C(0.0);
+    MAT_C acc1_lo = MAT_C(0.0);
+    MAT_C acc1_hi = MAT_C(0.0);
+
+    uint k_tiles = pc.p1.x / 16u;
+    uint b0_base = pc.p1.z + ((n0 / 16u) * k_tiles) * 256u;
+    uint b1_base = pc.p1.z + (((n0 + 16u) / 16u) * k_tiles) * 256u;
+
+    for (uint ki = 0u; ki < k_tiles; ++ki) {
+        MAT_A aa;
+        coopMatLoad(aa, shA, ki * 16u, 32u, LROW);
+
+        MAT_B b0_lo, b0_hi, b1_lo, b1_hi;
+        coopMatLoad(b0_lo, w, b0_base + ki * 256u + 0u,   16u, LCOL);
+        coopMatLoad(b0_hi, w, b0_base + ki * 256u + 128u, 16u, LCOL);
+        coopMatLoad(b1_lo, w, b1_base + ki * 256u + 0u,   16u, LCOL);
+        coopMatLoad(b1_hi, w, b1_base + ki * 256u + 128u, 16u, LCOL);
+
+        acc0_lo = coopMatMulAdd(aa, b0_lo, acc0_lo);
+        acc0_hi = coopMatMulAdd(aa, b0_hi, acc0_hi);
+        acc1_lo = coopMatMulAdd(aa, b1_lo, acc1_lo);
+        acc1_hi = coopMatMulAdd(aa, b1_hi, acc1_hi);
+    }
+
+    coopMatStore(acc0_lo, shO, 0u,  32u, LROW);
+    coopMatStore(acc0_hi, shO, 8u,  32u, LROW);
+    coopMatStore(acc1_lo, shO, 16u, 32u, LROW);
+    coopMatStore(acc1_hi, shO, 24u, 32u, LROW);
+    memoryBarrierShared();
+    barrier();
+
+    uvec2 first = ds_pixel(m0);
+    uint dst0 = pc.p4.y + io_at(first.x, first.y, n0, pc.p0.z, pc.p0.w, pc.p1.y, pc.p2.y);
+    uint dst1 = pc.p4.y + io_at(first.x, first.y, n0 + 16u, pc.p0.z, pc.p0.w, pc.p1.y, pc.p2.y);
+
+    if (lane < 16u) {
+        for (uint m = 0u; m < 8u; ++m) {
+            o[dst0 + m * 16u + lane] = float16_t(shO[m * 32u + lane]);
+        }
+    } else {
+        uint c = lane - 16u;
+        for (uint m = 0u; m < 8u; ++m) {
+            o[dst1 + m * 16u + c] = float16_t(shO[m * 32u + lane]);
+        }
+    }
+}

@@ -1,0 +1,80 @@
+{
+  "source": "https://github.com/Overclockers/OptiScaler-Releases/releases/tag/amd_spoofing_enhance_0.0.1",
+  "adaptation": "Intel-only source vendor 0x8086; original hook implementation retained",
+  "original_sha256": "293c47c7ef98d358fe09156d50a105c886e5146f6684fcf0c5761d8471e6e053",
+  "sha256": "3edba77b3e7a9bc650765d492ef72b9515b6cd540f9092b962e934bc7fff7a92",
+  "edits": [
+    {
+      "rva": "0x1258",
+      "offset": "0x658",
+      "before": "bf02100000",
+      "after": "bf86800000"
+    },
+    {
+      "rva": "0x1750",
+      "offset": "0xb50",
+      "before": "b802100000",
+      "after": "b886800000"
+    },
+    {
+      "rva": "0x17ce",
+      "offset": "0xbce",
+      "before": "bf02100000",
+      "after": "bf86800000"
+    },
+    {
+      "rva": "0x18bd",
+      "offset": "0xcbd",
+      "before": "be02100000",
+      "after": "be86800000"
+    },
+    {
+      "rva": "0x1dfe",
+      "offset": "0x11fe",
+      "before": "b802100000",
+      "after": "b886800000"
+    },
+    {
+      "rva": "0x1e7f",
+      "offset": "0x127f",
+      "before": "be02100000",
+      "after": "be86800000"
+    },
+    {
+      "rva": "0x8e27",
+      "offset": "0x8227",
+      "before": "3d02100000",
+      "after": "3d86800000"
+    },
+    {
+      "rva": "0xb67a",
+      "offset": "0xaa7a",
+      "before": "b802100000",
+      "after": "b886800000"
+    },
+    {
+      "rva": "0xe51c",
+      "offset": "0xd91c",
+      "before": "817b0402100000",
+      "after": "817b0486800000"
+    },
+    {
+      "rva": "0x60c5",
+      "offset": "0x54c5",
+      "before": "c7458055005400",
+      "after": "c745805c005400"
+    },
+    {
+      "rva": "0x60cc",
+      "offset": "0x54cc",
+      "before": "c7458454005600",
+      "after": "c745845c005200"
+    },
+    {
+      "offset": "0x2e880",
+      "before": "696e6163746976653a206e6f206d61746368696e6720414d4420646973706c61792061646170746572",
+      "after": "696e6163746976653a206e6f206d61746368696e6720496e74656c2061646170746572000000000000"
+    }
+  ],
+  "license": "No independent license supplied by original release; no relicensing asserted."
+}

@@ -1,0 +1,42 @@
+diff --git a/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/shaders/dlssnr/DlssNr_Dx12.cpp b/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/shaders/dlssnr/DlssNr_Dx12.cpp
+index 1c73e61..3a43904 100644
+--- a/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/shaders/dlssnr/DlssNr_Dx12.cpp
++++ b/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/shaders/dlssnr/DlssNr_Dx12.cpp
+@@ -3056,7 +3056,7 @@ void RetryAfterFailure()
+ void EvaluateInternal(ID3D12GraphicsCommandList* cmdList, NVSDK_NGX_Parameter* params,
+                       bool beforeUpscale, ID3D12CommandQueue* timingQueue, bool forcePost,
+                       unsigned long long submissionEpoch, SrOutputExtent outputExtent = {},
+-                      std::optional<D3D12_RESOURCE_STATES> ownedColourState = {})
++                      std::optional<D3D12_RESOURCE_STATES> ownedColourState = {}, uintptr_t featureIdentity = 0)
+ {
+     const Config& cfg = *Config::Instance();
+ 
+@@ -3108,7 +3108,7 @@ void EvaluateInternal(ID3D12GraphicsCommandList* cmdList, NVSDK_NGX_Parameter* p
+             return;
+         }
+         ScopedNrStateEnvelope amdStateEnvelope(cmdList, beforeUpscale);
+-        if (DlssNr::AmdBridge::Evaluate(cmdList, params, timingQueue, beforeUpscale, outputExtent, ownedColourState))
++        if (DlssNr::AmdBridge::Evaluate(cmdList, params, timingQueue, beforeUpscale, outputExtent, ownedColourState, featureIdentity))
+         {
+             g_activityBackend.store(NrActivityBackend::Amd, std::memory_order_release);
+             return;
+@@ -3388,15 +3388,15 @@ void EvaluateInternal(ID3D12GraphicsCommandList* cmdList, NVSDK_NGX_Parameter* p
+ 
+ void EvaluateAfterUpscale(ID3D12GraphicsCommandList* cmdList, NVSDK_NGX_Parameter* params,
+                           ID3D12CommandQueue* timingQueue, bool forcePost,
+-                          unsigned long long submissionEpoch, SrOutputExtent outputExtent)
++                          unsigned long long submissionEpoch, SrOutputExtent outputExtent, uintptr_t featureIdentity)
+ {
+-    EvaluateInternal(cmdList, params, false, timingQueue, forcePost, submissionEpoch, outputExtent);
++    EvaluateInternal(cmdList, params, false, timingQueue, forcePost, submissionEpoch, outputExtent, {}, featureIdentity);
+ }
+ 
+ void EvaluateBeforeUpscale(ID3D12GraphicsCommandList* cmdList, NVSDK_NGX_Parameter* params,
+-                           ID3D12CommandQueue* timingQueue, unsigned long long submissionEpoch)
++                           ID3D12CommandQueue* timingQueue, unsigned long long submissionEpoch, uintptr_t featureIdentity)
+ {
+-    EvaluateInternal(cmdList, params, true, timingQueue, false, submissionEpoch);
++    EvaluateInternal(cmdList, params, true, timingQueue, false, submissionEpoch, {}, {}, featureIdentity);
+ }
+ 
+ ID3D12Resource* EvaluateAfterDenoise(ID3D12GraphicsCommandList* cmdList, NVSDK_NGX_Parameter* params,

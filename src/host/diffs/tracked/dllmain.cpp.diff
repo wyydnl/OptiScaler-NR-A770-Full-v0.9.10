@@ -1,0 +1,16 @@
+diff --git a/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/dllmain.cpp b/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/dllmain.cpp
+index d2c80da..94ada27 100644
+--- a/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/dllmain.cpp
++++ b/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/dllmain.cpp
+@@ -1805,7 +1805,10 @@ BOOL APIENTRY DllMain(HMODULE hModule, DWORD ul_reason_for_call, LPVOID lpReserv
+         // Check for working mode and attach hooks
+         spdlog::info("");
+         CheckWorkingMode();
+-        CheckMemoryForProxies();
++        // These games load SR libraries on demand after DLL_PROCESS_ATTACH.
++        const auto exeName = Util::ToLower(Util::ExePath().filename().wstring());
++        if (exeName != L"ds.exe" && exeName != L"yysls.exe")
++            CheckMemoryForProxies();
+ 
+         // OptiFG & Overlay Checks
+         if ((Config::Instance()->FGInput.value_or_default() == FGInput::Upscaler) &&

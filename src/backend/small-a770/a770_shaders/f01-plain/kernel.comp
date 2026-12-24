@@ -1,0 +1,617 @@
+#version 450
+#extension GL_GOOGLE_include_directive : require
+#extension GL_KHR_shader_subgroup_basic : require
+#extension GL_KHR_shader_subgroup_shuffle : require
+#extension GL_KHR_cooperative_matrix : require
+#extension GL_KHR_memory_scope_semantics : require
+#extension GL_EXT_shader_explicit_arithmetic_types_float16 : require
+
+layout(local_size_x = 256, local_size_y = 1, local_size_z = 1) in;
+layout(set = 0, binding = 0) buffer HalfBuf { float16_t wb[]; };
+layout(set = 0, binding = 1) buffer FloatBuf { float fb[]; };
+layout(set = 0, binding = 2) buffer ImageFloats { float f[]; };
+layout(set = 0, binding = 3) buffer ImageOut { float16_t imgout[]; };
+layout(set = 0, binding = 4) buffer DebugBuf { float16_t dbg[]; };
+layout(set = 0, binding = 5) buffer PoolOut { f16vec2 pooled[]; };
+layout(push_constant) uniform PC {
+    ivec4 p0; ivec4 p1; ivec4 p2; ivec4 p3;
+    uvec4 p4; uvec4 p5; uvec4 p6; uvec4 p7;
+} pc;
+
+#define A770_A coopmat<float16_t, gl_ScopeSubgroup, 8, 16, gl_MatrixUseA>
+#define A770_B coopmat<float16_t, gl_ScopeSubgroup, 16, 8, gl_MatrixUseB>
+#define A770_C coopmat<float, gl_ScopeSubgroup, 8, 8, gl_MatrixUseAccumulator>
+#define LROW gl_CooperativeMatrixLayoutRowMajor
+#define LCOL gl_CooperativeMatrixLayoutColumnMajor
+
+shared float16_t shX[2048];     //  4096 B (input X; rows 0..31 of P in Stage 6..8)
+shared float16_t shY[2048];     //  4096 B
+shared float16_t shArena[8192]; // 16384 B (stage 0 feats in [0..1023], expand, QKV, CTX[0..2047], P_hi[6144..8191])
+shared float16_t shNorm[256];   //   512 B
+shared float shF[8][128];       //  4096 B -> total 29184 B (<= 32 KiB: 2 WG/DSS)
+
+#define NR_Q(T, C)   shArena[0u    + (T) * 32u + (C)]
+#define NR_K(T, C)   shArena[2048u + (T) * 32u + (C)]
+#define NR_V(T, C)   shArena[4096u + (T) * 32u + (C)]
+#define NR_CTX(T, C) shArena[0u    + (T) * 32u + (C)]
+
+float16_t nr_act_h(float16_t x) {
+    float16_t t = clamp(x, float16_t(-4.0), float16_t(4.0));
+    float16_t u = fma(float16_t(-0.055908203125), abs(t), float16_t(0.447265625));
+    return x * fma(t, u, float16_t(0.89453125));
+}
+
+f16vec2 nr_exp_h2(f16vec2 xy) {
+    f16vec2 y = clamp(fma(xy, f16vec2(float16_t(0.044921875)), f16vec2(float16_t(1.30078125))),
+                      f16vec2(float16_t(1.03125)), f16vec2(float16_t(1.5693359375)));
+    uint h = packFloat2x16(y);
+    return unpackFloat2x16((h & 0x03ff03ffu) << 5u);
+}
+
+uint nr_tok_base(uint q, uint wx, uint wy, int shift, uint tiles_x, out bool oob) {
+    int tx = 2 * int(wx) + shift + int(q & 1u);
+    int ty = 2 * int(wy) + pc.p3.w + int(q >> 1u);
+    oob = (tx < 0 || ty < 0 || tx >= int(tiles_x) || ty >= pc.p3.z);
+    uint safe_tx = uint(clamp(tx, 0, int(tiles_x) - 1));
+    uint safe_ty = uint(clamp(ty, 0, pc.p3.z - 1));
+    return (safe_ty * tiles_x + safe_tx) * 512u;
+}
+
+uint nrf_pcg(uint v) { v = (v >> ((v >> 28u) + 4u)) ^ v; return v * 0x108EF2D9u; }
+float nrf_uniform01(uint stream) {
+    uint v = nrf_pcg(stream);
+    return float(((v >> 30u) ^ (v >> 8u)) + 1u) * 5.9604644775390625e-08;
+}
+float nrf_ctl(uint i) { return shF[0][i]; }
+int nrf_mirror(int i, int size) {
+    int period = 2 * size;
+    int j = i % period;
+    if (j < 0) j += period;
+    return j < size ? j : period - 1 - j;
+}
+
+// Preserved verbatim for history_variants.py (4 loads from binding 2, 4 calls from nrf_hist_linear)
+vec4 nrf_rgba_clamped(uint base, uint W, ivec2 xy) {
+    uint a = base + uint(xy.y) * W * 4u + uint(xy.x) * 4u;
+    return vec4(f[a], f[a + 1u], f[a + 2u], f[a + 3u]);
+}
+vec3 nrf_hist_linear(vec2 pos) {
+    uint W = uint(nrf_ctl(9)), H = uint(nrf_ctl(10));
+    vec2 q = pos - 0.5, fr = fract(q);
+    ivec2 ij = ivec2(floor(q));
+    ivec2 hi = ivec2(int(W) - 1, int(H) - 1);
+    const ivec2 i1 = min(ij + ivec2(1), hi);
+    vec3 a = nrf_rgba_clamped(pc.p6.y, W, ij).rgb;
+    vec3 b = nrf_rgba_clamped(pc.p6.y, W, ivec2(i1.x, ij.y)).rgb;
+    vec3 c = nrf_rgba_clamped(pc.p6.y, W, ivec2(ij.x, i1.y)).rgb;
+    vec3 e = nrf_rgba_clamped(pc.p6.y, W, i1).rgb;
+    return mix(mix(a, b, fr.x), mix(c, e, fr.x), fr.y);
+}
+vec3 nrf_history5(vec2 pos) {
+    vec2 lo = vec2(0.5), hi = vec2(nrf_ctl(9), nrf_ctl(10)) - 0.5;
+    vec2 c = floor(pos - 0.5) + 0.5, t = clamp(pos - c, vec2(0), vec2(1));
+    vec2 t2 = t * t, t3 = t2 * t;
+    vec2 w0 = (t + t3) * (-0.5) + t2;
+    vec2 w1 = 1.5 * t3 - 2.5 * t2 + 1.0, w3 = 0.5 * (t3 - t2), w2 = 1.0 - w0 - w1 - w3, wc = w1 + w2;
+    vec2 p0 = clamp(c - 1.0, lo, hi), pm = clamp(c + w2 / wc, lo, hi), p2 = clamp(c + 2.0, lo, hi);
+    float kl = w0.x * wc.y, ku = w0.y * wc.x, kc = wc.x * wc.y, kd = w3.y * wc.x, kr = w3.x * wc.y;
+    return (kl * nrf_hist_linear(vec2(p0.x, pm.y)) + ku * nrf_hist_linear(vec2(pm.x, p0.y))
+        + kc * nrf_hist_linear(pm) + kd * nrf_hist_linear(vec2(pm.x, p2.y)) + kr * nrf_hist_linear(vec2(p2.x, pm.y)))
+        / (kl + ku + kc + kd + kr);
+}
+float nrf_depth_at(ivec2 xy) {
+    uint W = pc.p5.x, H = pc.p5.y;
+    return f[pc.p6.w + uint(nrf_mirror(xy.y, int(H))) * W + uint(nrf_mirror(xy.x, int(W)))];
+}
+float nrf_depth_at_in(ivec2 xy) {
+    uint W = pc.p5.x, H = pc.p5.y;
+    return f[pc.p6.w + uint(xy.y) * W + uint(xy.x)];
+}
+vec2 nrf_motion_uv(vec2 uv) {
+    uint W = pc.p5.x, H = pc.p5.y;
+    vec2 q = (uv * vec2(nrf_ctl(15), nrf_ctl(16)) + vec2(nrf_ctl(17), nrf_ctl(18))) * vec2(W, H);
+    ivec2 xy = ivec2(floor(q));
+    uint a = pc.p6.z + (uint(nrf_mirror(xy.y, int(H))) * W + uint(nrf_mirror(xy.x, int(W)))) * 2u;
+    return vec2(f[a] * nrf_ctl(13), f[a + 1u] * nrf_ctl(14));
+}
+
+void nrf_prepare_features() {
+    const uint lane = gl_SubgroupInvocationID;
+    const uint pidx = gl_SubgroupID * 32u + lane;
+    const uint q = pidx >> 4u;
+    const uint local = pidx & 15u;
+    const uint xl = 4u * (q & 1u) + (local & 3u), yl = 4u * (q >> 1u) + (local >> 2u);
+    const uint px = gl_WorkGroupID.x * 8u + xl, py = gl_WorkGroupID.y * 8u + yl;
+    const uint W = pc.p5.x, H = pc.p5.y;
+    const int sx = px < W ? int(px) : 2 * int(W) - int(px) - 2;
+    const int sy = py < H ? int(py) : 2 * int(H) - int(py) - 2;
+    const ivec2 xy = ivec2(sx, sy);
+    ivec2 bestxy = xy;
+    if (nrf_ctl(8) != 0.0 && nrf_ctl(11) != 0.0) {
+        float v0 = nrf_depth_at(xy + ivec2(-1, -1));
+        float v1 = nrf_depth_at(xy + ivec2( 1, -1));
+        float v2 = nrf_depth_at(xy + ivec2(-1,  1));
+        float v3 = nrf_depth_at(xy + ivec2( 1,  1));
+        float best = nrf_depth_at_in(xy);
+        bool reverse = nrf_ctl(12) != 0.0;
+        if (reverse ? v0 > best : v0 < best) { best = v0; bestxy = xy + ivec2(-1, -1); }
+        if (reverse ? v1 > best : v1 < best) { best = v1; bestxy = xy + ivec2( 1, -1); }
+        if (reverse ? v2 > best : v2 < best) { best = v2; bestxy = xy + ivec2(-1,  1); }
+        if (reverse ? v3 > best : v3 < best) { best = v3; bestxy = xy + ivec2( 1,  1); }
+    }
+    const vec2 uv = (vec2(xy) + 0.5) / vec2(W, H);
+    const vec3 sampled = nrf_rgba_clamped(pc.p4.z, W, xy).rgb;
+    const f16vec3 centered = f16vec3(sampled) - f16vec3(0.5);
+    const f16vec3 cn = centered * float16_t(0.125);
+    f16vec3 hn = cn;
+    if (nrf_ctl(8) != 0.0) {
+        vec2 muv = (vec2(bestxy) + 0.5) / vec2(W, H);
+        vec3 hv = nrf_history5((uv + nrf_motion_uv(muv)) * vec2(nrf_ctl(9), nrf_ctl(10)));
+        hn = (f16vec3(hv) - f16vec3(0.5)) * float16_t(0.125);
+    }
+    vec3 noise;
+    const uint g = py * pc.p4.x + px;
+    if ((pc.p5.w & 4u) != 0u) {
+        uint ni = pc.p4.w + g * 3u;
+        noise = vec3(f[ni], f[ni + 1u], f[ni + 2u]);
+    } else {
+        uint base = (px * 0x8DA6B343u) ^ (pc.p5.z * 0x9E3779B9u) ^ (py * 0xD8163841u) ^ 0x243F6A88u;
+        uint v = nrf_pcg(base), h = (v >> 22u) ^ v;
+        float uA = nrf_uniform01(h * 0x2C9277B5u + 0xAC564B05u), uB = nrf_uniform01(h * 0xFA6DC5F9u + 0x4712A88Eu);
+        float uC = nrf_uniform01(h * 0xCAA5B80Du + 0x21DD796Bu), uD = nrf_uniform01(h * 0x83232C31u + 0x3463E0ACu);
+        float rA = sqrt(-2.0 * log(uA)), rC = sqrt(-2.0 * log(uC));
+        float a1 = uB * 6.28318530718, a2 = uD * 6.28318530718;
+        noise = vec3(nrf_ctl(5) * rA * cos(a1), nrf_ctl(5) * rA * sin(a1), nrf_ctl(5) * rC * cos(a2));
+    }
+    const uint dst = q * 256u + local * 16u;
+    shArena[dst +  0u] = float16_t(noise.x);
+    shArena[dst +  1u] = float16_t(noise.y);
+    shArena[dst +  2u] = float16_t(noise.z);
+    shArena[dst +  3u] = float16_t(nrf_ctl(6));
+    shArena[dst +  4u] = cn.x;
+    shArena[dst +  5u] = cn.y;
+    shArena[dst +  6u] = cn.z;
+    shArena[dst +  7u] = hn.x;
+    shArena[dst +  8u] = hn.y;
+    shArena[dst +  9u] = hn.z;
+    shArena[dst + 10u] = float16_t(nrf_ctl(0));
+    shArena[dst + 11u] = float16_t(nrf_ctl(1));
+    shArena[dst + 12u] = float16_t(nrf_ctl(2));
+    shArena[dst + 13u] = float16_t(nrf_ctl(3));
+    shArena[dst + 14u] = float16_t(nrf_ctl(4));
+    shArena[dst + 15u] = float16_t(0.0);
+}
+
+float16_t norm32_row(uint base) {
+    float16_t sq[32];
+    for (uint c = 0u; c < 32u; ++c) {
+        float16_t v = shArena[base + c];
+        sq[c] = v * v;
+    }
+    float16_t s[8];
+    for (uint c = 0u; c < 8u; ++c) {
+        float16_t a = sq[c] + sq[c + 16u];
+        float16_t b = sq[c + 8u] + sq[c + 24u];
+        s[c] = a + b;
+    }
+    float16_t t4[4], t2[2];
+    for (uint c = 0u; c < 4u; ++c) t4[c] = s[c] + s[c + 4u];
+    for (uint c = 0u; c < 2u; ++c) t2[c] = t4[c] + t4[c + 2u];
+    float16_t sum = t2[0] + t2[1];
+    float mx = max(float(sum), float(float16_t(0.000062)));
+    return float16_t(inversesqrt(mx));
+}
+
+void main() {
+    const uint tid = gl_LocalInvocationID.x;
+    const uint sg = gl_SubgroupID;
+    const uint lane = gl_SubgroupInvocationID;
+    const uint q = sg >> 1u;
+    const uint r = sg & 1u;
+    const uint m0 = sg * 8u;
+    const uint wx = (pc.p3.y != 0) ? uint(pc.p0.w) : gl_WorkGroupID.x;
+    const uint wy = (pc.p3.y != 0) ? uint(pc.p3.x) : gl_WorkGroupID.y;
+    const int shift = pc.p0.y;
+    const uint tiles_x = uint(pc.p0.x);
+    const bool debug = pc.p0.z != 0;
+
+    bool tok_oob;
+    uint tok_base = nr_tok_base(q, wx, wy, shift, tiles_x, tok_oob);
+
+    // Stage 0: Cache ctl[0..18] + prepare 16-dim features at 100% SIMD32 occupancy (2 full SGs) -> lift 16->32 -> shX[64][32]
+    if (tid < 19u) shF[0][tid] = f[pc.p6.x + tid];
+    barrier();
+    if (sg < 2u) nrf_prepare_features();
+    barrier();
+    {
+        A770_A fa;
+        coopMatLoad(fa, shArena, sg * 128u, 16u, LROW);
+        for (uint side = 0u; side < 2u; ++side) {
+            A770_B wb0, wb1;
+            coopMatLoad(wb0, wb, pc.p7.x + side * 256u + 0u, 16u, LROW);
+            coopMatLoad(wb1, wb, pc.p7.x + side * 256u + 8u, 16u, LROW);
+            A770_C c0 = A770_C(0.0), c1 = A770_C(0.0);
+            c0 = coopMatMulAdd(fa, wb0, c0);
+            c1 = coopMatMulAdd(fa, wb1, c1);
+            coopMatStore(c0, shF[sg], 0u, 16u, LROW);
+            coopMatStore(c1, shF[sg], 8u, 16u, LROW);
+            subgroupMemoryBarrierShared(); subgroupBarrier();
+            for (uint e = lane; e < 128u; e += 32u) {
+                uint rr = e / 16u, cc = e % 16u;
+                float16_t xv = float16_t(shF[sg][e]);
+                shX[(m0 + rr) * 32u + side * 16u + cc] = xv;
+                if (debug) dbg[22528u + (m0 + rr) * 32u + side * 16u + cc] = xv;
+            }
+            subgroupMemoryBarrierShared(); subgroupBarrier();
+        }
+    }
+    barrier();
+
+    // Stage 1: Expand X[64][32] -> shArena[64][128] (hoisted A loads)
+    {
+        A770_A xa0, xa1;
+        coopMatLoad(xa0, shX, m0 * 32u + 0u,  32u, LROW);
+        coopMatLoad(xa1, shX, m0 * 32u + 16u, 32u, LROW);
+        for (uint col_blk = 0u; col_blk < 8u; ++col_blk) {
+            uint n0 = col_blk * 16u;
+            A770_C acc0 = A770_C(0.0), acc1 = A770_C(0.0);
+            uint wbase0 = uint(pc.p1.x) + col_blk * 512u;
+            {
+                A770_B b0, b1;
+                coopMatLoad(b0, wb, wbase0 + 0u, 16u, LROW);
+                coopMatLoad(b1, wb, wbase0 + 8u, 16u, LROW);
+                acc0 = coopMatMulAdd(xa0, b0, acc0);
+                acc1 = coopMatMulAdd(xa0, b1, acc1);
+            }
+            {
+                A770_B b0, b1;
+                coopMatLoad(b0, wb, wbase0 + 256u + 0u, 16u, LROW);
+                coopMatLoad(b1, wb, wbase0 + 256u + 8u, 16u, LROW);
+                acc0 = coopMatMulAdd(xa1, b0, acc0);
+                acc1 = coopMatMulAdd(xa1, b1, acc1);
+            }
+            coopMatStore(acc0, shF[sg], 0u, 16u, LROW);
+            coopMatStore(acc1, shF[sg], 8u, 16u, LROW);
+            subgroupMemoryBarrierShared(); subgroupBarrier();
+            for (uint e = lane; e < 128u; e += 32u) {
+                uint rr = e / 16u, cc = e % 16u;
+                float16_t hval = float16_t(shF[sg][e]);
+                if (debug) dbg[(m0 + rr) * 128u + n0 + cc] = hval;
+                shArena[(m0 + rr) * 128u + n0 + cc] = nr_act_h(hval);
+            }
+            subgroupMemoryBarrierShared(); subgroupBarrier();
+        }
+    }
+    barrier();
+
+    // Stage 3: Contract Y[64][32] = X * a_scale_x + expanded * Wc -> shY[64][32] (fused side=0..1, residual fused on store)
+    {
+        A770_C acc00 = A770_C(0.0), acc01 = A770_C(0.0);
+        A770_C acc10 = A770_C(0.0), acc11 = A770_C(0.0);
+
+        for (uint ki = 0u; ki < 8u; ++ki) {
+            uint k0 = ki * 16u;
+            A770_A a; coopMatLoad(a, shArena, m0 * 128u + k0, 128u, LROW);
+            uint wb0 = uint(pc.p1.y) + ki * 256u;
+            uint wb1 = wb0 + 2048u;
+            A770_B b00, b01, b10, b11;
+            coopMatLoad(b00, wb, wb0 + 0u, 16u, LROW);
+            coopMatLoad(b01, wb, wb0 + 8u, 16u, LROW);
+            coopMatLoad(b10, wb, wb1 + 0u, 16u, LROW);
+            coopMatLoad(b11, wb, wb1 + 8u, 16u, LROW);
+            acc00 = coopMatMulAdd(a, b00, acc00);
+            acc01 = coopMatMulAdd(a, b01, acc01);
+            acc10 = coopMatMulAdd(a, b10, acc10);
+            acc11 = coopMatMulAdd(a, b11, acc11);
+        }
+        coopMatStore(acc00, shF[sg], 0u, 16u, LROW);
+        coopMatStore(acc01, shF[sg], 8u, 16u, LROW);
+        subgroupMemoryBarrierShared(); subgroupBarrier();
+        {
+            const float16_t sc0 = wb[uint(pc.p2.x) + 8u + (lane & 15u)];
+            for (uint e = lane; e < 128u; e += 32u) {
+                uint rr = e / 16u, cc = e % 16u;
+                float16_t xv = shX[(m0 + rr) * 32u + cc];
+                float16_t yv = float16_t(shF[sg][e] + float(float16_t(xv * sc0)));
+                shY[(m0 + rr) * 32u + cc] = yv;
+                if (debug) dbg[8192u + (m0 + rr) * 32u + cc] = yv;
+            }
+        }
+        subgroupMemoryBarrierShared(); subgroupBarrier();
+
+        coopMatStore(acc10, shF[sg], 0u, 16u, LROW);
+        coopMatStore(acc11, shF[sg], 8u, 16u, LROW);
+        subgroupMemoryBarrierShared(); subgroupBarrier();
+        {
+            const float16_t sc1 = wb[uint(pc.p2.x) + 24u + (lane & 15u)];
+            for (uint e = lane; e < 128u; e += 32u) {
+                uint rr = e / 16u, cc = e % 16u;
+                float16_t xv = shX[(m0 + rr) * 32u + 16u + cc];
+                float16_t yv = float16_t(shF[sg][e] + float(float16_t(xv * sc1)));
+                shY[(m0 + rr) * 32u + 16u + cc] = yv;
+                if (debug) dbg[8192u + (m0 + rr) * 32u + 16u + cc] = yv;
+            }
+        }
+    }
+    barrier();
+
+    // Stage 4: QKV[64][96]
+    {
+        A770_A ya0, ya1;
+        coopMatLoad(ya0, shY, m0 * 32u + 0u,  32u, LROW);
+        coopMatLoad(ya1, shY, m0 * 32u + 16u, 32u, LROW);
+        for (uint comp = 0u; comp < 3u; ++comp) {
+            for (uint side = 0u; side < 2u; ++side) {
+                uint n0 = comp * 32u + side * 16u;
+                A770_C z0 = A770_C(0.0), z1 = A770_C(0.0);
+                {
+                    uint wb0 = uint(pc.p1.z) + (n0 / 16u) * 512u + 0u;
+                    A770_B b0, b1;
+                    coopMatLoad(b0, wb, wb0 + 0u, 16u, LROW);
+                    coopMatLoad(b1, wb, wb0 + 8u, 16u, LROW);
+                    z0 = coopMatMulAdd(ya0, b0, z0);
+                    z1 = coopMatMulAdd(ya0, b1, z1);
+                }
+                {
+                    uint wb1 = uint(pc.p1.z) + (n0 / 16u) * 512u + 256u;
+                    A770_B b0, b1;
+                    coopMatLoad(b0, wb, wb1 + 0u, 16u, LROW);
+                    coopMatLoad(b1, wb, wb1 + 8u, 16u, LROW);
+                    z0 = coopMatMulAdd(ya1, b0, z0);
+                    z1 = coopMatMulAdd(ya1, b1, z1);
+                }
+                coopMatStore(z0, shF[sg], 0u, 16u, LROW);
+                coopMatStore(z1, shF[sg], 8u, 16u, LROW);
+                subgroupMemoryBarrierShared(); subgroupBarrier();
+                for (uint e = lane; e < 128u; e += 32u) {
+                    uint rr = e / 16u, cc = e % 16u;
+                    shArena[comp * 2048u + (m0 + rr) * 32u + side * 16u + cc] = float16_t(shF[sg][e]);
+                }
+                subgroupMemoryBarrierShared(); subgroupBarrier();
+            }
+        }
+    }
+    barrier();
+
+    // Stage 5: Q/K RMS norm + scale (256-thread full-WG reduction via subgroupShuffleXor)
+    {
+        const uint row_idx = tid >> 1u;
+        const uint half_id = tid & 1u;
+        const uint base = (row_idx < 64u ? 0u : 2048u) + (row_idx & 63u) * 32u + half_id * 16u;
+        float sum_sq = 0.0;
+        for (uint c = 0u; c < 16u; ++c) {
+            float v = float(shArena[base + c]);
+            sum_sq = fma(v, v, sum_sq);
+        }
+        sum_sq += subgroupShuffleXor(sum_sq, 1u);
+        if (half_id == 0u) {
+            shNorm[row_idx] = float16_t(inversesqrt(max(sum_sq, float(float16_t(0.000062)))));
+        }
+    }
+    barrier();
+    {
+        float16_t scalar0 = float16_t(fb[uint(pc.p2.z)]);
+        for (uint e = tid; e < 4096u; e += 256u) {
+            bool isQ = e < 2048u;
+            uint m = (e % 2048u) / 32u, c = e % 32u;
+            float16_t n = shNorm[(isQ ? 0u : 64u) + m];
+            if (isQ) {
+                precise float16_t qr = NR_Q(m, c) * n;
+                qr = qr * scalar0;
+                NR_Q(m, c) = qr;
+                if (debug) dbg[10240u + m * 32u + c] = qr;
+            } else {
+                precise float16_t kr = NR_K(m, c) * n;
+                NR_K(m, c) = kr;
+                if (debug) dbg[12288u + m * 32u + c] = kr;
+            }
+        }
+    }
+    barrier();
+
+    // Stage 6: Score S = Q * K^T + bias -> nr_exp_h2 -> shX / shArena[6144..8191]
+    {
+        A770_A qa0, qa1;
+        coopMatLoad(qa0, shArena, 0u + m0 * 32u + 0u,  32u, LROW);
+        coopMatLoad(qa1, shArena, 0u + m0 * 32u + 16u, 32u, LROW);
+        for (uint col_blk = 0u; col_blk < 4u; ++col_blk) {
+            uint n0 = col_blk * 16u;
+            A770_C sc0 = A770_C(0.0), sc1 = A770_C(0.0);
+            {
+                A770_B kb0, kb1;
+                coopMatLoad(kb0, shArena, 2048u + (n0 + 0u) * 32u + 0u, 32u, LCOL);
+                coopMatLoad(kb1, shArena, 2048u + (n0 + 8u) * 32u + 0u, 32u, LCOL);
+                sc0 = coopMatMulAdd(qa0, kb0, sc0);
+                sc1 = coopMatMulAdd(qa0, kb1, sc1);
+            }
+            {
+                A770_B kb0, kb1;
+                coopMatLoad(kb0, shArena, 2048u + (n0 + 0u) * 32u + 16u, 32u, LCOL);
+                coopMatLoad(kb1, shArena, 2048u + (n0 + 8u) * 32u + 16u, 32u, LCOL);
+                sc0 = coopMatMulAdd(qa1, kb0, sc0);
+                sc1 = coopMatMulAdd(qa1, kb1, sc1);
+            }
+            coopMatStore(sc0, shF[sg], 0u, 16u, LROW);
+            coopMatStore(sc1, shF[sg], 8u, 16u, LROW);
+            subgroupMemoryBarrierShared(); subgroupBarrier();
+            for (uint p = lane; p < 64u; p += 32u) {
+                uint e = p * 2u;
+                uint rr = e / 16u, cc = e % 16u;
+                uint addr = (m0 + rr) * 64u + n0 + cc;
+                precise float b0 = shF[sg][e]      + fb[uint(pc.p2.w) + addr];
+                precise float b1 = shF[sg][e + 1u] + fb[uint(pc.p2.w) + addr + 1u];
+                f16vec2 ex = nr_exp_h2(f16vec2(float16_t(b0), float16_t(b1)));
+                if (sg < 4u) {
+                    shX[addr]      = ex.x;
+                    shX[addr + 1u] = ex.y;
+                } else {
+                    shArena[4096u + addr]      = ex.x;
+                    shArena[4096u + addr + 1u] = ex.y;
+                }
+            }
+            subgroupMemoryBarrierShared(); subgroupBarrier();
+        }
+    }
+    barrier();
+
+    // Stage 7: Softmax 64-key 256-thread full-WG reduction via subgroupShuffleXor
+    {
+        const uint row_idx = tid >> 2u;
+        const uint part = tid & 3u;
+        const uint col0 = part * 16u;
+        float sum_p = 0.0;
+        if (row_idx < 32u) {
+            const uint rb = row_idx * 64u + col0;
+            for (uint c = 0u; c < 16u; ++c) sum_p += float(shX[rb + c]);
+        } else {
+            const uint rb = 6144u + (row_idx - 32u) * 64u + col0;
+            for (uint c = 0u; c < 16u; ++c) sum_p += float(shArena[rb + c]);
+        }
+        sum_p += subgroupShuffleXor(sum_p, 1u);
+        sum_p += subgroupShuffleXor(sum_p, 2u);
+        if (part == 0u) {
+            shNorm[128u + row_idx] = float16_t(1.0 / max(sum_p, 6.103515625e-05));
+        }
+    }
+    barrier();
+    for (uint e = tid; e < 4096u; e += 256u) {
+        float16_t inv = shNorm[128u + e / 64u];
+        float16_t pv;
+        if (e < 2048u) {
+            pv = float16_t(shX[e] * inv);
+            shX[e] = pv;
+        } else {
+            pv = float16_t(shArena[4096u + e] * inv);
+            shArena[4096u + e] = pv;
+        }
+        if (debug) dbg[14336u + e] = pv;
+    }
+    barrier();
+
+    // Stage 8: Context = P * V -> shArena[0..2047]
+    {
+        A770_C tc0 = A770_C(0.0), tc1 = A770_C(0.0);
+        A770_C tc2 = A770_C(0.0), tc3 = A770_C(0.0);
+        for (uint ki = 0u; ki < 4u; ++ki) {
+            uint k0 = ki * 16u;
+            A770_A pa;
+            if (sg < 4u) coopMatLoad(pa, shX, m0 * 64u + k0, 64u, LROW);
+            else         coopMatLoad(pa, shArena, 4096u + m0 * 64u + k0, 64u, LROW);
+            A770_B vb0, vb1, vb2, vb3;
+            coopMatLoad(vb0, shArena, 4096u + k0 * 32u + 0u,  32u, LROW);
+            coopMatLoad(vb1, shArena, 4096u + k0 * 32u + 8u,  32u, LROW);
+            coopMatLoad(vb2, shArena, 4096u + k0 * 32u + 16u, 32u, LROW);
+            coopMatLoad(vb3, shArena, 4096u + k0 * 32u + 24u, 32u, LROW);
+            tc0 = coopMatMulAdd(pa, vb0, tc0);
+            tc1 = coopMatMulAdd(pa, vb1, tc1);
+            tc2 = coopMatMulAdd(pa, vb2, tc2);
+            tc3 = coopMatMulAdd(pa, vb3, tc3);
+        }
+        coopMatStore(tc0, shF[sg], 0u, 16u, LROW);
+        coopMatStore(tc1, shF[sg], 8u, 16u, LROW);
+        subgroupMemoryBarrierShared(); subgroupBarrier();
+        for (uint e = lane; e < 128u; e += 32u) {
+            uint rr = e / 16u, cc = e % 16u;
+            float16_t cv = float16_t(shF[sg][e]);
+            NR_CTX(m0 + rr, cc) = cv;
+            if (debug) dbg[18432u + (m0 + rr) * 32u + cc] = cv;
+        }
+        subgroupMemoryBarrierShared(); subgroupBarrier();
+
+        coopMatStore(tc2, shF[sg], 0u, 16u, LROW);
+        coopMatStore(tc3, shF[sg], 8u, 16u, LROW);
+        subgroupMemoryBarrierShared(); subgroupBarrier();
+        for (uint e = lane; e < 128u; e += 32u) {
+            uint rr = e / 16u, cc = e % 16u;
+            float16_t cv = float16_t(shF[sg][e]);
+            NR_CTX(m0 + rr, 16u + cc) = cv;
+            if (debug) dbg[18432u + (m0 + rr) * 32u + 16u + cc] = cv;
+        }
+        subgroupMemoryBarrierShared(); subgroupBarrier();
+    }
+    barrier();
+
+    // Stage 9: Output O[64][32] = Y * scale_y + CTX * Wo -> imgout + pooled (fused side=0..1, residual fused on store)
+    {
+        A770_C oc00 = A770_C(0.0), oc01 = A770_C(0.0);
+        A770_C oc10 = A770_C(0.0), oc11 = A770_C(0.0);
+
+        for (uint ki = 0u; ki < 2u; ++ki) {
+            uint k0 = ki * 16u;
+            A770_A ca; coopMatLoad(ca, shArena, m0 * 32u + k0, 32u, LROW);
+            uint wb0 = uint(pc.p1.w) + ki * 256u;
+            uint wb1 = wb0 + 512u;
+            A770_B b00, b01, b10, b11;
+            coopMatLoad(b00, wb, wb0 + 0u, 16u, LROW);
+            coopMatLoad(b01, wb, wb0 + 8u, 16u, LROW);
+            coopMatLoad(b10, wb, wb1 + 0u, 16u, LROW);
+            coopMatLoad(b11, wb, wb1 + 8u, 16u, LROW);
+            oc00 = coopMatMulAdd(ca, b00, oc00);
+            oc01 = coopMatMulAdd(ca, b01, oc01);
+            oc10 = coopMatMulAdd(ca, b10, oc10);
+            oc11 = coopMatMulAdd(ca, b11, oc11);
+        }
+        coopMatStore(oc00, shF[sg], 0u, 16u, LROW);
+        coopMatStore(oc01, shF[sg], 8u, 16u, LROW);
+        subgroupMemoryBarrierShared(); subgroupBarrier();
+        {
+            const float16_t sc0 = wb[uint(pc.p2.y) + (lane & 15u)];
+            for (uint e = lane; e < 128u; e += 32u) {
+                uint rr = e / 16u, cc = e % 16u;
+                float16_t yv = shY[(m0 + rr) * 32u + cc];
+                float16_t ov = float16_t(shF[sg][e] + float(float16_t(yv * sc0)));
+                shF[sg][e] = float(ov);
+                if (debug) dbg[20480u + (m0 + rr) * 32u + cc] = ov;
+                if (!tok_oob) imgout[tok_base + (r * 8u + rr) * 16u + cc] = ov;
+            }
+        }
+        subgroupMemoryBarrierShared(); subgroupBarrier();
+        if (lane < 16u) {
+            uint j = lane >> 3u;
+            uint c0 = (lane & 7u) * 2u;
+            uint s0 = j * 2u;
+            precise f16vec2 p0 = f16vec2(float16_t(shF[sg][s0 * 16u + c0]), float16_t(shF[sg][s0 * 16u + c0 + 1u]));
+            precise f16vec2 p1 = f16vec2(float16_t(shF[sg][(s0 + 1u) * 16u + c0]), float16_t(shF[sg][(s0 + 1u) * 16u + c0 + 1u]));
+            precise f16vec2 p4 = f16vec2(float16_t(shF[sg][(s0 + 4u) * 16u + c0]), float16_t(shF[sg][(s0 + 4u) * 16u + c0 + 1u]));
+            precise f16vec2 p5 = f16vec2(float16_t(shF[sg][(s0 + 5u) * 16u + c0]), float16_t(shF[sg][(s0 + 5u) * 16u + c0 + 1u]));
+            precise f16vec2 mean = ((p0 + p1) + (p4 + p5)) * f16vec2(float16_t(0.25));
+            uint py = gl_WorkGroupID.y * 4u + 2u * (q >> 1u) + r;
+            uint px = gl_WorkGroupID.x * 4u + 2u * (q & 1u) + j;
+            uint tile = (py / 4u) * (uint(pc.p0.x) / 2u) + (px / 4u);
+            uint slot = 4u * (py & 3u) + (px & 3u);
+            pooled[((tile * 2u) * 256u + slot * 16u + c0) / 2u] = mean;
+        }
+        subgroupMemoryBarrierShared(); subgroupBarrier();
+
+        coopMatStore(oc10, shF[sg], 0u, 16u, LROW);
+        coopMatStore(oc11, shF[sg], 8u, 16u, LROW);
+        subgroupMemoryBarrierShared(); subgroupBarrier();
+        {
+            const float16_t sc1 = wb[uint(pc.p2.y) + 16u + (lane & 15u)];
+            for (uint e = lane; e < 128u; e += 32u) {
+                uint rr = e / 16u, cc = e % 16u;
+                float16_t yv = shY[(m0 + rr) * 32u + 16u + cc];
+                float16_t ov = float16_t(shF[sg][e] + float(float16_t(yv * sc1)));
+                shF[sg][e] = float(ov);
+                if (debug) dbg[20480u + (m0 + rr) * 32u + 16u + cc] = ov;
+                if (!tok_oob) imgout[tok_base + 256u + (r * 8u + rr) * 16u + cc] = ov;
+            }
+        }
+        subgroupMemoryBarrierShared(); subgroupBarrier();
+        if (lane < 16u) {
+            uint j = lane >> 3u;
+            uint c0 = (lane & 7u) * 2u;
+            uint s0 = j * 2u;
+            precise f16vec2 p0 = f16vec2(float16_t(shF[sg][s0 * 16u + c0]), float16_t(shF[sg][s0 * 16u + c0 + 1u]));
+            precise f16vec2 p1 = f16vec2(float16_t(shF[sg][(s0 + 1u) * 16u + c0]), float16_t(shF[sg][(s0 + 1u) * 16u + c0 + 1u]));
+            precise f16vec2 p4 = f16vec2(float16_t(shF[sg][(s0 + 4u) * 16u + c0]), float16_t(shF[sg][(s0 + 4u) * 16u + c0 + 1u]));
+            precise f16vec2 p5 = f16vec2(float16_t(shF[sg][(s0 + 5u) * 16u + c0]), float16_t(shF[sg][(s0 + 5u) * 16u + c0 + 1u]));
+            precise f16vec2 mean = ((p0 + p1) + (p4 + p5)) * f16vec2(float16_t(0.25));
+            uint py = gl_WorkGroupID.y * 4u + 2u * (q >> 1u) + r;
+            uint px = gl_WorkGroupID.x * 4u + 2u * (q & 1u) + j;
+            uint tile = (py / 4u) * (uint(pc.p0.x) / 2u) + (px / 4u);
+            uint slot = 4u * (py & 3u) + (px & 3u);
+            pooled[((tile * 2u + 1u) * 256u + slot * 16u + c0) / 2u] = mean;
+        }
+    }
+}

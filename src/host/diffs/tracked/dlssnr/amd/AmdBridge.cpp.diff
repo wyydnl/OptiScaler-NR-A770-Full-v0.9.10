@@ -1,0 +1,408 @@
+diff --git a/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/dlssnr/amd/AmdBridge.cpp b/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/dlssnr/amd/AmdBridge.cpp
+index 845b221..6a7c9c5 100644
+--- a/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/dlssnr/amd/AmdBridge.cpp
++++ b/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/dlssnr/amd/AmdBridge.cpp
+@@ -1,3 +1,4 @@
++#include <unordered_map>
+ #include "pch.h"
+ #include "AmdBridge.h"
+ #include "NrColourState.h"
+@@ -14,6 +15,7 @@
+ #include "../backend/LmxxfBackend.h"
+ #include "../backend/LmxxfRecordingOwner.h"
+ #include "../backend/MochizukiBackend.h"
++#include "../backend/IntelBackend.h"
+ #include "../backend/Selector.h"
+ #include "../backend/LmxxfEvaluateCut.h"
+ #include "../backend/LmxxfGenerationObserver.h"
+@@ -38,14 +40,12 @@ namespace
+ // Switching only changes which one Record/Submit uses.
+ std::atomic<DlssNr::Backend::Host*> g_daniel { nullptr };
+ std::atomic<DlssNr::Backend::Host*> g_lmxxf { nullptr };
++std::atomic<DlssNr::Backend::IntelBackend*> g_intel { nullptr };
+ std::atomic<DlssNr::Backend::MochizukiBackend*> g_mochizuki { nullptr };
+ 
+ DlssNr::Backend::Host* HostForKind(DlssNr::Backend::Kind k)
+ {
+-    if (k == DlssNr::Backend::Kind::Mochizuki) return g_mochizuki.load(std::memory_order_acquire);
+-    if (k == DlssNr::Backend::Kind::Lmxxf)
+-        return g_lmxxf.load(std::memory_order_acquire);
+-    return g_daniel.load(std::memory_order_acquire);
++    return k == DlssNr::Backend::Kind::Intel ? g_intel.load(std::memory_order_acquire) : nullptr;
+ }
+ // Execute is on the submit path: do not re-resolve NrBackend/disk every batch.
+ // -1 = unknown; SyncBackendWithConfig and first use fill it in.
+@@ -146,6 +146,10 @@ struct FrameIdentity
+     UINT width = 0, height = 0;
+ };
+ std::mutex frameMutex;
++std::mutex inputFeaturesMutex;
++struct InputFeatureMetadata {uintptr_t identity;UINT flags;bool known;};
++std::unordered_map<UINT,InputFeatureMetadata> inputFeatures;
++uint32_t inputFeatureEpoch=0;
+ FrameIdentity lastFrame {};
+ UINT stableFrames = 0;
+ thread_local uint64_t submitOrdinal = 0; // Monotonic per-thread submission counter.
+@@ -260,6 +264,7 @@ void ExecuteBatch(ID3D12CommandQueue* q, UINT n, ID3D12CommandList* const* c)
+     if (lmxxf)
+         lmxxf->Submitted(q, n, c);
+     if (auto b = g_mochizuki.load()) b->Submitted(q, n, c);
++    if (auto b = g_intel.load()) b->Submitted(q, n, c);
+ }
+ void STDMETHODCALLTYPE Execute(ID3D12CommandQueue* q, UINT n, ID3D12CommandList* const* c)
+ {
+@@ -296,6 +301,7 @@ void NTAPI Exit(LONG code)
+         b->Shutdown();
+     if (auto b = g_mochizuki.load())
+         b->Shutdown();
++    if (auto b = g_intel.load()) b->Shutdown();
+     exitOriginal(code);
+ }
+ // Caller holds initMutex. Install once, before any proxy can escape into game submission.
+@@ -342,7 +348,11 @@ ID3D12Resource* Resource(NVSDK_NGX_Parameter* p, const char* name)
+         p->Get(name, reinterpret_cast<void**>(&r));
+     return r;
+ }
+-bool IsAmd(ID3D12Device* d)
++// The submission bridge is not AMD-only: the selected host decides which physical
++// adapter it can run on. Daniel/lmxxf/mochizuki drive the AMD (HIP) runtimes; intel
++// binds its Vulkan device to the Intel adapter by LUID. A host running on the wrong
++// vendor would either load a foreign backend or never find its Vulkan device.
++bool HostAdapterSupported(ID3D12Device* d)
+ {
+     struct PhysicalAdapterScope
+     {
+@@ -351,19 +361,31 @@ bool IsAmd(ID3D12Device* d)
+     } physicalAdapterScope;
+     IDXGIFactory4* f = nullptr;
+     IDXGIAdapter1* a = nullptr;
+-    bool amd = false;
++    bool supported = false;
++    const auto kind = ActiveKindCached();
+     if (SUCCEEDED(CreateDXGIFactory1(IID_PPV_ARGS(&f))))
+     {
+         if (SUCCEEDED(f->EnumAdapterByLuid(d->GetAdapterLuid(), IID_PPV_ARGS(&a))))
+         {
+             DXGI_ADAPTER_DESC1 desc {};
+-            amd = SUCCEEDED(a->GetDesc1(&desc)) && desc.VendorId == 0x1002;
+-            LOG_INFO("AMD NR physical adapter vendor: {:04X}, AMD: {}", desc.VendorId, amd);
++            if (SUCCEEDED(a->GetDesc1(&desc)))
++            {
++                const uint32_t vendor = desc.VendorId;
++                supported = kind == DlssNr::Backend::Kind::Intel ? vendor == 0x8086 : vendor == 0x1002;
++                static int lastVendor = -1, lastKind = -1;
++                if (lastVendor != int(vendor) || lastKind != int(kind))
++                {
++                    lastVendor = int(vendor);
++                    lastKind = int(kind);
++                    LOG_INFO("NR host adapter vendor: {:04X}, backend: {}, supported: {}",
++                             vendor, DlssNr::Backend::Name(kind), supported);
++                }
++            }
+             a->Release();
+         }
+         f->Release();
+     }
+-    return amd;
++    return supported;
+ }
+ } // namespace
+ void UpdateConfirmedRenderQueue(ID3D12CommandQueue *q)
+@@ -401,23 +423,7 @@ bool HasLmxxfRuntime()
+ }
+ bool HasFiles()
+ {
+-    // Proxy names such as winmm.dll can load before Util::DllPath is finalized.
+-    // A negative result cached at that point disabled the AMD backend for the
+-    // rest of the process. If the selected runtime is absent, allow the cached
+-    // choice to follow a later successful probe at the real package path.
+-    auto active = ActiveKindCached();
+-    auto installed = [](DlssNr::Backend::Kind kind) {
+-        if (kind == DlssNr::Backend::Kind::Mochizuki) return DlssNr::Backend::HasMochizukiInstalled();
+-        return kind == DlssNr::Backend::Kind::Lmxxf ? HasLmxxfRuntime() : HasDanielRuntime();
+-    };
+-    if (installed(active))
+-        return true;
+-    const auto resolved = DlssNr::Backend::ActiveKindFromConfig();
+-    int expected = static_cast<int>(active);
+-    g_activeKind.compare_exchange_strong(expected, static_cast<int>(resolved),
+-                                         std::memory_order_acq_rel);
+-    active = ActiveKindCached();
+-    return installed(active);
++    return DlssNr::Backend::HasIntelInstalled();
+ }
+ void SyncBackendWithConfig()
+ {
+@@ -493,8 +499,22 @@ const char* RuntimeName()
+     }
+     return cachedName;
+ }
++uintptr_t RememberInputFeature(UINT handle,UINT flags,bool known) {
++    std::lock_guard lock(inputFeaturesMutex);
++    auto it=inputFeatures.find(handle);
++    if(it==inputFeatures.end())it=inputFeatures.emplace(handle,InputFeatureMetadata{
++        (uintptr_t(++inputFeatureEpoch)<<32)|handle,flags,known}).first;
++    return it->second.identity;
++}
++uintptr_t InputFeatureIdentity(UINT handle) {
++    std::lock_guard lock(inputFeaturesMutex);auto it=inputFeatures.find(handle);
++    return it==inputFeatures.end()?0:it->second.identity;
++}
++void ForgetInputFeature(UINT handle) {
++    std::lock_guard lock(inputFeaturesMutex);inputFeatures.erase(handle);
++}
+ bool Evaluate(ID3D12GraphicsCommandList* cmd, NVSDK_NGX_Parameter* params, ID3D12CommandQueue* q, bool beforeUpscale,
+-              SrOutputExtent outputExtent, std::optional<D3D12_RESOURCE_STATES> ownedColourState)
++              SrOutputExtent outputExtent, std::optional<D3D12_RESOURCE_STATES> ownedColourState, uintptr_t featureIdentity)
+ {
+     // A single backend consumes one SR stream even if the engine rotates worker threads.
+     // Serialize shared settling/identity state; thread-local replacement ownership stays unchanged.
+@@ -533,15 +553,15 @@ bool Evaluate(ID3D12GraphicsCommandList* cmd, NVSDK_NGX_Parameter* params, ID3D1
+     if (!cmd || !params || FAILED(cmd->GetDevice(IID_PPV_ARGS(&device))))
+         return true;
+     thread_local LUID checkedAdapter {};
+-    thread_local bool checked = false, amd = false;
++    thread_local bool checked = false, supported = false;
+     const auto adapter = device->GetAdapterLuid();
+     if (!checked || adapter.HighPart != checkedAdapter.HighPart || adapter.LowPart != checkedAdapter.LowPart)
+     {
+-        amd = IsAmd(device);
++        supported = HostAdapterSupported(device);
+         checkedAdapter = adapter;
+         checked = true;
+     }
+-    if (!amd)
++    if (!supported)
+     {
+         device->Release();
+         return false;
+@@ -610,21 +630,8 @@ bool Evaluate(ID3D12GraphicsCommandList* cmd, NVSDK_NGX_Parameter* params, ID3D1
+         DlssNr::Submission::Hooks::SetProxyWrap(true);
+     // Build only the selected host on first use. The other is built when it is
+     // first selected (switch). Hosts persist; inactive sessions request release.
+-    if (active == DlssNr::Backend::Kind::Mochizuki)
+-    {
+-        if (!g_mochizuki.load(std::memory_order_acquire))
+-            g_mochizuki.store(new DlssNr::Backend::MochizukiBackend(device, q, Directory()), std::memory_order_release);
+-    }
+-    else if (active == DlssNr::Backend::Kind::Lmxxf)
+-    {
+-        if (!g_lmxxf.load(std::memory_order_acquire))
+-            g_lmxxf.store(new DlssNr::Backend::LmxxfBackend(device, q, Directory()),
+-                          std::memory_order_release);
+-    }
+-    else if (!g_daniel.load(std::memory_order_acquire))
+-    {
+-        g_daniel.store(new DlssNr::Backend::DanielBackend(device, q, Directory()),
+-                       std::memory_order_release);
++    if (active == DlssNr::Backend::Kind::Intel) {
++        if (!g_intel.load()) g_intel.store(new DlssNr::Backend::IntelBackend(device,q,Directory()));
+     }
+     auto b = HostForKind(active);
+     device->Release();
+@@ -654,6 +661,10 @@ bool Evaluate(ID3D12GraphicsCommandList* cmd, NVSDK_NGX_Parameter* params, ID3D1
+     // The swapchain's present queue can change when FG is enabled. It is
+     // only a bootstrap hint; Submitted identifies the queue executing our list.
+     AmdPreSr::Frame f {};
++    // Every caller of Evaluate arrives through the NGX/DLSS parameter contract: the
++    // pre-SR call is the title's own upscaler input, the post-SR call is our pass.
++    f.gameUpscalerInput = beforeUpscale;
++    f.featureIdentity=featureIdentity;
+     f.colour = Resource(params, beforeUpscale ? NVSDK_NGX_Parameter_Color : NVSDK_NGX_Parameter_Output);
+     f.motion = Resource(params, NVSDK_NGX_Parameter_MotionVectors);
+     f.depth = Resource(params, NVSDK_NGX_Parameter_Depth);
+@@ -705,7 +716,8 @@ bool Evaluate(ID3D12GraphicsCommandList* cmd, NVSDK_NGX_Parameter* params, ID3D1
+     UINT x = 0, y = 0, flags = 0, reset = 0;
+     params->Get(beforeUpscale ? NVSDK_NGX_Parameter_DLSS_Input_Color_Subrect_Base_X : NVSDK_NGX_Parameter_DLSS_Output_Subrect_Base_X, &x);
+     params->Get(beforeUpscale ? NVSDK_NGX_Parameter_DLSS_Input_Color_Subrect_Base_Y : NVSDK_NGX_Parameter_DLSS_Output_Subrect_Base_Y, &y);
+-    if (x || y)
++    f.colourX=x;f.colourY=y;
++    if ((x || y) && active != DlssNr::Backend::Kind::Intel)
+     {
+         coverage.Set(Coverage::Outcome::BridgeBypass, "colour_subrect_origin");
+         Message("AMD NR: nonzero colour subrect origin unsupported");
+@@ -723,6 +735,16 @@ bool Evaluate(ID3D12GraphicsCommandList* cmd, NVSDK_NGX_Parameter* params, ID3D1
+         }
+     }
+     auto haveFlags = params->Get(NVSDK_NGX_Parameter_DLSS_Feature_Create_Flags, &flags) == NVSDK_NGX_Result_Success;
++    if(!haveFlags&&featureIdentity) {
++        std::lock_guard lock(inputFeaturesMutex);
++        auto it=inputFeatures.find(UINT(featureIdentity));
++        if(it!=inputFeatures.end()&&it->second.identity==featureIdentity&&it->second.known) {
++            flags=it->second.flags;haveFlags=true;
++        }
++    }
++    f.createFlagsKnown=haveFlags;
++    f.hdrInput=haveFlags && (flags & NVSDK_NGX_DLSS_Feature_Flags_IsHDR)!=0;
++    f.autoExposure=haveFlags && (flags & NVSDK_NGX_DLSS_Feature_Flags_AutoExposure)!=0;
+     if (haveFlags && !(flags & NVSDK_NGX_DLSS_Feature_Flags_MVLowRes) && f.motion)
+     {
+         if (!beforeUpscale)
+@@ -838,6 +860,9 @@ bool Evaluate(ID3D12GraphicsCommandList* cmd, NVSDK_NGX_Parameter* params, ID3D1
+     params->Get(NVSDK_NGX_Parameter_DLSS_Input_MV_SubrectBase_Y,&motionY);
+     params->Get(NVSDK_NGX_Parameter_DLSS_Input_Depth_Subrect_Base_X,&depthX);
+     params->Get(NVSDK_NGX_Parameter_DLSS_Input_Depth_Subrect_Base_Y,&depthY);
++    f.motionX=motionX;f.motionY=motionY;f.depthX=depthX;f.depthY=depthY;
++    f.depthWidth=renderWidth;f.depthHeight=renderHeight;
++    f.jitterKnown=jitterXKnown&&jitterYKnown;
+     f.temporalInputsValid=beforeUpscale&&haveFlags&&jitterXKnown&&jitterYKnown&&!motionX&&!motionY&&!depthX&&!depthY;
+     params->Get(NVSDK_NGX_Parameter_MV_Scale_X, &f.motionScaleX);
+     params->Get(NVSDK_NGX_Parameter_MV_Scale_Y, &f.motionScaleY);
+@@ -911,6 +936,85 @@ bool Evaluate(ID3D12GraphicsCommandList* cmd, NVSDK_NGX_Parameter* params, ID3D1
+     s.skin = cfg.DlssNrSkinStructure.value_or_default();
+     if (s.skin < 0)
+         s.skin = s.structure;
++    // Intel Vulkan NR owns independent keys; the backend reads them from here, not Config.
++    s.intel.model = cfg.IntelNetworkModel.value_or_default();
++    s.intel.inputHeight = cfg.IntelInputHeight.value_or_default();
++    s.intel.style = cfg.IntelStyle.value_or_default();
++    s.intel.autoMask = cfg.IntelAutoMask.value_or_default();
++    s.intel.skinEnabled = cfg.IntelSkinEnabled.value_or_default();
++    s.intel.displayStrength = cfg.IntelDisplayStrength.value_or_default();
++    s.intel.extrapolation = cfg.IntelExtrapolationEnabled.value_or_default() ? cfg.IntelExtrapolation.value_or_default() : 1.f;
++    s.intel.sourceEncoding=cfg.IntelSourceEncoding.value_or_default();
++    s.intel.codec=cfg.IntelInputCodec.value_or_default();
++    s.intel.linearUnitNits=cfg.IntelLinearUnitNits.value_or_default();
++    s.intel.knee = cfg.IntelCompositeKnee.value_or_default();
++    s.intel.shadowHold = cfg.IntelShadowHold.value_or_default();
++    s.intel.gradingEnabled = cfg.IntelGradingEnabled.value_or_default();
++    s.intel.colorStrength = cfg.IntelColorStrength.value_or_default();
++    s.intel.detailStrength = cfg.IntelDetailStrength.value_or_default();
++    s.intel.highlightGuard = cfg.IntelHighlightGuard.value_or_default();
++    s.intel.exposureEv = cfg.IntelExposureEv.value_or_default();
++    s.intel.shadows = cfg.IntelShadows.value_or_default();
++    s.intel.midtones = cfg.IntelMidtones.value_or_default();
++    s.intel.highlights = cfg.IntelHighlights.value_or_default();
++    s.intel.blacks = cfg.IntelBlacks.value_or_default();
++    s.intel.whites = cfg.IntelWhites.value_or_default();
++    s.intel.contrast = cfg.IntelContrast.value_or_default();
++    s.intel.saturation = cfg.IntelSaturation.value_or_default();
++    s.intel.vibrance = cfg.IntelVibrance.value_or_default();
++    s.intel.temperature = cfg.IntelTemperature.value_or_default();
++    s.intel.tint = cfg.IntelTint.value_or_default();
++    s.intel.gradingStage = cfg.IntelGradingStage.value_or_default();
++    s.intel.lookBrighten = cfg.IntelLookBrighten.value_or_default();
++    s.intel.lookDarken = cfg.IntelLookDarken.value_or_default();
++    s.intel.lookMaxBrighten = cfg.IntelLookMaxBrighten.value_or_default();
++    s.intel.lookMaxDarken = cfg.IntelLookMaxDarken.value_or_default();
++    s.intel.sharpness = cfg.IntelSharpness.value_or_default();
++    s.intel.passes = cfg.IntelPasses.value_or_default();
++    s.intel.inputGain = cfg.IntelInputGain.value_or_default();
++    s.intel.pass2Override = cfg.IntelPass2Override.value_or_default();
++    s.intel.pass2Style = cfg.IntelPass2Style.value_or_default();
++    s.intel.pass2Intensity = cfg.IntelPass2Intensity.value_or_default();
++    s.intel.pass2Tone = cfg.IntelPass2Tone.value_or_default();
++    s.intel.pass2Structure = cfg.IntelPass2Structure.value_or_default();
++    s.intel.pass2AutoMask = cfg.IntelPass2AutoMask.value_or_default();
++    s.intel.pass2SkinEnabled = cfg.IntelPass2SkinEnabled.value_or_default();
++    s.intel.pass2Skin = cfg.IntelPass2Skin.value_or_default();
++    s.intel.sameFrame = cfg.IntelSameFrameNr.value_or_default();
++    s.intel.frameReuse = cfg.IntelFrameReuse.value_or_default();
++    s.intel.fastPasses = cfg.IntelFastPasses.value_or_default();
++    s.intel.fastPassesFine = cfg.IntelFastPassesFine.value_or_default();
++    s.intel.fastPassesHaloLimit = cfg.IntelFastPassesHaloLimit.value_or_default();
++    s.intel.bilateralRecover = cfg.IntelBilateralRecover.value_or_default();
++    s.intel.colourLimit = cfg.IntelColourLimit.value_or_default();
++    s.intel.hdrProtect = cfg.IntelHdrProtect.value_or_default();
++    s.intel.hudFix = cfg.IntelHudFix.value_or_default();
++    s.intel.autoExposure = cfg.IntelAutoExposure.value_or_default();
++    s.intel.antiDrift = cfg.IntelAntiDrift.value_or_default();
++    s.intel.skinDetail = cfg.IntelSkinDetail.value_or_default();
++    s.intel.skinColour = cfg.IntelSkinColour.value_or_default();
++    s.intel.envDetail = cfg.IntelEnvDetail.value_or_default();
++    s.intel.envColour = cfg.IntelEnvColour.value_or_default();
++    s.intel.showSkinMask = cfg.IntelShowSkinMask.value_or_default();
++    s.intel.preEnabled = cfg.IntelPreEnabled.value_or_default();
++    s.intel.preExposureEv = cfg.IntelPreExposureEv.value_or_default();
++    s.intel.preContrast = cfg.IntelPreContrast.value_or_default();
++    s.intel.preSaturation = cfg.IntelPreSaturation.value_or_default();
++    s.intel.preBias = cfg.IntelPreBias.value_or_default();
++    s.intel.dynamicRes = cfg.IntelDynamicRes.value_or_default();
++    s.intel.dynamicTargetFps = cfg.IntelDynamicTargetFps.value_or_default();
++    s.intel.skinLift = cfg.IntelSkinLift.value_or_default();
++    s.intel.figurineEnabled = cfg.IntelFigurineEnabled.value_or_default();
++    s.intel.figurineAo = cfg.IntelFigurineAo.value_or_default();
++    s.intel.figurineClarity = cfg.IntelFigurineClarity.value_or_default();
++    s.intel.figurineBloom = cfg.IntelFigurineBloom.value_or_default();
++    s.intel.figurineToneCurve = cfg.IntelFigurineToneCurve.value_or_default();
++    s.intel.figurineCurveStrength = cfg.IntelFigurineCurveStrength.value_or_default();
++    s.intel.fgActive = cfg.FGOutput.value_or_default() == FGOutput::XeFG;
++    s.intel.intensity = cfg.IntelIntensity.value_or_default();
++    s.intel.tone = cfg.IntelTone.value_or_default();
++    s.intel.structure = cfg.IntelStructure.value_or_default();
++    s.intel.skin = cfg.IntelSkin.value_or_default();
+     // Evaluate cut: Split proxy + SetBetween(EnqueueHip) is owned by lmxxf Record.
+     DlssNr::Backend::LmxxfCut::OnEvaluateBeforeRecord(cmd);
+     std::lock_guard effectsLifetime(DlssNr::Submission::RecordingMutex());
+@@ -995,6 +1099,17 @@ bool Evaluate(ID3D12GraphicsCommandList* cmd, NVSDK_NGX_Parameter* params, ID3D1
+     previousPersonSettings = personSettings;
+     previousPersonModel = personModel;
+     previousFaceSize=faceSize;
++    const auto allocation=f.colour?f.colour->GetDesc():D3D12_RESOURCE_DESC{};
++    const bool croppedIntel=kind==DlssNr::Backend::Kind::Intel && (f.colourX||f.colourY||
++        f.motionX||f.motionY||f.depthX||f.depthY||allocation.Width!=f.width||allocation.Height!=f.height);
++    if(croppedIntel && (personWanted||cfg.NrStabilizerEnabled.value_or_default()||
++        cfg.NrOverallIntensity.value_or_default()!=1.f||cfg.NrResidualLowGain.value_or_default()!=1.f||
++        cfg.NrResidualDetailGain.value_or_default()!=1.f||cfg.NrResidualSkinProtection.value_or_default()!=0.f||
++        cfg.NrResidualEdgeProtection.value_or_default()!=0.f)) {
++        coverage.Set(Coverage::Outcome::BridgeBypass,"intel_subrect_output_effects");
++        Message("Intel NR: cropped input supports codec/style; optional output effects require origin-zero full allocation");
++        b->InvalidateHistory();return true;
++    }
+     const bool person = DlssNr::Person::Prepare(personWanted, Directory(), personModel,faceSize);
+     ID3D12Resource* firstPass = nullptr;
+     coverage.Set(Coverage::Outcome::BackendBypass, "backend_returned_original");
+@@ -1038,7 +1153,28 @@ bool Evaluate(ID3D12GraphicsCommandList* cmd, NVSDK_NGX_Parameter* params, ID3D1
+             }
+         }
+     }
+-    else { DlssNr::Effects::InvalidateHistory(); DlssNr::Person::Invalidate(); }
++    else
++    {
++        DlssNr::Effects::InvalidateHistory(); DlssNr::Person::Invalidate();
++    }
++    {
++        // Host status carries the frame contract, the extents the runtime reported
++        // and the submit cost. Log on change, not on a timer: a status that alternates
++        // between "running" and a bypass is the signature of NR being skipped on some
++        // frames, and a periodic sample would hide exactly that.
++        static std::string lastStatus;
++        static ULONGLONG lastStatusLog = 0;
++        static unsigned flips = 0;
++        const ULONGLONG now = GetTickCount64();
++        const auto current = b->Status();
++        if (current != lastStatus && now - lastStatusLog > 200)
++        {
++            if (now - lastStatusLog < 1200) ++flips; else flips = 0;
++            lastStatusLog = now;
++            LOG_INFO("AMD NR host (change #{}): {}", flips, current);
++            lastStatus = current;
++        }
++    }
+     if (auto report = DlssNr::Person::DiagnosticReport(personWanted && personSettings.debugMask); !report.empty())
+         LOG_INFO("{}", report);
+     return true;
+@@ -1073,6 +1209,7 @@ void PollReleases()
+     if (auto b = g_daniel.load(std::memory_order_acquire)) b->PollRelease();
+     if (auto b = g_lmxxf.load(std::memory_order_acquire)) b->PollRelease();
+     if (auto b = g_mochizuki.load(std::memory_order_acquire)) b->PollRelease();
++    if (auto b = g_intel.load(std::memory_order_acquire)) b->PollRelease();
+ }
+ void OnNrDisabled()
+ {
+@@ -1089,6 +1226,7 @@ void OnNrDisabled()
+     if (auto b = g_lmxxf.load(std::memory_order_acquire))
+         b->ReleaseSession();
+     if (auto b = g_mochizuki.load(std::memory_order_acquire)) b->ReleaseSession("menu_toggle");
++    if (auto b = g_intel.load(std::memory_order_acquire)) b->ReleaseSession();
+ }
+ void TraceContextRelease(unsigned int handle, bool after)
+ {
+@@ -1105,6 +1243,7 @@ bool GraphicsRestartNeeded(UINT activePasses)
+ DlssNr::Backend::Kind TimingBackendKind()
+ {
+     const int kind = g_activeKind.load(std::memory_order_acquire);
++    if (kind == static_cast<int>(DlssNr::Backend::Kind::Intel)) return DlssNr::Backend::Kind::Intel;
+     if (kind == static_cast<int>(DlssNr::Backend::Kind::Lmxxf)) return DlssNr::Backend::Kind::Lmxxf;
+     if (kind == static_cast<int>(DlssNr::Backend::Kind::Mochizuki)) return DlssNr::Backend::Kind::Mochizuki;
+     return DlssNr::Backend::Kind::Daniel;

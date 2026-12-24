@@ -1,0 +1,66 @@
+diff --git a/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/hooks/D3D11_Hooks.cpp b/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/hooks/D3D11_Hooks.cpp
+index 3420747..e74b3fc 100644
+--- a/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/hooks/D3D11_Hooks.cpp
++++ b/OptiScaler-DLSSNR-PreSR-Multipass-main/OptiScaler/hooks/D3D11_Hooks.cpp
+@@ -17,6 +17,7 @@
+ #include <dxgi1_6.h>
+ 
+ #include "Hook_Utils.h"
++#include "DxgiSwapchainSizing.h"
+ 
+ #pragma intrinsic(_ReturnAddress)
+ 
+@@ -336,6 +337,29 @@ static HRESULT hkD3D11CreateDeviceAndSwapChain(IDXGIAdapter* pAdapter, D3D_DRIVE
+         }
+     }
+ 
++    const bool isOverlaySw =
++        pSwapChainDesc != nullptr &&
++        ((pSwapChainDesc->BufferDesc.Height == 2 && pSwapChainDesc->BufferDesc.Width == 2) ||
++         IsSecondaryOverlayWindow(pSwapChainDesc->OutputWindow, State::Instance().currentSwapchainDesc.OutputWindow,
++                                  State::Instance().currentRealSwapchain != nullptr ||
++                                      State::Instance().currentSwapchain != nullptr));
++    if (isOverlaySw)
++    {
++        LOG_WARN("Overlay/secondary window call! Hwnd: {:X}", (size_t) pSwapChainDesc->OutputWindow);
++
++        _skipDx11Create = true;
++        State::Instance().skipParentWrapping = true;
++
++        auto result = o_D3D11CreateDeviceAndSwapChain(pAdapter, DriverType, Software, Flags, pFeatureLevels,
++                                                      FeatureLevels, SDKVersion, pSwapChainDesc, ppSwapChain, ppDevice,
++                                                      pFeatureLevel, ppImmediateContext);
++
++        State::Instance().skipParentWrapping = false;
++        _skipDx11Create = false;
++
++        return result;
++    }
++
+     if (!(State::Instance().gameQuirks & GameQuirk::SkipD3D11FeatureLevelElevation))
+     {
+         static const D3D_FEATURE_LEVEL levels[] = {
+@@ -360,23 +384,6 @@ static HRESULT hkD3D11CreateDeviceAndSwapChain(IDXGIAdapter* pAdapter, D3D_DRIVE
+         }
+     }
+ 
+-    if (pSwapChainDesc != nullptr && pSwapChainDesc->BufferDesc.Height == 2 && pSwapChainDesc->BufferDesc.Width == 2)
+-    {
+-        LOG_WARN("Overlay call!");
+-
+-        _skipDx11Create = true;
+-        State::Instance().skipParentWrapping = true;
+-
+-        auto result = o_D3D11CreateDeviceAndSwapChain(pAdapter, DriverType, Software, Flags, pFeatureLevels,
+-                                                      FeatureLevels, SDKVersion, pSwapChainDesc, ppSwapChain, ppDevice,
+-                                                      pFeatureLevel, ppImmediateContext);
+-
+-        State::Instance().skipParentWrapping = false;
+-        _skipDx11Create = false;
+-
+-        return result;
+-    }
+-
+     DXGI_SWAP_CHAIN_DESC localDesc {};
+ 
+     // For vsync override
